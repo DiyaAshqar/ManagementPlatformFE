@@ -166,7 +166,7 @@ export class UiSelect implements ControlValueAccessor {
     if (this.resetFilterOnHide()) this.query.set('');
     this.panelWidth.set(this.host.getBoundingClientRect().width);
     this.overlayMotion.show(panel);
-    this.activeOption.set(this.selected().find(option => !option.disabled) ?? this.firstEnabled());
+    this.activeOption.set(this.visibleOptions().find(option => !option.disabled && this.isSelected(option)) ?? null);
     if (panel?.isConnected) afterNextRender(() => this.focusFilter(), { injector: this.injector });
   }
 
@@ -209,7 +209,7 @@ export class UiSelect implements ControlValueAccessor {
   protected filterOptions(event: Event): void {
     const query = (event.target as HTMLInputElement).value;
     this.query.set(query);
-    this.activeOption.set(this.firstEnabled());
+    this.activeOption.set(query.trim() ? this.firstEnabled() : null);
     this.onFilter.emit({ originalEvent: event, filter: query });
   }
 
@@ -228,20 +228,29 @@ export class UiSelect implements ControlValueAccessor {
       return;
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || (!inputEvent && ['Home', 'End'].includes(event.key))) {
       event.preventDefault();
-      if (!this.isOpen()) {
-        this.open();
-      } else {
-        const options = this.visibleOptions().filter(option => !option.disabled);
-        const index = options.indexOf(this.activeOption()!);
-        const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
-          : event.key === 'ArrowDown' ? Math.min(index + 1, options.length - 1) : Math.max(index - 1, 0);
-        this.activeOption.set(options[next] ?? null);
-        this.panel()?.nativeElement.ownerDocument.getElementById(this.optionId(options[next]))?.scrollIntoView({ block: 'nearest' });
+      const opening = !this.isOpen();
+      if (opening) this.open();
+      if (!this.isOpen() || (opening && this.activeOption())) return;
+
+      const options = this.visibleOptions().filter(option => !option.disabled);
+      const index = options.indexOf(this.activeOption()!);
+      const last = options.length - 1;
+      let next: number;
+      switch (event.key) {
+        case 'Home': next = 0; break;
+        case 'End': next = last; break;
+        case 'ArrowDown': next = Math.min(index + 1, last); break;
+        default: next = index === -1 ? last : Math.max(index - 1, 0);
+      }
+      const option = options[next];
+      this.activeOption.set(option ?? null);
+      if (option) {
+        this.panel()?.nativeElement.ownerDocument.getElementById(this.optionId(option))?.scrollIntoView({ block: 'nearest' });
       }
     } else if (this.isOpen() && (event.key === 'Enter' || (event.key === ' ' && !inputEvent))) {
       event.preventDefault();
-      const active = this.visibleOptions().includes(this.activeOption()!) ? this.activeOption() : this.firstEnabled();
-      if (active) this.choose(active, event);
+      const active = this.activeOption();
+      if (active && this.visibleOptions().includes(active)) this.choose(active, event);
     }
   }
 

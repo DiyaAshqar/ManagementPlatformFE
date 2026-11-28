@@ -92,6 +92,36 @@ describe('Shared form controls', () => {
     expect(overlay.querySelectorAll('[aria-selected="true"]').length).toBe(2);
   });
 
+  it('opens an empty select without activating an option until keyboard navigation', async () => {
+    const vendor = fixture.componentInstance.vendor;
+    vendor.reset();
+    fixture.detectChanges();
+    const control: HTMLButtonElement = fixture.nativeElement.querySelector('#vendor');
+    control.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const filter = overlay.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const pressKey = (key: string) => {
+      filter.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+    };
+    expect(control.getAttribute('aria-expanded')).toBe('true');
+    expect(filter.getAttribute('aria-activedescendant')).toBeNull();
+    expect(overlay.querySelector('.ui-select-option-active, [aria-selected="true"]')).toBeNull();
+
+    pressKey('Enter');
+    expect(vendor.value).toBeNull();
+    expect(control.getAttribute('aria-expanded')).toBe('true');
+
+    pressKey('ArrowDown');
+    const firstOption = overlay.querySelector('[role="option"]')!;
+    expect(filter.getAttribute('aria-activedescendant')).toBe(firstOption.id);
+    expect(firstOption.getAttribute('aria-selected')).toBe('false');
+    pressKey('Enter');
+    expect(vendor.value).toBe(1);
+  });
+
   it('restores the search focus when a select is reopened while closing', async () => {
     const control: HTMLButtonElement = fixture.nativeElement.querySelector('#vendor');
     control.click();
