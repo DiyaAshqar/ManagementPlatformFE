@@ -28,7 +28,7 @@ export class ExpenseApiService {
     pageNumber: number = 1,
     pageSize: number = 100
   ): Observable<GetExpenseDtoListPagedResponseResponse> {
-    return this.expenseClient.getByProjectId(projectStageId, undefined, pageNumber, pageSize, undefined);
+    return this.expenseClient.getByProjectId(projectStageId, undefined, undefined, undefined, pageNumber, pageSize, undefined);
   }
 
   /** PATCH /api/Expense/{id}/paid */

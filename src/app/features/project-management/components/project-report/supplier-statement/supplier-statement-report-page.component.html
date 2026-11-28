@@ -1,0 +1,18 @@
+<app-project-stage-report-page
+  #reportPage
+  titleKey="supplierStatementReport.title"
+  descriptionKey="supplierStatementReport.description"
+  emptyPreviewKey="supplierStatementReport.emptyPreview"
+  [additionalFilterValid]="selectedSupplier() !== null"
+  [renderReport]="renderReport">
+  <app-report-directory-select
+    report-filter
+    selectId="supplier-statement-supplier"
+    labelKey="projectTabs.expenses.columns.supplier"
+    placeholderKey="projectTabs.expenses.form.selectSupplier"
+    loadErrorKey="supplierStatementReport.suppliersError"
+    emptyKey="supplierStatementReport.noSuppliers"
+    [loadOptions]="loadSuppliers"
+    (selectionChange)="selectedSupplier.set($event); reportPage.clearReport()">
+  </app-report-directory-select>
+</app-project-stage-report-page>

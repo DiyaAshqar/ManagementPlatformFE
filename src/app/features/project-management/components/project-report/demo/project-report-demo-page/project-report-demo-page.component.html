@@ -1,48 +1,53 @@
-<div class="demo-page p-3" dir="rtl">
+<div class="demo-page p-3" [attr.dir]="isRTL() ? 'rtl' : 'ltr'">
   <p-card>
-    <ng-template pTemplate="title">تقرير المشروع</ng-template>
+    <ng-template pTemplate="title">{{ 'projectReport.cover.title' | translate }}</ng-template>
     <ng-template pTemplate="subtitle">
-      اختر المشروع ثم مرحلة الإنجاز لعرض التقرير مباشرة من الخادم.
+      {{ 'projectReport.page.description' | translate }}
     </ng-template>
 
     @if (loadError(); as error) {
-      <p class="text-red-500 mt-2">{{ error }}</p>
+      <p class="text-red-500 mt-2">{{ error | translate }}</p>
+    }
+    @if (documentTranslationFailed()) {
+      <p class="text-red-500 mt-2" role="alert">{{ 'projectReport.page.translationsError' | translate }}</p>
     }
 
     <div class="demo-grid">
       <div class="field-block">
-        <label class="block text-sm font-medium mb-2">Project</label>
+        <label class="block text-sm font-medium mb-2" for="project-report-project">{{ 'projectReport.stageReport.project' | translate }}</label>
         <p-select
+          inputId="project-report-project"
           [(ngModel)]="selectedProjectId"
           [options]="projectOptions"
           optionLabel="label"
           optionValue="value"
-          placeholder="Select a project"
+          [placeholder]="'projectReport.stageReport.selectProject' | translate"
           [loading]="isLoadingProjects()"
           styleClass="w-full"
           (onChange)="onProjectChange()">
         </p-select>
       </div>
-<div class="field-block">
-        <label class="block text-sm font-medium mb-2">لغة التقرير</label>
+      <div class="field-block">
+        <label class="block text-sm font-medium mb-2" for="project-report-language">{{ 'projectDetail.printDialog.language' | translate }}</label>
         <p-select
-          [(ngModel)]="selectedLanguage"
-          [options]="languageOptions"
+          inputId="project-report-language"
+          [ngModel]="selectedLanguage()" (ngModelChange)="changeReportLanguage($event)"
+          [options]="languageOptions()"
           optionLabel="label"
           optionValue="value"
-          styleClass="w-full"
-          (onChange)="refresh()">
+          styleClass="w-full">
         </p-select>
       </div>
 
       <div class="field-block">
-        <label class="block text-sm font-medium mb-2">مرحلة الإنجاز (Milestone Stage)</label>
+        <label class="block text-sm font-medium mb-2" for="project-report-stages">{{ 'projectReport.page.milestoneStage' | translate }}</label>
         <p-multiSelect
+          inputId="project-report-stages"
           [(ngModel)]="selectedStageIds"
           [options]="stageOptions"
           optionLabel="label"
           optionValue="value"
-          placeholder="اختر مرحلة واحدة أو عدة مراحل"
+          [placeholder]="'projectReport.stageReport.selectStages' | translate"
           [disabled]="!selectedProjectId || isLoadingStages()"
           [loading]="isLoadingStages()"
           [showClear]="true"
@@ -51,37 +56,38 @@
         </p-multiSelect>
       </div>
     </div>
-<div class="toggle-grid mt-3">
+    <div class="toggle-grid mt-3">
       <div class="toggle-item">
         <p-checkbox [(ngModel)]="hideOverview" [binary]="true" inputId="demoHideOverview" (onChange)="refresh()"></p-checkbox>
-        <label for="demoHideOverview">إخفاء تفاصيل الاتفاقية</label>
-      </div>      <div class="toggle-item">
+        <label for="demoHideOverview">{{ 'projectReport.page.hideOverview' | translate }}</label>
+      </div>
+      <div class="toggle-item">
         <p-checkbox [(ngModel)]="includeCompanyHeader" [binary]="true" inputId="demoCompanyHeader" (onChange)="refresh()"></p-checkbox>
-        <label for="demoCompanyHeader">تضمين ترويسة الشركة والشعار</label>
+        <label for="demoCompanyHeader">{{ 'projectDetail.printDialog.includeCompanyHeader' | translate }}</label>
       </div>
       <div class="toggle-item">
         <p-checkbox [(ngModel)]="includeSignatures" [binary]="true" inputId="demoSignatures" (onChange)="refresh()"></p-checkbox>
-        <label for="demoSignatures">تضمين التوقيعات</label>
+        <label for="demoSignatures">{{ 'projectDetail.printDialog.includeSignatures' | translate }}</label>
       </div>
       <div class="toggle-item" *appHasPermission="Permissions.ProjectReport.ViewFinanceDetails">
         <p-checkbox [(ngModel)]="includePercentageFees" [binary]="true" inputId="demoPercentageFees" (onChange)="refresh()"></p-checkbox>
-        <label for="demoPercentageFees">إظهار نسبة الأتعاب</label>
+        <label for="demoPercentageFees">{{ 'projectReport.page.includePercentageFees' | translate }}</label>
       </div>
       <div class="toggle-item">
         <p-checkbox [(ngModel)]="confidential" [binary]="true" inputId="demoConfidential" (onChange)="refresh()"></p-checkbox>
-        <label for="demoConfidential">تصنيف كوثيقة سرية</label>
+        <label for="demoConfidential">{{ 'projectReport.page.confidential' | translate }}</label>
       </div>
     </div>
 
     <div class="actions mt-3">
-      <p-button label="تحديث المعاينة" icon="pi pi-refresh" [outlined]="true" [loading]="isRendering()" [disabled]="!selectedProjectId || !selectedStageIds.length" (onClick)="loadReport()"></p-button>
-      <p-button label="طباعة العرض التفصيلي" icon="pi pi-print" (onClick)="print()"></p-button>
-      <p-button label="طباعة الملخص" icon="pi pi-print" [outlined]="true" [disabled]="!hasSelectedMilestones || !milestoneSummaries.length" (onClick)="printSummary()"></p-button>
+      <p-button [label]="'projectReport.stageReport.updatePreview' | translate" icon="pi pi-refresh" [outlined]="true" [loading]="isRendering()" [disabled]="!selectedProjectId || !selectedStageIds.length" (onClick)="loadReport()"></p-button>
+      <p-button [label]="'projectReport.page.printDetailed' | translate" icon="pi pi-print" [disabled]="!previewHtml()" (onClick)="print()"></p-button>
+      <p-button [label]="'projectReport.page.printSummary' | translate" icon="pi pi-print" [outlined]="true" [disabled]="!hasSelectedMilestones || !milestoneSummaries.length || !documentTranslationReady()" (onClick)="printSummary()"></p-button>
     </div>
   </p-card>
 
   <p-card styleClass="mt-3">
-    <ng-template pTemplate="title">اختر أقسام البيانات المطلوب تضمينها</ng-template>
+    <ng-template pTemplate="title">{{ 'projectReport.page.sectionsTitle' | translate }}</ng-template>
     <div class="data-type-grid">
       @for (card of dataTypeCards; track card.key) {
         <button
@@ -93,24 +99,24 @@
             <i class="pi" [class]="card.icon"></i>
           </span>
           <span class="data-type-badge">{{ card.badge }}</span>
-          <span class="data-type-subtitle">{{ card.subtitleAr }}</span>
-          <span class="data-type-description">{{ card.descriptionAr }}</span>
+          <span class="data-type-subtitle">{{ ('projectReport.page.cards.' + card.key + '.title') | translate }}</span>
+          <span class="data-type-description">{{ ('projectReport.page.cards.' + card.key + '.description') | translate }}</span>
         </button>
       }
     </div>
   </p-card>
 
   <p-card styleClass="mt-3 preview-card">
-    <ng-template pTemplate="title">عرض التقرير</ng-template>
-    <div class="view-switch" role="tablist" aria-label="طريقة عرض التقرير">
-      <button type="button" class="view-switch-button" [class.active]="viewMode === 'detailed'" [disabled]="selectedStageIds.length !== 1" (click)="viewMode = 'detailed'"><i class="pi pi-list"></i> العرض التفصيلي</button>
-      <button type="button" class="view-switch-button" [class.active]="viewMode === 'summary'" (click)="viewMode = 'summary'"><i class="pi pi-chart-bar"></i> عرض الملخص</button>
+    <ng-template pTemplate="title">{{ 'projectReport.stageReport.preview' | translate }}</ng-template>
+    <div class="view-switch" role="tablist" [attr.aria-label]="'projectReport.page.viewMode' | translate">
+      <button type="button" class="view-switch-button" [class.active]="viewMode === 'detailed'" [disabled]="selectedStageIds.length !== 1" (click)="viewMode = 'detailed'"><i class="pi pi-list"></i> {{ 'projectReport.page.detailed' | translate }}</button>
+      <button type="button" class="view-switch-button" [class.active]="viewMode === 'summary'" (click)="viewMode = 'summary'"><i class="pi pi-chart-bar"></i> {{ 'projectReport.page.summary' | translate }}</button>
     </div>
     @if (viewMode === 'summary') {
       @if (hasSelectedMilestones && milestoneSummaries.length) {
         <section class="project-info-card">
-          @for (info of projectInfo; track info.label) {
-            <div><span>{{ info.label }}</span><strong>{{ info.value }}</strong></div>
+          @for (info of projectInfo; track info.labelKey) {
+            <div><span>{{ info.labelKey | translate }}</span><strong>{{ info.value }}</strong></div>
           }
         </section>
         <div class="milestone-summary-grid">
@@ -120,14 +126,14 @@
               <dl>
                 <div><dt>BOQ</dt><dd>{{ summary.boq | appNumber }}</dd></div>
                 <div><dt>MC</dt><dd>{{ summary.mc | appNumber }}</dd></div>
-                <div><dt>أوامر الشراء</dt><dd>{{ summary.purchaseOrders | appNumber }}</dd></div>
-                <div><dt>أوامر التعديل</dt><dd>{{ summary.variationOrders | appNumber }}</dd></div>
-                <div><dt>زيارات المساحة</dt><dd>{{ summary.surveyingVisits | appNumber }}</dd></div>
-                <div><dt>بند التوفير</dt><dd>{{ summary.savings | appNumber }}</dd></div>
-                <div><dt>المصروفات</dt><dd>{{ summary.expenses | appNumber }}</dd></div>
-                <div><dt>نسبة الفعلي من الميزانية</dt><dd>{{ summary.budgetPercentage === null ? '—' : summary.budgetPercentage.toFixed(2) + '%' }}</dd></div>
+                <div><dt>{{ 'projectReport.page.cards.po.title' | translate }}</dt><dd>{{ summary.purchaseOrders | appNumber }}</dd></div>
+                <div><dt>{{ 'projectReport.page.cards.vo.title' | translate }}</dt><dd>{{ summary.variationOrders | appNumber }}</dd></div>
+                <div><dt>{{ 'projectReport.page.cards.sv.title' | translate }}</dt><dd>{{ summary.surveyingVisits | appNumber }}</dd></div>
+                <div><dt>{{ 'projectReport.page.cards.save.title' | translate }}</dt><dd>{{ summary.savings | appNumber }}</dd></div>
+                <div><dt>{{ 'projectReport.page.cards.exp.title' | translate }}</dt><dd>{{ summary.expenses | appNumber }}</dd></div>
+                <div><dt>{{ 'projectReport.page.budgetStageRatio' | translate }}</dt><dd>{{ summary.budgetPercentage === null ? '—' : summary.budgetPercentage.toFixed(2) + '%' }}</dd></div>
               </dl>
-              <div class="milestone-total"><span>Total</span><strong>{{ summary.total | appNumber }}</strong></div>
+              <div class="milestone-total"><span>{{ 'common.total' | translate }}</span><strong>{{ summary.total | appNumber }}</strong></div>
             </section>
           }
         </div>
@@ -136,27 +142,27 @@
               <tbody>
                 <tr><th>BOQ</th><td>{{ total.boq | appNumber }}</td></tr>
                 <tr><th>MC</th><td>{{ total.mc | appNumber }}</td></tr>
-                <tr><th>أوامر التعديل</th><td>{{ total.variationOrders | appNumber }}</td></tr>
-                <tr><th>زيارات المساحة</th><td>{{ total.surveyingVisits | appNumber }}</td></tr>
-                <tr><th>المصروفات</th><td>{{ total.expenses | appNumber }}</td></tr>
-                <tr><th>نسبة الفعلي من إجمالي الميزانية</th><td>{{ ratio(total.actual, total.budget) === null ? '—' : ratio(total.actual, total.budget)!.toFixed(2) + '%' }}</td></tr>
-                <tr><th>Grand Total</th><td>{{ total.total | appNumber }}</td></tr>
+                <tr><th>{{ 'projectReport.page.cards.vo.title' | translate }}</th><td>{{ total.variationOrders | appNumber }}</td></tr>
+                <tr><th>{{ 'projectReport.page.cards.sv.title' | translate }}</th><td>{{ total.surveyingVisits | appNumber }}</td></tr>
+                <tr><th>{{ 'projectReport.page.cards.exp.title' | translate }}</th><td>{{ total.expenses | appNumber }}</td></tr>
+                <tr><th>{{ 'projectReport.page.budgetRatio' | translate }}</th><td>{{ ratio(total.actual, total.budget) === null ? '—' : ratio(total.actual, total.budget)!.toFixed(2) + '%' }}</td></tr>
+                <tr><th>{{ 'projectReport.page.grandTotal' | translate }}</th><td>{{ total.total | appNumber }}</td></tr>
                 @if (includePercentageFees && canViewFinanceDetails && engineeringFees !== null) {
-                <tr><th>أتعاب المكتب الهندسي ({{ percentageFees }}%)</th><td>{{ engineeringFees | appNumber }}</td></tr>
-                <tr class="claim-total"><th>قيمة المطالبة كاملة</th><td>{{ total.total + engineeringFees | appNumber }}</td></tr>
+                <tr><th>{{ 'projectReport.page.engineeringFees' | translate:{ rate: percentageFees } }}</th><td>{{ engineeringFees | appNumber }}</td></tr>
+                <tr class="claim-total"><th>{{ 'projectReport.page.paymentClaimTotal' | translate }}</th><td>{{ total.total + engineeringFees | appNumber }}</td></tr>
                 }
               </tbody>
             </table>
         }
       } @else {
-        <p class="preview-empty-state">اختر milestone واحدة أو عدة milestones لعرض الملخص.</p>
+        <p class="preview-empty-state">{{ 'projectReport.page.emptySummary' | translate }}</p>
       }
     } @else {
       <div class="preview-frame-wrap">
         @if (previewHtml(); as html) {
-          <iframe class="preview-frame" [srcdoc]="html" title="معاينة تقرير المشروع"></iframe>
+          <iframe class="preview-frame" [srcdoc]="html" [title]="'projectReport.stageReport.preview' | translate"></iframe>
         } @else {
-          <p class="preview-empty-state">اختر milestone واحدة لعرض التقرير التفصيلي.</p>
+          <p class="preview-empty-state">{{ 'projectReport.page.emptyDetailed' | translate }}</p>
         }
       </div>
     }

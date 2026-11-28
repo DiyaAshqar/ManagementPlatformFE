@@ -1,0 +1,97 @@
+<div class="report-page p-3">
+  <p-card [header]="titleKey() | translate" [subheader]="descriptionKey() | translate">
+    <div class="report-fields">
+      <div>
+        <label for="stage-report-project">{{ 'projectReport.stageReport.project' | translate }}</label>
+        <p-select
+          inputId="stage-report-project"
+          [ngModel]="selectedProjectId"
+          (ngModelChange)="changeProject($event)"
+          [options]="projectOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          [showClear]="true"
+          [loading]="loadingProjects()"
+          [placeholder]="'projectReport.stageReport.selectProject' | translate"
+          styleClass="w-full">
+        </p-select>
+      </div>
+
+      <div>
+        <label for="stage-report-stages">{{ 'projectReport.stageReport.stages' | translate }}</label>
+        <p-multiSelect
+          inputId="stage-report-stages"
+          [ngModel]="selectedStageIds"
+          (ngModelChange)="changeStages($event)"
+          [options]="stageOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'projectReport.stageReport.selectStages' | translate"
+          [disabled]="selectedProjectId == null || loadingStages() || !stageOptions().length"
+          [loading]="loadingStages()"
+          [showClear]="true"
+          styleClass="w-full">
+        </p-multiSelect>
+      </div>
+
+      <ng-content select="[report-filter]"></ng-content>
+
+      <div>
+        <label for="stage-report-language">{{ 'projectDetail.printDialog.language' | translate }}</label>
+        <p-select
+          inputId="stage-report-language"
+          [ngModel]="selectedLanguage"
+          (ngModelChange)="changeLanguage($event)"
+          [options]="languageOptions"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full">
+        </p-select>
+      </div>
+    </div>
+
+    @if (projectsError()) {
+      <p class="text-red-500" role="alert">{{ 'projectReport.stageReport.projectsError' | translate }}</p>
+      <p-button [label]="'projectReport.stageReport.retry' | translate" [text]="true" (onClick)="loadProjects()"></p-button>
+    } @else if (!loadingProjects() && !projectOptions().length) {
+      <p class="text-color-secondary">{{ 'projectReport.stageReport.noProjects' | translate }}</p>
+    }
+
+    @if (stagesError()) {
+      <p class="text-red-500" role="alert">{{ 'projectReport.stageReport.stagesError' | translate }}</p>
+      <p-button [label]="'projectReport.stageReport.retry' | translate" [text]="true" (onClick)="changeProject(selectedProjectId)"></p-button>
+    } @else if (selectedProjectId != null && !loadingStages() && !stageOptions().length) {
+      <p class="text-color-secondary">{{ 'projectReport.stageReport.noStages' | translate }}</p>
+    }
+
+    <div class="report-actions mt-3">
+      <p-button
+        [label]="'projectReport.stageReport.updatePreview' | translate"
+        icon="pi pi-refresh"
+        [outlined]="true"
+        [loading]="loadingReport()"
+        [disabled]="selectedProjectId == null || !selectedStageIds.length || !additionalFilterValid()"
+        (onClick)="loadReport()">
+      </p-button>
+      <p-button
+        [label]="'projectDetail.printDialog.print' | translate"
+        icon="pi pi-print"
+        [disabled]="!previewHtml()"
+        (onClick)="print()">
+      </p-button>
+    </div>
+  </p-card>
+
+  <p-card [header]="'projectReport.stageReport.preview' | translate">
+    @if (previewHtml(); as html) {
+      <iframe class="report-preview" sandbox [srcdoc]="html" [title]="'projectReport.stageReport.preview' | translate"></iframe>
+    } @else if (reportError()) {
+      <p class="m-0 text-red-500" role="alert">{{ 'projectReport.stageReport.reportError' | translate }}</p>
+    } @else if (loadingReport()) {
+      <p class="m-0 text-color-secondary" role="status">{{ 'common.loading' | translate }}</p>
+    } @else {
+      <p class="m-0 text-color-secondary">{{ emptyPreviewKey() | translate }}</p>
+    }
+  </p-card>
+</div>

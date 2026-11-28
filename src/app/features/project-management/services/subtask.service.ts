@@ -76,8 +76,7 @@ export class SubtaskService {
 
   private mapStatusToEnum(status: string): ProjectStatusSubTask {
     switch (status) {
-      case 'completed': return ProjectStatusSubTask.Complited;
-      // Backend only knows InProgress / Complited — anything not completed is in progress.
+      case 'completed': return ProjectStatusSubTask.Completed;
       case 'in-progress':
       case 'pending':
       default: return ProjectStatusSubTask.InProgress;
@@ -86,7 +85,7 @@ export class SubtaskService {
 
   private mapEnumToStatus(status?: ProjectStatusSubTask): string {
     switch (status) {
-      case ProjectStatusSubTask.Complited: return 'completed';
+      case ProjectStatusSubTask.Completed: return 'completed';
       default: return 'in-progress';
     }
   }

@@ -270,7 +270,9 @@
       "reportingDemo": "عرض التقارير",
       "feature1": "ميزة 1",
       "feature2": "ميزة 2",
-      "projectReportDemo": "عرض تجريبي للتقرير",
+      "projectReport": "تقرير المشروع",
+      "mainContractorReport": "المقاولون الرئيسيون",
+      "supplierStatementReport": "كشف حساب الموردين",
       "wirChecklist": "بنود فحص WIR"
     },
     "footer": {
@@ -1799,7 +1801,176 @@
       }
     }
   },
+  "mainContractorReport": {
+    "title": "تقرير المقاولين الرئيسيين",
+    "description": "راجع واطبع تفاصيل عقود المقاولين ودفعاتهم حسب مرحلة المشروع.",
+    "selectContractor": "اختر المقاول",
+    "contractorsError": "تعذّر تحميل المقاولين.",
+    "noContractors": "لا يوجد مقاولون متاحون.",
+    "emptyPreview": "اختر مشروعًا ومرحلة واحدة على الأقل ومقاولًا لتوليد التقرير.",
+    "stageTotal": "إجمالي المدفوع للمرحلة"
+  },
+  "supplierStatementReport": {
+    "title": "كشف حساب الموردين",
+    "description": "راجع واطبع مصروفات المورد حسب مرحلة المشروع.",
+    "emptyPreview": "اختر مشروعًا ومرحلة واحدة على الأقل وموردًا لتوليد كشف الحساب.",
+    "suppliersError": "تعذّر تحميل الموردين.",
+    "noSuppliers": "لا يوجد موردون متاحون.",
+    "noExpenses": "لا توجد مصروفات لهذا المورد في هذه المرحلة.",
+    "chequeDate": "تاريخ الشيك",
+    "statusOpen": "مفتوح",
+    "statusPaidByCheque": "مدفوع بشيك",
+    "stageTotal": "إجمالي مبلغ المرحلة"
+  },
   "projectReport": {
+    "page": {
+      "description": "اختر المشروع ومراحل الإنجاز لمعاينة التقرير.",
+      "milestoneStage": "مراحل الإنجاز",
+      "hideOverview": "إخفاء تفاصيل الاتفاقية",
+      "includePercentageFees": "إظهار نسبة الأتعاب",
+      "confidential": "تصنيف كوثيقة سرية",
+      "sectionsTitle": "اختر أقسام البيانات المطلوب تضمينها",
+      "printDetailed": "طباعة العرض التفصيلي",
+      "printSummary": "طباعة الملخص",
+      "viewMode": "طريقة عرض التقرير",
+      "detailed": "العرض التفصيلي",
+      "summary": "عرض الملخص",
+      "emptySummary": "اختر مرحلة إنجاز واحدة أو أكثر وحدّث المعاينة لعرض الملخص.",
+      "emptyDetailed": "اختر مرحلة إنجاز واحدة وحدّث المعاينة لعرض التقرير التفصيلي.",
+      "budgetStageRatio": "نسبة الفعلي من الميزانية",
+      "budgetRatio": "نسبة الفعلي من إجمالي الميزانية",
+      "grandTotal": "الإجمالي العام",
+      "engineeringFees": "أتعاب المكتب الهندسي ({{rate}}%)",
+      "paymentClaimTotal": "قيمة المطالبة كاملة",
+      "summaryTitle": "ملخص المراحل",
+      "translationsError": "تعذّر تحميل لغة التقرير المحددة.",
+      "stageNumber": "المرحلة رقم {{id}}",
+      "recordsCount": "{{count}} سجل",
+      "stageDataTitle": "بيانات مرحلة {{stage}}",
+      "stageDataDescription": "بيانات المشروع معروضة حسب القسم.",
+      "locked": "مقفلة",
+      "stageCosts": "إجمالي تكاليف المرحلة",
+      "stageCostsDescription": "دفعات المقاولين الرئيسيين وأوامر التغيير وزيارات المساحة والمصروفات.",
+      "contractorPayments": "دفعات المقاولين الرئيسيين",
+      "cards": {
+        "boq": {
+          "title": "كشف الكميات",
+          "description": "المواد والكميات"
+        },
+        "pmc": {
+          "title": "المقاولون الرئيسيون",
+          "description": "عقود المرحلة ودفعاتها"
+        },
+        "po": {
+          "title": "أوامر الشراء",
+          "description": "أوامر الشراء الصادرة"
+        },
+        "sv": {
+          "title": "زيارات المساحة",
+          "description": "سجلات زيارات الموقع"
+        },
+        "vo": {
+          "title": "أوامر التغيير",
+          "description": "تغييرات نطاق العمل أو تكلفته"
+        },
+        "exp": {
+          "title": "المصروفات",
+          "description": "مصروفات المشروع"
+        },
+        "task": {
+          "title": "المهام",
+          "description": "مهام المرحلة"
+        },
+        "scopeOfWork": {
+          "title": "نطاق العمل",
+          "description": "نطاقات العمل المرتبطة بالمرحلة"
+        },
+        "save": {
+          "title": "بنود التوفير",
+          "description": "بنود التوفير المسجلة للمرحلة"
+        },
+        "ownerPayment": {
+          "title": "دفعات المالك",
+          "description": "الدفعات المستلمة من المالك"
+        },
+        "wir": {
+          "title": "طلبات التفتيش",
+          "description": "طلبات التفتيش المرتبطة بالمرحلة"
+        },
+        "photos": {
+          "title": "صور سير العمل",
+          "description": "صور توثيق تنفيذ الأعمال"
+        }
+      },
+      "tableColumns": {
+        "material": "المادة",
+        "description": "الوصف",
+        "unit": "الوحدة",
+        "contractor": "المقاول",
+        "actualQuantity": "الكمية الفعلية",
+        "unitPrice": "سعر الوحدة",
+        "total": "المجموع",
+        "contractType": "نوع العقد",
+        "period": "الفترة",
+        "contractValue": "قيمة العقد",
+        "paid": "المدفوع",
+        "remaining": "المتبقي",
+        "orderNo": "رقم الأمر",
+        "supplier": "المورد",
+        "price": "السعر",
+        "status": "الحالة",
+        "visitDate": "تاريخ الزيارة",
+        "surveyor": "المساح",
+        "purpose": "الغرض",
+        "quantity": "الكمية",
+        "item": "البند",
+        "implementationPeriod": "فترة التنفيذ",
+        "expenseNo": "رقم المصروف",
+        "date": "التاريخ",
+        "notes": "الملاحظات",
+        "title": "العنوان",
+        "assignee": "المكلّف",
+        "itemType": "نوع البند",
+        "responsibility": "المسؤولية",
+        "mainContractor": "المقاول الرئيسي",
+        "wirNo": "رقم طلب التفتيش",
+        "inspectionDate": "تاريخ الفحص",
+        "location": "الموقع",
+        "checklistItems": "بنود القائمة",
+        "amount": "المبلغ",
+        "currency": "العملة",
+        "paymentMethod": "طريقة الدفع",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "tableStatus": {
+        "pending": "قيد الانتظار",
+        "approved": "معتمد",
+        "rejected": "مرفوض",
+        "open": "مفتوح",
+        "paid": "مدفوع",
+        "paidByCheck": "مدفوع بشيك",
+        "inProgress": "قيد التنفيذ",
+        "scheduled": "مجدول",
+        "completed": "مكتمل"
+      }
+    },
+    "stageReport": {
+      "project": "المشروع",
+      "stages": "مراحل المشروع",
+      "stage": "المرحلة",
+      "selectProject": "اختر المشروع",
+      "selectStages": "اختر مرحلة واحدة أو أكثر",
+      "updatePreview": "تحديث المعاينة",
+      "preview": "معاينة التقرير",
+      "emptyPreview": "اختر مشروعًا ومرحلة واحدة على الأقل لتوليد التقرير.",
+      "noProjects": "لا توجد مشاريع متاحة.",
+      "noStages": "لا توجد مراحل لهذا المشروع.",
+      "noReportStages": "لم يُرجع التقرير بيانات للمراحل المحددة.",
+      "projectsError": "تعذّر تحميل المشاريع.",
+      "stagesError": "تعذّر تحميل مراحل المشروع المحدد.",
+      "reportError": "تعذّر توليد التقرير. جرّب تحديث المعاينة مرة أخرى.",
+      "retry": "إعادة المحاولة"
+    },
     "sections": {
       "cover": "صفحة الغلاف",
       "executiveSummary": "الملخص التنفيذي",

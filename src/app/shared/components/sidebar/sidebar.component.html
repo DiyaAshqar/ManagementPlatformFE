@@ -39,18 +39,16 @@
             <div class="module-body">
               <div class="nav-items">
                 @for (item of visibleItems(module); track item.label) {
-                  <a
-                    class="nav-item"
-                    [class.active]="isActiveRoute(item.route)"
-                    (click)="navigateTo(item.route)"
-                    [attr.aria-label]="item.label | translate"
-                    [pTooltip]="!sidebarService.isOpen() ? (item.label | translate) : ''"
-                    tooltipPosition="right">
-                    <i [class]="item.icon + ' nav-icon'"></i>
-                    @if (sidebarService.isOpen()) {
-                      <span class="nav-label">{{ item.label | translate }}</span>
-                    }
-                  </a>
+                  <ng-container *ngTemplateOutlet="navLink; context: { $implicit: item }"></ng-container>
+                  @if (item.children?.length) {
+                    <div class="nav-items nav-subitems">
+                      @for (child of item.children; track child.label) {
+                        @if (canShow(child)) {
+                          <ng-container *ngTemplateOutlet="navLink; context: { $implicit: child }"></ng-container>
+                        }
+                      }
+                    </div>
+                  }
                 }
               </div>
             </div>
@@ -84,6 +82,25 @@
     </div>
   </div>
 </nav>
+
+<ng-template #navLink let-item>
+  @let active = isActiveRoute(item.route, !!item.children?.length);
+  <a
+    class="nav-item"
+    [class.active]="active"
+    [routerLink]="item.route ?? null"
+    (click)="item.route && closeMobileMenu()"
+    [attr.aria-current]="active ? 'page' : null"
+    [attr.aria-disabled]="!item.route || null"
+    [attr.aria-label]="item.label | translate"
+    [pTooltip]="!sidebarService.isOpen() ? (item.label | translate) : ''"
+    tooltipPosition="right">
+    <i [class]="item.icon + ' nav-icon'" aria-hidden="true"></i>
+    @if (sidebarService.isOpen()) {
+      <span class="nav-label">{{ item.label | translate }}</span>
+    }
+  </a>
+</ng-template>
 
 <!-- Mobile Overlay -->
 <div 

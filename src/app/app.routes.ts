@@ -58,9 +58,30 @@ export const routes: Routes = [
       },
       {
         path: 'project-report-demo',
-        // canActivate: [permissionGuard([Permissions.ProjectReport.View])],
-        loadComponent: () => import('./features/project-management/components/project-report/demo/project-report-demo-page/project-report-demo-page.component')
-          .then(m => m.ProjectReportDemoPageComponent)
+        redirectTo: 'project-report',
+        pathMatch: 'full'
+      },
+      {
+        path: 'project-report',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./features/project-management/components/project-report/demo/project-report-demo-page/project-report-demo-page.component')
+              .then(m => m.ProjectReportDemoPageComponent)
+          },
+          {
+            path: 'main-contractors',
+            canActivate: [permissionGuard([Permissions.ProjectReport.View])],
+            loadComponent: () => import('./features/project-management/components/project-report/main-contractors/main-contractors-report-page.component')
+              .then(m => m.MainContractorsReportPageComponent)
+          },
+          {
+            path: 'supplier-statement',
+            canActivate: [permissionGuard([Permissions.ProjectReport.View])],
+            loadComponent: () => import('./features/project-management/components/project-report/supplier-statement/supplier-statement-report-page.component')
+              .then(m => m.SupplierStatementReportPageComponent)
+          }
+        ]
       },
       {
         path: 'profile',

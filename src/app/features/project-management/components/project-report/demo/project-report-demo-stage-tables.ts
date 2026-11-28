@@ -1,4 +1,6 @@
 import { ProjectPaymentFlowDetailsDto, ProjectStageDetailsDto, TaskDetailsDto } from '../../../../../../nswag/api-client';
+import { Translate } from '../builders/project-report.builder';
+import { ProjectReportLanguage } from '../models/project-report.model';
 import { escapeHtml } from '../../../../reporting/utilities/report-html.utils';
 import { formatReportDate, formatReportNumber } from '../utilities/project-report-calculations.util';
 
@@ -430,31 +432,31 @@ const TASK_RESPONSIBILITY_LABELS: Record<string, string> = {
 };
 
 /** Renders actual owner payments returned by `data.project.paymentFlows`. */
-function buildOwnerPayments(items: readonly ProjectPaymentFlowDetailsDto[]): string {
+function buildOwnerPayments(items: readonly ProjectPaymentFlowDetailsDto[], t: Translate, language: ProjectReportLanguage): string {
   const rows = items.map((item, index) => [
     String(index + 1),
     `<b>${numberValue(item.cash)}</b>`,
     value(item.currencyAbb),
     value(item.paymentMethodName),
     value(item.notes),
-    item.createdAt ? d(item.createdAt) : '—',
+    dateValue(item.createdAt, language),
   ]);
 
   return tableBlock(
     '#7c3aed',
     'OWN',
-    'دفعات المالك — Owner Payment',
-    `سجلات الدفع المرتبطة بالمشروع (${items.length} عنصر)`,
+    t('projectReport.page.cards.ownerPayment.title'),
+    t('projectReport.page.recordsCount', { count: items.length }),
     [
       { text: '#', align: 'center' },
-      { text: 'المبلغ', align: 'end' },
-      { text: 'العملة' },
-      { text: 'طريقة الدفع' },
-      { text: 'ملاحظات' },
-      { text: 'تاريخ الإنشاء' },
+      { text: t('projectReport.page.tableColumns.amount'), align: 'end' },
+      { text: t('projectReport.page.tableColumns.currency') },
+      { text: t('projectReport.page.tableColumns.paymentMethod') },
+      { text: t('projectReport.page.tableColumns.notes') },
+      { text: t('projectReport.page.tableColumns.createdAt') },
     ],
     rows,
-    'الإجمالي',
+    t('common.total'),
     n(total(items.map((item) => item.cash)))
   );
 }
@@ -505,119 +507,119 @@ export interface StageDataTableOption {
   badge: string;
   color: string;
   icon: string;
-  titleAr: string;
-  subtitleAr: string;
-  descriptionAr: string;
 }
 
 export const STAGE_DATA_TABLE_OPTIONS: StageDataTableOption[] = [
-  { key: 'boq', badge: 'BOQ', color: '#2563eb', icon: 'pi-list', titleAr: 'كشف الكميات', subtitleAr: 'Bill of Quantities', descriptionAr: 'المواد والكميات' },
-  { key: 'pmc', badge: 'PMC', color: '#16a34a', icon: 'pi-building', titleAr: 'المقاولون الرئيسيون', subtitleAr: 'Main Contractors', descriptionAr: 'عقود المشروع الرئيسية' },
-  { key: 'po', badge: 'PO', color: '#d97706', icon: 'pi-shopping-cart', titleAr: 'أوامر الشراء', subtitleAr: 'Purchase Orders', descriptionAr: 'أوامر الشراء الصادرة' },
-  { key: 'sv', badge: 'SV', color: '#9333ea', icon: 'pi-map-marker', titleAr: 'زيارات المساحة', subtitleAr: 'Surveying Visits', descriptionAr: 'سجلات زيارات الموقع' },
-  { key: 'vo', badge: 'VO', color: '#db2777', icon: 'pi-file-edit', titleAr: 'أوامر التغيير', subtitleAr: 'Variation Orders', descriptionAr: 'أوامر التغيير المعتمدة' },
-  { key: 'exp', badge: 'EXP', color: '#dc2626', icon: 'pi-wallet', titleAr: 'المصروفات', subtitleAr: 'Expenses', descriptionAr: 'مصروفات المشروع' },
-  { key: 'task', badge: 'TASK', color: '#0d9488', icon: 'pi-check-square', titleAr: 'المهام', subtitleAr: 'Tasks', descriptionAr: 'مهام المرحلة' },
-  { key: 'scopeOfWork', badge: 'SOW', color: '#0891b2', icon: 'pi-star', titleAr: 'مساحات الاهتمام', subtitleAr: 'Scope of Work', descriptionAr: 'مساحات الاهتمام المرتبطة بالمرحلة' },
-  { key: 'save', badge: 'SAVE', color: '#65a30d', icon: 'pi-percentage', titleAr: 'بند التوفير', subtitleAr: 'Savings Items', descriptionAr: 'بنود التوفير المرتبطة بالمرحلة' },
-  { key: 'ownerPayment', badge: 'OWN', color: '#7c3aed', icon: 'pi-wallet', titleAr: 'دفعات المالك', subtitleAr: 'Owner Payment', descriptionAr: 'دفعات المالك للمشروع' },
-  { key: 'wir', badge: 'WIR', color: '#7c3aed', icon: 'pi-verified', titleAr: 'طلبات التفتيش', subtitleAr: 'Work Inspection Request', descriptionAr: 'طلبات التفتيش' },
+  { key: 'boq', badge: 'BOQ', color: '#2563eb', icon: 'pi-list' },
+  { key: 'pmc', badge: 'PMC', color: '#16a34a', icon: 'pi-building' },
+  { key: 'po', badge: 'PO', color: '#d97706', icon: 'pi-shopping-cart' },
+  { key: 'sv', badge: 'SV', color: '#9333ea', icon: 'pi-map-marker' },
+  { key: 'vo', badge: 'VO', color: '#db2777', icon: 'pi-file-edit' },
+  { key: 'exp', badge: 'EXP', color: '#dc2626', icon: 'pi-wallet' },
+  { key: 'task', badge: 'TASK', color: '#0d9488', icon: 'pi-check-square' },
+  { key: 'scopeOfWork', badge: 'SOW', color: '#0891b2', icon: 'pi-star' },
+  { key: 'save', badge: 'SAVE', color: '#65a30d', icon: 'pi-percentage' },
+  { key: 'ownerPayment', badge: 'OWN', color: '#7c3aed', icon: 'pi-wallet' },
+  { key: 'wir', badge: 'WIR', color: '#7c3aed', icon: 'pi-verified' },
 ];
 
 const value = (input: string | number | undefined | null): string => input === undefined || input === null || input === '' ? '—' : esc(String(input));
 const numberValue = (input: number | undefined | null, decimals = 2): string => input === undefined || input === null ? '—' : n(input, decimals);
-const dateValue = (input: Date | undefined | null): string => input ? d(input) : '—';
-const periodValue = (start: Date | undefined | null, end: Date | undefined | null): string => start || end ? `${dateValue(start)} → ${dateValue(end)}` : '—';
+
+function localizedValue(input: string | number | undefined | null, prefix: string, translate: Translate): string {
+  if (input == null || input === '') return '—';
+  const key = `${prefix}.${input}`;
+  const label = translate(key);
+  return value(label === key ? input : label);
+}
+const dateValue = (input: Date | undefined | null, language: ProjectReportLanguage): string => input ? formatReportDate(input, language) : '—';
+const periodValue = (start: Date | undefined | null, end: Date | undefined | null, language: ProjectReportLanguage): string => start || end ? `${dateValue(start, language)} → ${dateValue(end, language)}` : '—';
 const total = (values: Array<number | undefined>): number => values.reduce<number>((sum, item) => sum + (item ?? 0), 0);
 
-function buildDynamicBoq(stage: ProjectStageDetailsDto): string {
+function buildDynamicBoq(stage: ProjectStageDetailsDto, t: Translate): string {
   const items = stage.boqs ?? [];
-  return tableBlock('#2563eb', 'BOQ', 'كشف الكميات — Bill of Quantities', `المواد والكميات لهذه المرحلة (${items.length} عنصر)`,
-    [{ text: '#' }, { text: 'المادة' }, { text: 'الوصف' }, { text: 'الوحدة' }, { text: 'المقاول' }, { text: 'الكمية الفعلية', align: 'end' }, { text: 'سعر الوحدة', align: 'end' }, { text: 'المجموع', align: 'end' }],
+  return tableBlock('#2563eb', 'BOQ', t('projectReport.page.cards.boq.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.material') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.unit') }, { text: t('projectReport.page.tableColumns.contractor') }, { text: t('projectReport.page.tableColumns.actualQuantity'), align: 'end' }, { text: t('projectReport.page.tableColumns.unitPrice'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }],
     items.map((item, index) => [String(index + 1), value(item.materialName), value(item.description), value(item.unitName), value(item.constructorName ?? item.supplierName), numberValue(item.actualQuantity, 0), numberValue(item.actualPrice), `<b>${numberValue(item.subTotal)}</b>`]),
-    'الإجمالي', n(total(items.map((item) => item.subTotal))));
+    t('common.total'), n(total(items.map((item) => item.subTotal))));
 }
 
-function buildDynamicContractors(stage: ProjectStageDetailsDto): string {
+function buildDynamicContractors(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.mainContractors ?? [];
-  return tableBlock('#16a34a', 'PMC', 'المقاولون الرئيسيون — Main Contractors', `عقود المرحلة ودفعاتها (${items.length} عقد)`,
-    [{ text: '#' }, { text: 'المقاول' }, { text: 'نوع العقد' }, { text: 'الفترة' }, { text: 'قيمة العقد', align: 'end' }, { text: 'المدفوع', align: 'end' }, { text: 'المتبقي', align: 'end' }],
-    items.map((item, index) => [String(index + 1), value(item.constructorName), value(item.contractorTypeName), periodValue(item.startDate, item.endDate), numberValue(item.amount), numberValue(item.totalPayments), `<b>${numberValue((item.amount ?? 0) - (item.totalPayments ?? 0))}</b>`]),
-    'إجمالي المدفوع', n(total(items.map((item) => item.totalPayments))));
+  return tableBlock('#16a34a', 'PMC', t('projectReport.page.cards.pmc.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.contractor') }, { text: t('projectReport.page.tableColumns.contractType') }, { text: t('projectReport.page.tableColumns.period') }, { text: t('projectReport.page.tableColumns.contractValue'), align: 'end' }, { text: t('projectReport.page.tableColumns.paid'), align: 'end' }, { text: t('projectReport.page.tableColumns.remaining'), align: 'end' }],
+    items.map((item, index) => [String(index + 1), value(item.constructorName), value(item.contractorTypeName), periodValue(item.startDate, item.endDate, language), numberValue(item.amount), numberValue(item.totalPayments), `<b>${numberValue((item.amount ?? 0) - (item.totalPayments ?? 0))}</b>`]),
+    t('projectTabs.contractorPayment.totalPaid'), n(total(items.map((item) => item.totalPayments))));
 }
 
-function buildDynamicPurchaseOrders(stage: ProjectStageDetailsDto): string {
+function buildDynamicPurchaseOrders(stage: ProjectStageDetailsDto, t: Translate): string {
   const items = stage.purchaseOrders ?? [];
-  return tableBlock('#d97706', 'PO', 'أوامر الشراء — Purchase Orders', `أوامر الشراء الصادرة لهذه المرحلة (${items.length} عنصر)`,
-    [{ text: '#' }, { text: 'رقم الأمر' }, { text: 'المورد' }, { text: 'الوصف' }, { text: 'الوحدة' }, { text: 'السعر', align: 'end' }, { text: 'المجموع', align: 'end' }, { text: 'الحالة' }],
-    items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.poNumber)}</span>`, value(item.supplierName), value(item.description), value(item.unitName), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`, value(item.status)]),
-    'الإجمالي', n(total(items.map((item) => item.subTotal))));
+  return tableBlock('#d97706', 'PO', t('projectReport.page.cards.po.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.orderNo') }, { text: t('projectReport.page.tableColumns.supplier') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.unit') }, { text: t('projectReport.page.tableColumns.price'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }, { text: t('projectReport.page.tableColumns.status') }],
+    items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.poNumber)}</span>`, value(item.supplierName), value(item.description), value(item.unitName), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`, localizedValue(item.status, 'projectReport.page.tableStatus', t)]),
+    t('common.total'), n(total(items.map((item) => item.subTotal))));
 }
 
-function buildDynamicVisits(stage: ProjectStageDetailsDto): string {
+function buildDynamicVisits(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.surveyingVisits ?? [];
-  return tableBlock('#9333ea', 'SV', 'زيارات المساحة — Surveying Visits', `زيارات المساحة لهذه المرحلة (${items.length} عنصر)`,
-    [{ text: '#' }, { text: 'تاريخ الزيارة' }, { text: 'المساح' }, { text: 'الغرض' }, { text: 'الكمية', align: 'end' }, { text: 'الوحدة' }, { text: 'السعر', align: 'end' }, { text: 'المجموع', align: 'end' }],
-    items.map((item, index) => [String(index + 1), dateValue(item.visitDate), value(item.surveyor), value(item.purpose), numberValue(item.quantity, 0), value(item.unitName), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`]),
-    'الإجمالي', n(total(items.map((item) => item.subTotal))));
+  return tableBlock('#9333ea', 'SV', t('projectReport.page.cards.sv.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.visitDate') }, { text: t('projectReport.page.tableColumns.surveyor') }, { text: t('projectReport.page.tableColumns.purpose') }, { text: t('projectReport.page.tableColumns.quantity'), align: 'end' }, { text: t('projectReport.page.tableColumns.unit') }, { text: t('projectReport.page.tableColumns.price'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }],
+    items.map((item, index) => [String(index + 1), dateValue(item.visitDate, language), value(item.surveyor), value(item.purpose), numberValue(item.quantity, 0), value(item.unitName), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`]),
+    t('common.total'), n(total(items.map((item) => item.subTotal))));
 }
 
-function buildDynamicVariations(stage: ProjectStageDetailsDto): string {
+function buildDynamicVariations(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.variationOrders ?? [];
-  return tableBlock('#db2777', 'VO', 'أوامر التغيير — Variation Orders', `أوامر التغيير لهذه المرحلة (${items.length} عنصر)`,
-    [{ text: '#' }, { text: 'رقم الأمر' }, { text: 'البند' }, { text: 'الوصف' }, { text: 'الكمية', align: 'end' }, { text: 'السعر', align: 'end' }, { text: 'المجموع', align: 'end' }, { text: 'فترة التنفيذ' }, { text: 'الحالة' }],
-    items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.voNumber)}</span>`, value(item.item), value(item.description), numberValue(item.quantity, 0), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`, periodValue(item.effectedDateStart, item.effectedDateEnd), value(item.status)]),
-    'الإجمالي', n(total(items.map((item) => item.subTotal))));
+  return tableBlock('#db2777', 'VO', t('projectReport.page.cards.vo.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.orderNo') }, { text: t('projectReport.page.tableColumns.item') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.quantity'), align: 'end' }, { text: t('projectReport.page.tableColumns.price'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }, { text: t('projectReport.page.tableColumns.implementationPeriod') }, { text: t('projectReport.page.tableColumns.status') }],
+    items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.voNumber)}</span>`, value(item.item), value(item.description), numberValue(item.quantity, 0), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`, periodValue(item.effectedDateStart, item.effectedDateEnd, language), localizedValue(item.status, 'projectReport.page.tableStatus', t)]),
+    t('common.total'), n(total(items.map((item) => item.subTotal))));
 }
 
-function buildDynamicExpenses(stage: ProjectStageDetailsDto): string {
+function buildDynamicExpenses(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.expenses ?? [];
-  return tableBlock('#dc2626', 'EXP', 'المصروفات — Expenses', `المصروفات المسجّلة لهذه المرحلة (${items.length} عنصر)`,
-    [{ text: '#' }, { text: 'رقم المصروف' }, { text: 'التاريخ' }, { text: 'المورد' }, { text: 'الملاحظات' }, { text: 'المجموع', align: 'end' }, { text: 'الحالة' }],
-    items.map((item, index) => [String(index + 1), value(item.expenseNo), dateValue(item.expenseDate), value(item.supplierName), value(item.notes), `<b>${numberValue(item.totalAmount)}</b>`, `${value(item.status)}${item.isLocked ? ' <span class="sdt-lock">مقفلة</span>' : ''}`]),
-    'الإجمالي', n(total(items.map((item) => item.totalAmount))));
+  return tableBlock('#dc2626', 'EXP', t('projectReport.page.cards.exp.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.expenseNo') }, { text: t('projectReport.page.tableColumns.date') }, { text: t('projectReport.page.tableColumns.supplier') }, { text: t('projectReport.page.tableColumns.notes') }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }, { text: t('projectReport.page.tableColumns.status') }],
+    items.map((item, index) => [String(index + 1), value(item.expenseNo), dateValue(item.expenseDate, language), value(item.supplierName), value(item.notes), `<b>${numberValue(item.totalAmount)}</b>`, `${localizedValue(item.status, 'projectReport.page.tableStatus', t)}${item.isLocked ? ` <span class="sdt-lock">${esc(t('projectReport.page.locked'))}</span>` : ''}`]),
+    t('common.total'), n(total(items.map((item) => item.totalAmount))));
 }
 
-const TASK_COLUMNS: Column[] = [{ text: '#' }, { text: 'العنوان' }, { text: 'الوصف' }, { text: 'المكلّف' }, { text: 'نوع البند' }, { text: 'المسؤولية' }, { text: 'المقاول الرئيسي' }, { text: 'الفترة' }];
+const taskColumns = (t: Translate): Column[] => [{ text: '#' }, { text: t('projectReport.page.tableColumns.title') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.assignee') }, { text: t('projectReport.page.tableColumns.itemType') }, { text: t('projectReport.page.tableColumns.responsibility') }, { text: t('projectReport.page.tableColumns.mainContractor') }, { text: t('projectReport.page.tableColumns.period') }];
 
-function taskRows(items: readonly TaskDetailsDto[]): string[][] {
-  return items.map((item, index) => [String(index + 1), value(item.title), value(item.description), value(item.assignToName), value(item.taskTypeName), value(item.responsibility), value(item.projectMainContractorName), periodValue(item.startDate, item.endDate)]);
+function taskRows(items: readonly TaskDetailsDto[], language: ProjectReportLanguage, t: Translate): string[][] {
+  return items.map((item, index) => [String(index + 1), value(item.title), value(item.description), value(item.assignToName), value(item.taskTypeName), localizedValue(item.responsibility, 'projectReport.responsibility', t), value(item.projectMainContractorName), periodValue(item.startDate, item.endDate, language)]);
 }
 
-function stageLabel(stage: ProjectStageDetailsDto): string {
-  return stage.milestone?.name ?? `المرحلة ${stage.id ?? '—'}`;
-}
-
-function buildDynamicTasks(stage: ProjectStageDetailsDto): string {
+function buildDynamicTasks(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.tasks ?? [];
-  return sharedSectionHeaderBlock('TASK', 'المهام - Tasks', `(${stageLabel(stage)}) - ${items.length} مهمة`, TASK_COLUMNS, taskRows(items), 'إجمالي المهام', String(items.length));
+  return sharedSectionHeaderBlock('TASK', t('projectReport.page.cards.task.title'), t('projectReport.page.recordsCount', { count: items.length }), taskColumns(t), taskRows(items, language, t), t('common.total'), String(items.length));
 }
 
-function buildDynamicScopeOfWork(stage: ProjectStageDetailsDto): string {
+function buildDynamicScopeOfWork(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.scopeOfWorkTasks ?? [];
-  return sharedSectionHeaderBlock('SOW', 'مساحات الاهتمام - Scope of Work', `(${stageLabel(stage)}) - ${items.length} عنصر`, TASK_COLUMNS, taskRows(items), 'إجمالي مساحات الاهتمام', String(items.length));
+  return sharedSectionHeaderBlock('SOW', t('projectReport.page.cards.scopeOfWork.title'), t('projectReport.page.recordsCount', { count: items.length }), taskColumns(t), taskRows(items, language, t), t('common.total'), String(items.length));
 }
 
-function buildDynamicSavingItems(stage: ProjectStageDetailsDto): string {
+function buildDynamicSavingItems(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.savingItemTasks ?? [];
-  return sharedSectionHeaderBlock('SAVE', 'بند التوفير - Savings Items', `(${stageLabel(stage)}) - ${items.length} عنصر`, TASK_COLUMNS, taskRows(items), 'إجمالي بنود التوفير', String(items.length));
+  return sharedSectionHeaderBlock('SAVE', t('projectReport.page.cards.save.title'), t('projectReport.page.recordsCount', { count: items.length }), taskColumns(t), taskRows(items, language, t), t('common.total'), String(items.length));
 }
 
-function buildDynamicWirs(stage: ProjectStageDetailsDto): string {
+function buildDynamicWirs(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.wirs ?? [];
-  return tableBlock('#7c3aed', 'WIR', 'طلبات التفتيش — Work Inspection Requests', `طلبات التفتيش لهذه المرحلة (${items.length} طلب)`,
-    [{ text: '#' }, { text: 'رقم WIR' }, { text: 'العنوان' }, { text: 'المقاول' }, { text: 'المكلّف' }, { text: 'تاريخ الفحص' }, { text: 'الموقع' }, { text: 'بنود القائمة' }, { text: 'الحالة' }],
-    items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.wirNo)}</span>`, value(item.title), value(item.constructorName), value(item.assignedToName), dateValue(item.inspectionDate), value([item.levelName, item.zoneName, item.gridReference].filter(Boolean).join(' / ')), String(item.checklistItems?.length ?? 0), value(item.status)]),
-    'إجمالي الطلبات', String(items.length));
+  return tableBlock('#7c3aed', 'WIR', t('projectReport.page.cards.wir.title'), t('projectReport.page.recordsCount', { count: items.length }),
+    [{ text: '#' }, { text: t('projectReport.page.tableColumns.wirNo') }, { text: t('projectReport.page.tableColumns.title') }, { text: t('projectReport.page.tableColumns.contractor') }, { text: t('projectReport.page.tableColumns.assignee') }, { text: t('projectReport.page.tableColumns.inspectionDate') }, { text: t('projectReport.page.tableColumns.location') }, { text: t('projectReport.page.tableColumns.checklistItems') }, { text: t('projectReport.page.tableColumns.status') }],
+    items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.wirNo)}</span>`, value(item.title), value(item.constructorName), value(item.assignedToName), dateValue(item.inspectionDate, language), value([item.levelName, item.zoneName, item.gridReference].filter(Boolean).join(' / ')), String(item.checklistItems?.length ?? 0), localizedValue(item.status, 'projectReport.page.tableStatus', t)]),
+    t('common.total'), String(items.length));
 }
 
 /** Grand total of the stage's cost tables: MCs (paid) + VOs + SVs + Expenses — each using the same figure as its table header. */
-function buildStageCostSummary(stage: ProjectStageDetailsDto): string {
+function buildStageCostSummary(stage: ProjectStageDetailsDto, t: Translate): string {
   const parts = [
-    { badge: 'PMC', color: '#16a34a', label: 'المقاولون الرئيسيون (المدفوع)', amount: total((stage.mainContractors ?? []).map((item) => item.totalPayments)) },
-    { badge: 'VO', color: '#db2777', label: 'أوامر التغيير', amount: total((stage.variationOrders ?? []).map((item) => item.subTotal)) },
-    { badge: 'SV', color: '#9333ea', label: 'زيارات المساحة', amount: total((stage.surveyingVisits ?? []).map((item) => item.subTotal)) },
-    { badge: 'EXP', color: '#dc2626', label: 'المصروفات', amount: total((stage.expenses ?? []).map((item) => item.totalAmount)) },
+    { badge: 'PMC', color: '#16a34a', label: t('projectReport.page.contractorPayments'), amount: total((stage.mainContractors ?? []).map((item) => item.totalPayments)) },
+    { badge: 'VO', color: '#db2777', label: t('projectReport.page.cards.vo.title'), amount: total((stage.variationOrders ?? []).map((item) => item.subTotal)) },
+    { badge: 'SV', color: '#9333ea', label: t('projectReport.page.cards.sv.title'), amount: total((stage.surveyingVisits ?? []).map((item) => item.subTotal)) },
+    { badge: 'EXP', color: '#dc2626', label: t('projectReport.page.cards.exp.title'), amount: total((stage.expenses ?? []).map((item) => item.totalAmount)) },
   ];
   const grandTotal = total(parts.map((part) => part.amount));
   const cells = parts
@@ -632,23 +634,23 @@ function buildStageCostSummary(stage: ProjectStageDetailsDto): string {
     <div class="sdt-head" style="background:#0f2f5f1a">
       <span class="sdt-badge" style="background:#0f2f5f">SUM</span>
       <div class="sdt-head-text">
-        <div class="sdt-title" style="color:#0f2f5f">إجمالي تكاليف المرحلة — MCs + VOs + SVs + Expenses</div>
-        <div class="sdt-subtitle">مجموع المدفوع للمقاولين الرئيسيين وأوامر التغيير وزيارات المساحة والمصروفات</div>
+        <div class="sdt-title" style="color:#0f2f5f">${esc(t('projectReport.page.stageCosts'))}</div>
+        <div class="sdt-subtitle">${esc(t('projectReport.page.stageCostsDescription'))}</div>
       </div>
-      <div class="sdt-total" style="color:#0f2f5f"><span class="sdt-total-label">الإجمالي الكلي</span><span class="sdt-total-value">${n(grandTotal)}</span></div>
+      <div class="sdt-total" style="color:#0f2f5f"><span class="sdt-total-label">${esc(t('projectReport.page.grandTotal'))}</span><span class="sdt-total-value">${n(grandTotal)}</span></div>
     </div>
-    <div class="sdt-sum-row">${cells}<span class="sdt-sum-op">=</span><div class="sdt-sum-item sdt-sum-grand"><span class="sdt-sum-label">الإجمالي الكلي</span><span class="sdt-sum-value">${n(grandTotal)}</span></div></div>
+    <div class="sdt-sum-row">${cells}<span class="sdt-sum-op">=</span><div class="sdt-sum-item sdt-sum-grand"><span class="sdt-sum-label">${esc(t('projectReport.page.grandTotal'))}</span><span class="sdt-sum-value">${n(grandTotal)}</span></div></div>
   </div>`;
 }
 
-const DYNAMIC_BUILDERS: Record<StageDataTableKey, (stage: ProjectStageDetailsDto, ownerPayments: readonly ProjectPaymentFlowDetailsDto[]) => string> = {
+const DYNAMIC_BUILDERS: Record<StageDataTableKey, (stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage, ownerPayments: readonly ProjectPaymentFlowDetailsDto[]) => string> = {
   boq: buildDynamicBoq, pmc: buildDynamicContractors, po: buildDynamicPurchaseOrders, sv: buildDynamicVisits,
   vo: buildDynamicVariations, exp: buildDynamicExpenses, task: buildDynamicTasks,
-  scopeOfWork: buildDynamicScopeOfWork, save: buildDynamicSavingItems, ownerPayment: (_stage, ownerPayments) => buildOwnerPayments(ownerPayments), wir: buildDynamicWirs,
+  scopeOfWork: buildDynamicScopeOfWork, save: buildDynamicSavingItems, ownerPayment: (_stage, t, language, ownerPayments) => buildOwnerPayments(ownerPayments, t, language), wir: buildDynamicWirs,
 };
 
-export function buildStageDataTablesHtml(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, ownerPayments: readonly ProjectPaymentFlowDetailsDto[] = []): string {
-  const stageName = stage.milestone?.name ?? `المرحلة رقم ${stage.id ?? '—'}`;
-  const blocks = STAGE_DATA_TABLE_OPTIONS.filter((option) => enabledKeys.has(option.key)).map((option) => DYNAMIC_BUILDERS[option.key](stage, ownerPayments)).join('');
-  return `<style>${STYLES}</style><div class="sdt-wrap"><h1>بيانات مرحلة "${esc(stageName)}" — كل الأقسام</h1><p class="sdt-wrap-subtitle">بيانات مباشرة من واجهة المشروع، معروضة حسب كل قسم.</p>${blocks}${buildStageCostSummary(stage)}</div>`;
+export function buildStageDataTablesHtml(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, ownerPayments: readonly ProjectPaymentFlowDetailsDto[], t: Translate, language: ProjectReportLanguage): string {
+  const stageName = stage.milestone?.name ?? t('projectReport.page.stageNumber', { id: stage.id ?? '—' });
+  const blocks = STAGE_DATA_TABLE_OPTIONS.filter((option) => enabledKeys.has(option.key)).map((option) => DYNAMIC_BUILDERS[option.key](stage, t, language, ownerPayments)).join('');
+  return `<style>${STYLES}</style><div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${buildStageCostSummary(stage, t)}</div>`;
 }

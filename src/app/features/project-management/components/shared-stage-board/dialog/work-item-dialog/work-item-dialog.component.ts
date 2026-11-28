@@ -375,7 +375,7 @@ export class WorkItemDialogComponent implements OnInit {
   getStatusSeverity(status: ProjectStatusSubTask | undefined): 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' {
     // 0 = pending, 1 = in-progress, 2 = completed
     switch (status) {
-      case ProjectStatusSubTask.Complited:
+      case ProjectStatusSubTask.Completed:
         return 'warning';
       case ProjectStatusSubTask.InProgress:
         return 'info';
@@ -387,7 +387,7 @@ export class WorkItemDialogComponent implements OnInit {
   getStatusLabel(status: ProjectStatusSubTask | undefined): string {
     // 0 = pending, 1 = in-progress, 2 = completed
     switch (status) {
-      case ProjectStatusSubTask.Complited:
+      case ProjectStatusSubTask.Completed:
         return 'Pending';
       case ProjectStatusSubTask.InProgress:
         return 'In Progress';

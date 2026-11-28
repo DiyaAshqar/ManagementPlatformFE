@@ -21,6 +21,7 @@ interface NavItem {
   label: string;
   icon: string;
   route?: string;
+  children?: NavItem[];
   command?: () => void;
   /**
    * When set, the item is only shown if the current user has one of these
@@ -118,10 +119,14 @@ export class SidebarComponent implements OnInit {
           permissions: [Permissions.RolesPermissions.View, Permissions.RolesPermissions.Manage],
         },
         {
-          label: 'sidebar.items.projectReportDemo',
+          label: 'sidebar.items.projectReport',
           icon: 'pi pi-file-pdf',
-          route: '/project-report-demo',
+          route: '/project-report',
           permissions: [Permissions.ProjectReport.View],
+          children: [
+            { label: 'sidebar.items.mainContractorReport', icon: 'pi pi-users', route: '/project-report/main-contractors' },
+            { label: 'sidebar.items.supplierStatementReport', icon: 'pi pi-receipt', route: '/project-report/supplier-statement' },
+          ],
         },
         // {
         //   label: 'sidebar.items.reportingDemo',
@@ -229,10 +234,10 @@ export class SidebarComponent implements OnInit {
     }
   }
 
-  isActiveRoute(route: string | undefined): boolean {
+  isActiveRoute(route: string | undefined, exact = false): boolean {
     if (!route) return false;
-    const url = this.router.url.split('?')[0];
-    if (route === '/dashboard') return url === '/dashboard';
+    const url = this.router.url.split(/[?#]/)[0];
+    if (exact || route === '/dashboard') return url === route;
     return url === route || url.startsWith(route + '/');
   }
 

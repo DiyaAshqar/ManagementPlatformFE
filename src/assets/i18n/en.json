@@ -274,7 +274,9 @@
       "reportingDemo": "Reporting Demo",
       "feature1": "Feature 1",
       "feature2": "Feature 2",
-      "projectReportDemo": "Report Demo",
+      "projectReport": "Project Report",
+      "mainContractorReport": "Main Contractors",
+      "supplierStatementReport": "Supplier Statement",
       "wirChecklist": "WIR Checklist"
     },
     "footer": {
@@ -1803,7 +1805,176 @@
       }
     }
   },
+  "mainContractorReport": {
+    "title": "Main Contractors Report",
+    "description": "Review and print contractor contracts and payments by project stage.",
+    "selectContractor": "Select a contractor",
+    "contractorsError": "Unable to load contractors.",
+    "noContractors": "No contractors are available.",
+    "emptyPreview": "Select a project, at least one stage, and a contractor to generate the report.",
+    "stageTotal": "Total paid for this stage"
+  },
+  "supplierStatementReport": {
+    "title": "Supplier Statement",
+    "description": "Review and print a supplier's expenses by project stage.",
+    "emptyPreview": "Select a project, at least one stage, and a supplier to generate the statement.",
+    "suppliersError": "Unable to load suppliers.",
+    "noSuppliers": "No suppliers are available.",
+    "noExpenses": "This supplier has no expenses in this stage.",
+    "chequeDate": "Cheque Date",
+    "statusOpen": "Open",
+    "statusPaidByCheque": "Paid by Cheque",
+    "stageTotal": "Total amount for this stage"
+  },
   "projectReport": {
+    "page": {
+      "description": "Select a project and its milestone stages to preview the report.",
+      "milestoneStage": "Milestone stages",
+      "hideOverview": "Hide agreement details",
+      "includePercentageFees": "Show fee percentage",
+      "confidential": "Mark as confidential",
+      "sectionsTitle": "Choose which data sections to include",
+      "printDetailed": "Print detailed report",
+      "printSummary": "Print summary",
+      "viewMode": "Report view",
+      "detailed": "Detailed view",
+      "summary": "Summary view",
+      "emptySummary": "Select one or more milestones and update the preview to see the summary.",
+      "emptyDetailed": "Select one milestone and update the preview to see the detailed report.",
+      "budgetStageRatio": "Actual spending as % of budget",
+      "budgetRatio": "Actual spending as % of total budget",
+      "grandTotal": "Grand Total",
+      "engineeringFees": "Engineering office fees ({{rate}}%)",
+      "paymentClaimTotal": "Total claim amount",
+      "summaryTitle": "Milestone Summary",
+      "translationsError": "Unable to load the selected report language.",
+      "stageNumber": "Stage #{{id}}",
+      "recordsCount": "{{count}} records",
+      "stageDataTitle": "Data for {{stage}}",
+      "stageDataDescription": "Project data grouped by section.",
+      "locked": "Locked",
+      "stageCosts": "Total stage costs",
+      "stageCostsDescription": "Contractor payments, variation orders, surveying visits and expenses.",
+      "contractorPayments": "Main contractor payments",
+      "cards": {
+        "boq": {
+          "title": "Bill of Quantities",
+          "description": "Materials and quantities"
+        },
+        "pmc": {
+          "title": "Main Contractors",
+          "description": "Contracts and payments for the stage"
+        },
+        "po": {
+          "title": "Purchase Orders",
+          "description": "Issued purchase orders"
+        },
+        "sv": {
+          "title": "Surveying Visits",
+          "description": "Site surveying records"
+        },
+        "vo": {
+          "title": "Variation Orders",
+          "description": "Changes to the scope or cost of work"
+        },
+        "exp": {
+          "title": "Expenses",
+          "description": "Project expenses"
+        },
+        "task": {
+          "title": "Tasks",
+          "description": "Tasks for the stage"
+        },
+        "scopeOfWork": {
+          "title": "Scope of Work",
+          "description": "Work scopes linked to the stage"
+        },
+        "save": {
+          "title": "Savings Items",
+          "description": "Savings recorded for the stage"
+        },
+        "ownerPayment": {
+          "title": "Owner Payments",
+          "description": "Payments received from the owner"
+        },
+        "wir": {
+          "title": "Work Inspection Requests",
+          "description": "Inspection requests for the stage"
+        },
+        "photos": {
+          "title": "Progress Photos",
+          "description": "Photos documenting the work"
+        }
+      },
+      "tableColumns": {
+        "material": "Material",
+        "description": "Description",
+        "unit": "Unit",
+        "contractor": "Contractor",
+        "actualQuantity": "Actual quantity",
+        "unitPrice": "Unit price",
+        "total": "Total",
+        "contractType": "Contract type",
+        "period": "Period",
+        "contractValue": "Contract value",
+        "paid": "Paid",
+        "remaining": "Remaining",
+        "orderNo": "Order no.",
+        "supplier": "Supplier",
+        "price": "Price",
+        "status": "Status",
+        "visitDate": "Visit date",
+        "surveyor": "Surveyor",
+        "purpose": "Purpose",
+        "quantity": "Quantity",
+        "item": "Item",
+        "implementationPeriod": "Implementation period",
+        "expenseNo": "Expense no.",
+        "date": "Date",
+        "notes": "Notes",
+        "title": "Title",
+        "assignee": "Assignee",
+        "itemType": "Item type",
+        "responsibility": "Responsibility",
+        "mainContractor": "Main contractor",
+        "wirNo": "WIR no.",
+        "inspectionDate": "Inspection date",
+        "location": "Location",
+        "checklistItems": "Checklist items",
+        "amount": "Amount",
+        "currency": "Currency",
+        "paymentMethod": "Payment method",
+        "createdAt": "Created on"
+      },
+      "tableStatus": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "open": "Open",
+        "paid": "Paid",
+        "paidByCheck": "Paid by cheque",
+        "inProgress": "In progress",
+        "scheduled": "Scheduled",
+        "completed": "Completed"
+      }
+    },
+    "stageReport": {
+      "project": "Project",
+      "stages": "Project stages",
+      "stage": "Stage",
+      "selectProject": "Select a project",
+      "selectStages": "Select one or more stages",
+      "updatePreview": "Update preview",
+      "preview": "Report preview",
+      "emptyPreview": "Select a project and at least one stage to generate the report.",
+      "noProjects": "No projects are available.",
+      "noStages": "This project has no stages.",
+      "noReportStages": "The report returned no data for the selected stages.",
+      "projectsError": "Unable to load projects.",
+      "stagesError": "Unable to load the selected project's stages.",
+      "reportError": "Unable to generate the report. Try updating the preview again.",
+      "retry": "Retry"
+    },
     "sections": {
       "cover": "Cover Page",
       "executiveSummary": "Executive Summary",

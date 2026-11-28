@@ -1,7 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -14,8 +17,10 @@ import { HasPermissionDirective } from '../../../../../../core/auth/directives/h
 import { AppNumberPipe, formatAppNumber } from '../../../../../../shared/pipes/app-number.pipe';
 import { Permissions } from '../../../../../../core/auth/models/auth.models';
 import { AuthService } from '../../../../../../core/auth/services/auth.service';
+import { LanguageService } from '../../../../../../core/services/language.service';
+import { escapeHtml } from '../../../../../reporting/utilities/report-html.utils';
 import { PrintService } from '../../../../../../shared/services/print.service';
-import { buildProjectReportHtml } from '../../builders/project-report.builder';
+import { buildProjectReportHtml, Translate } from '../../builders/project-report.builder';
 import {
   ProjectReportConfig,
   ProjectReportLanguage,
@@ -24,6 +29,7 @@ import {
   ProjectReportType,
   PROJECT_REPORT_SECTION_KEYS,
 } from '../../models/project-report.model';
+import { formatReportDate } from '../../utilities/project-report-calculations.util';
 import { resolveReportSections } from '../../utilities/project-report-sections.util';
 import { resolveTranslationKey } from '../../utilities/project-report-translate.util';
 import { buildStageDataTablesHtml, StageDataTableKey, STAGE_DATA_TABLE_OPTIONS } from '../project-report-demo-stage-tables';
@@ -40,9 +46,6 @@ interface DataTypeCard {
   badge: string;
   color: string;
   icon: string;
-  titleAr: string;
-  subtitleAr: string;
-  descriptionAr: string;
 }
 
 interface MilestoneSummary {
@@ -62,26 +65,17 @@ interface MilestoneSummary {
 }
 const PHOTOS_CARD: DataTypeCard = {
   key: 'photos', badge: 'IMG', color: '#e11d48', icon: 'pi-images',
-  titleAr: 'صور سير العمل', subtitleAr: 'Progress Photos', descriptionAr: 'صور توثيق تنفيذ الأعمال',
 };
 
-const REPORT_TYPE_LABELS_AR: Record<ProjectReportType, string> = {
-  full: 'تقرير كامل', summary: 'تقرير ملخص', progress: 'تقرير التقدم', financial: 'تقرير مالي', custom: 'تقرير مخصص',
-};
-
-const SECTION_LABELS_AR: Record<ProjectReportSectionKey, string> = {
-  cover: 'صفحة الغلاف', executiveSummary: 'الملخص التنفيذي', agreement: 'تفاصيل الاتفاقية',
-  financial: 'التقرير المالي', documents: 'المستندات وصور سير العمل', signatures: 'الملخص الختامي والتوقيعات',
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  toDO: 'لم تبدأ', inProgress: 'قيد التنفيذ', review: 'قيد المراجعة', completed: 'مكتملة', approved: 'معتمد', pending: 'قيد الانتظار', rejected: 'مرفوض',
+const LANGUAGE_KEYS: Record<ProjectReportLanguage, string> = {
+  en: 'projectDetail.printDialog.languageEnglish',
+  ar: 'projectDetail.printDialog.languageArabic',
 };
 
 @Component({
   selector: 'app-project-report-demo-page',
   standalone: true,
-  imports: [FormsModule, ButtonModule, CardModule, SelectModule, CheckboxModule, MultiSelectModule, HasPermissionDirective, AppNumberPipe],
+  imports: [FormsModule, ButtonModule, CardModule, SelectModule, CheckboxModule, MultiSelectModule, HasPermissionDirective, AppNumberPipe, TranslateModule],
   templateUrl: './project-report-demo-page.component.html',
   styleUrl: './project-report-demo-page.component.scss',
 })
@@ -92,16 +86,28 @@ export class ProjectReportDemoPageComponent {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly printService = inject(PrintService);
   private readonly authService = inject(AuthService);
+  private readonly language = inject(LanguageService);
+  private readonly translate = inject(TranslateService);
+  private readonly reportLanguageOverride = signal<ProjectReportLanguage | null>(null);
+  readonly isRTL = this.language.isRTL;
+  readonly selectedLanguage = computed(() => this.reportLanguageOverride() ?? (this.language.currentLanguage() === 'ar' ? 'ar' : 'en'));
+  private readonly documentTranslations = toSignal(toObservable(this.selectedLanguage).pipe(
+    switchMap(language => this.http.get<Record<string, unknown>>(`/assets/i18n/${language}.json`).pipe(
+      map(translations => ({ language, translations })),
+      catchError(() => of({ language, translations: null })),
+    )),
+  ));
+  readonly documentTranslationReady = computed(() => this.documentTranslations()?.language === this.selectedLanguage() && !!this.documentTranslations()?.translations);
+  readonly documentTranslationFailed = computed(() => this.documentTranslations()?.language === this.selectedLanguage() && this.documentTranslations()?.translations === null);
   readonly Permissions = Permissions;
 
   get canViewFinanceDetails(): boolean {
     return this.authService.hasPermission(Permissions.ProjectReport.ViewFinanceDetails);
   }
 
-  readonly reportTypeOptions: Option<ProjectReportType>[] = (['full', 'summary', 'progress', 'financial', 'custom'] as ProjectReportType[])
-    .map((value) => ({ label: REPORT_TYPE_LABELS_AR[value], value }));
-  readonly languageOptions: Option<ProjectReportLanguage>[] = [{ label: 'العربية', value: 'ar' }, { label: 'الإنجليزية', value: 'en' }];
-  readonly sectionOptions: Option<ProjectReportSectionKey>[] = PROJECT_REPORT_SECTION_KEYS.map((value) => ({ label: SECTION_LABELS_AR[value], value }));
+  readonly languageOptions = toSignal(this.translate.stream(Object.values(LANGUAGE_KEYS)).pipe(
+    map(labels => (['en', 'ar'] as const).map(value => ({ label: labels[LANGUAGE_KEYS[value]], value }))),
+  ), { initialValue: [] });
   readonly dataTypeCards: DataTypeCard[] = [...STAGE_DATA_TABLE_OPTIONS, PHOTOS_CARD];
   enabledStageTables = new Set<StageDataTableKey>(STAGE_DATA_TABLE_OPTIONS.map((option) => option.key));
 
@@ -112,7 +118,6 @@ export class ProjectReportDemoPageComponent {
   viewMode: 'detailed' | 'summary' = 'detailed';
   selectedType: ProjectReportType = 'full';
   asOfDate = new Date();
-  selectedLanguage: ProjectReportLanguage = 'ar';
   includeCompanyHeader = true;
   includeFinancial = true;
   includeDocuments = true;
@@ -137,11 +142,16 @@ export class ProjectReportDemoPageComponent {
   private reportLoadVersion = 0;
 
   constructor() {
+    effect(() => {
+      this.selectedLanguage();
+      this.documentTranslations();
+      untracked(() => this.refresh());
+    });
     this.loadProjects();
   }
 
-  get isCustom(): boolean {
-    return this.selectedType === 'custom';
+  changeReportLanguage(language: ProjectReportLanguage): void {
+    this.reportLanguageOverride.set(language);
   }
 
   get hasSelectedMilestones(): boolean {
@@ -174,22 +184,26 @@ export class ProjectReportDemoPageComponent {
     const sum = (key: keyof Omit<MilestoneSummary, 'id' | 'name'>) => summaries.reduce((total, item) => total + (item[key] as number), 0);
     const budget = sum('budget');
     const actual = sum('actual');
-    return { id: 0, name: 'الإجمالي العام', boq: sum('boq'), mc: sum('mc'), purchaseOrders: sum('purchaseOrders'), variationOrders: sum('variationOrders'), surveyingVisits: sum('surveyingVisits'), savings: sum('savings'), expenses: sum('expenses'), budget, actual, total: sum('total'), budgetPercentage: this.ratio(actual, budget) };
+    return { id: 0, name: '', boq: sum('boq'), mc: sum('mc'), purchaseOrders: sum('purchaseOrders'), variationOrders: sum('variationOrders'), surveyingVisits: sum('surveyingVisits'), savings: sum('savings'), expenses: sum('expenses'), budget, actual, total: sum('total'), budgetPercentage: this.ratio(actual, budget) };
   }
 
   /** Brief project header shown above the summary (screen + print). */
-  get projectInfo(): { label: string; value: string }[] {
+  get projectInfo(): { labelKey: string; value: string }[] {
+    return this.projectInfoFor(this.isRTL() ? 'ar' : 'en');
+  }
+
+  private projectInfoFor(language: ProjectReportLanguage): { labelKey: string; value: string }[] {
     const data = this.details;
     if (!data) return [];
-    const date = (value?: Date) => (value ? value.toLocaleDateString('en-GB') : '—');
+    const date = (value?: Date) => value ? formatReportDate(value, language) : '—';
     const ownerPayments = this.summaryOwnerPayments ?? data.project?.totalOfOwnerPayments ?? 0;
     return [
-      { label: 'اسم المشروع', value: data.project?.title ?? data.projectName ?? '—' },
-      { label: 'رقم المشروع', value: data.project?.projectNumber ?? data.projectNumber ?? '—' },
-      { label: 'المالك', value: data.client?.contactPerson ?? '—' },
-      { label: 'تاريخ البداية', value: date(data.project?.startDate ?? data.estimatedStartDate) },
-      { label: 'تاريخ النهاية', value: date(data.project?.endDate ?? data.estimatedEndDate) },
-      { label: 'دفعات المالك', value: formatAppNumber(ownerPayments) ?? '0' },
+      { labelKey: 'projectReport.agreement.projectName', value: data.project?.title ?? data.projectName ?? '—' },
+      { labelKey: 'projectReport.cover.projectNumber', value: data.project?.projectNumber ?? data.projectNumber ?? '—' },
+      { labelKey: 'projectReport.cover.client', value: data.client?.contactPerson ?? '—' },
+      { labelKey: 'projectReport.summary.startDate', value: date(data.project?.startDate ?? data.estimatedStartDate) },
+      { labelKey: 'projectReport.summary.endDate', value: date(data.project?.endDate ?? data.estimatedEndDate) },
+      { labelKey: 'projectReport.page.cards.ownerPayment.title', value: formatAppNumber(ownerPayments) ?? '0' },
     ];
   }
 
@@ -225,73 +239,75 @@ export class ProjectReportDemoPageComponent {
   }
 
   refresh(): void {
-    if (!this.details || !this.stage || this.isRendering()) {
+    const translate = this.getDocumentTranslator();
+    if (!translate || !this.details || !this.stage) {
+      this.lastGeneratedHtml = '';
+      this.previewHtml.set(null);
       return;
     }
-    this.isRendering.set(true);
+    if (this.isRendering()) return;
+
     const config: ProjectReportConfig = {
-      type: this.selectedType, asOfDate: this.asOfDate, language: this.selectedLanguage,
+      type: this.selectedType, asOfDate: this.asOfDate, language: this.selectedLanguage(),
       includeCompanyHeader: this.includeCompanyHeader, includeFinancial: this.includeFinancial,
       includeDocuments: this.includeDocuments, includePhotos: this.includePhotos,
       includeSignatures: this.includeSignatures, includePercentageFees: this.includePercentageFees && this.canViewFinanceDetails,
       confidential: this.confidential, customSections: this.customSections, companyLogoDataUrl: undefined,
       hideOverview: this.hideOverview,
     };
+    const sections = resolveReportSections(config);
+    sections.delete('executiveSummary');
+    if (!config.includeSignatures) sections.delete('signatures');
 
-    this.http.get<Record<string, unknown>>(`/assets/i18n/${this.selectedLanguage}.json`).subscribe({
-      next: (translations) => {
-        const translate = (key: string, params?: Record<string, unknown>) => resolveTranslationKey(translations, key, params);
-        const sections = resolveReportSections(config);
-        // The demo report has no Executive Summary section.
-        sections.delete('executiveSummary');
-        if (!config.includeSignatures) {
-          sections.delete('signatures');
-        }
-        const reportHtml = buildProjectReportHtml(this.buildSnapshot(), config, sections, translate);
-        this.lastGeneratedHtml = this.injectStageDataTables(reportHtml);
-        this.previewHtml.set(this.sanitizer.bypassSecurityTrustHtml(this.lastGeneratedHtml));
-        this.isRendering.set(false);
-      },
-      error: () => {
-        this.loadError.set('تعذّر تحميل ترجمات التقرير.');
-        this.isRendering.set(false);
-      },
-    });
+    const reportHtml = buildProjectReportHtml(this.buildSnapshot(translate), config, sections, translate);
+    this.lastGeneratedHtml = this.injectStageDataTables(reportHtml, translate, config.language);
+    this.previewHtml.set(this.sanitizer.bypassSecurityTrustHtml(this.lastGeneratedHtml));
+  }
+
+  private getDocumentTranslator(): Translate | null {
+    const dictionary = this.documentTranslations();
+    if (dictionary?.language !== this.selectedLanguage() || !dictionary.translations) return null;
+    return (key, params) => resolveTranslationKey(dictionary.translations, key, params);
   }
 
   print(): void {
-    if (this.lastGeneratedHtml) {
+    if (this.documentTranslationReady() && this.lastGeneratedHtml) {
       this.printService.openAndPrint(this.lastGeneratedHtml);
     }
   }
 
   printSummary(): void {
+    const translate = this.getDocumentTranslator();
+    if (!translate) return;
     const summaries = this.milestoneSummaries;
     const total = this.grandTotal;
     if (!summaries.length || !total) return;
 
-    const escape = (value: string) => value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+    const language = this.selectedLanguage();
+    const escape = escapeHtml;
+    const label = (key: string, params?: Record<string, unknown>) => escape(translate(key, params));
+    const title = label('projectReport.page.summaryTitle');
     const num = (value: number) => formatAppNumber(value) ?? '0';
     const pct = (value: number | null) => (value === null ? '—' : value.toFixed(2) + '%');
     const projectName = this.projectOptions.find((option) => option.value === this.selectedProjectId)?.label ?? '';
     const rows: [string, (item: MilestoneSummary) => string][] = [
       ['BOQ', (item) => num(item.boq)],
       ['MC', (item) => num(item.mc)],
-      ['أوامر الشراء', (item) => num(item.purchaseOrders)],
-      ['أوامر التعديل', (item) => num(item.variationOrders)],
-      ['زيارات المساحة', (item) => num(item.surveyingVisits)],
-      ['بند التوفير', (item) => num(item.savings)],
-      ['المصروفات', (item) => num(item.expenses)],
-      ['نسبة الفعلي من الميزانية', (item) => pct(item.budgetPercentage)],
+      [label('projectReport.page.cards.po.title'), (item) => num(item.purchaseOrders)],
+      [label('projectReport.page.cards.vo.title'), (item) => num(item.variationOrders)],
+      [label('projectReport.page.cards.sv.title'), (item) => num(item.surveyingVisits)],
+      [label('projectReport.page.cards.save.title'), (item) => num(item.savings)],
+      [label('projectReport.page.cards.exp.title'), (item) => num(item.expenses)],
+      [label('projectReport.page.budgetStageRatio'), (item) => pct(item.budgetPercentage)],
     ];
     // Same card layout as the on-screen summary view.
     const cards = summaries
       .map((item) => `<section class="card"><h3>${escape(item.name)}</h3><dl>${rows
         .map(([label, value]) => `<div><dt>${label}</dt><dd>${value(item)}</dd></div>`)
-        .join('')}</dl><div class="card-total"><span>Total</span><strong>${num(item.total)}</strong></div></section>`)
+        .join('')}</dl><div class="card-total"><span>${label('common.total')}</span><strong>${num(item.total)}</strong></div></section>`)
       .join('');
 
-    this.printService.openAndPrint(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>ملخص المراحل</title>
+    this.printService.openAndPrint(`<!doctype html><html dir="${language === 'ar' ? 'rtl' : 'ltr'}" lang="${language}"><head><meta charset="utf-8"><title>${title}</title>
 <style>
   @page{size:A4;margin:10mm}
   *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -307,13 +323,13 @@ export class ProjectReportDemoPageComponent {
   .info{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px}
   .info div{display:flex;justify-content:space-between;gap:6px} .info span{color:#555}
   .claim{width:100%;margin-top:12px;border-collapse:collapse;font-size:12px;break-inside:avoid}
-  .claim th,.claim td{border:1px solid #cbd5e1;padding:6px 10px;text-align:right} .claim td{text-align:left;font-weight:700;width:35%}
+  .claim th,.claim td{border:1px solid #cbd5e1;padding:6px 10px;text-align:start} .claim td{text-align:end;font-weight:700;width:35%}
   .claim .sum{background:#eff6ff;color:#1d4ed8}
 </style></head><body>
-<h1>ملخص المراحل</h1><p>${escape(projectName)} — ${new Date().toLocaleDateString('en-GB')}</p>
-<div class="info">${this.projectInfo.map((info) => `<div><span>${info.label}</span><strong>${escape(info.value)}</strong></div>`).join('')}</div>
+<h1>${title}</h1><p>${escape(projectName)} — ${formatReportDate(new Date(), language)}</p>
+<div class="info">${this.projectInfoFor(language).map((info) => `<div><span>${label(info.labelKey)}</span><strong>${escape(info.value)}</strong></div>`).join('')}</div>
 <div class="grid">${cards}</div>
-<table class="claim"><tr><th>BOQ</th><td>${num(total.boq)}</td></tr><tr><th>MC</th><td>${num(total.mc)}</td></tr><tr><th>أوامر التعديل</th><td>${num(total.variationOrders)}</td></tr><tr><th>زيارات المساحة</th><td>${num(total.surveyingVisits)}</td></tr><tr><th>المصروفات</th><td>${num(total.expenses)}</td></tr><tr><th>نسبة الفعلي من إجمالي الميزانية</th><td>${pct(this.ratio(total.actual, total.budget))}</td></tr><tr><th>Grand Total</th><td>${num(total.total)}</td></tr>${!this.includePercentageFees || !this.canViewFinanceDetails || this.engineeringFees === null ? '' : `<tr><th>أتعاب المكتب الهندسي (${this.percentageFees}%)</th><td>${num(this.engineeringFees)}</td></tr><tr class="sum"><th>قيمة المطالبة كاملة</th><td>${num(total.total + this.engineeringFees)}</td></tr>`}</table>
+<table class="claim"><tr><th>BOQ</th><td>${num(total.boq)}</td></tr><tr><th>MC</th><td>${num(total.mc)}</td></tr><tr><th>${label('projectReport.page.cards.vo.title')}</th><td>${num(total.variationOrders)}</td></tr><tr><th>${label('projectReport.page.cards.sv.title')}</th><td>${num(total.surveyingVisits)}</td></tr><tr><th>${label('projectReport.page.cards.exp.title')}</th><td>${num(total.expenses)}</td></tr><tr><th>${label('projectReport.page.budgetRatio')}</th><td>${pct(this.ratio(total.actual, total.budget))}</td></tr><tr><th>${label('projectReport.page.grandTotal')}</th><td>${num(total.total)}</td></tr>${!this.includePercentageFees || !this.canViewFinanceDetails || this.engineeringFees === null ? '' : `<tr><th>${label('projectReport.page.engineeringFees', { rate: this.percentageFees })}</th><td>${num(this.engineeringFees)}</td></tr><tr class="sum"><th>${label('projectReport.page.paymentClaimTotal')}</th><td>${num(total.total + this.engineeringFees)}</td></tr>`}</table>
 </body></html>`);
   }
 
@@ -333,12 +349,12 @@ export class ProjectReportDemoPageComponent {
           .filter((stage) => stage.id != null && stage.mileStone != null)
           .map((stage) => ({ label: this.getStageLabel(stage), value: stage.id! }));
         this.isLoadingStages.set(false);
-        if (!this.stageOptions.length) this.loadError.set('No milestone stages are available for the selected project.');
+        if (!this.stageOptions.length) this.loadError.set('projectReport.stageReport.noStages');
       },
       error: () => {
         if (requestVersion !== this.stageLoadVersion) return;
         this.isLoadingStages.set(false);
-        this.loadError.set('Unable to load the selected project stages.');
+        this.loadError.set('projectReport.stageReport.stagesError');
       },
     });
   }
@@ -366,7 +382,7 @@ export class ProjectReportDemoPageComponent {
       next: (response) => {
         if (requestVersion !== this.reportLoadVersion) return;
         if (!response.succeeded || !response.data?.project || (isSingleStage && !response.data.project.stage)) {
-          this.loadError.set('لم تُرجع الواجهة بيانات إحدى المراحل المطلوبة.');
+          this.loadError.set('projectReport.stageReport.noReportStages');
           this.isRendering.set(false);
           return;
         }
@@ -383,24 +399,24 @@ export class ProjectReportDemoPageComponent {
       },
       error: () => {
         if (requestVersion !== this.reportLoadVersion) return;
-        this.loadError.set('تعذّر تحميل بيانات التقرير من الخادم.');
+        this.loadError.set('projectReport.stageReport.reportError');
         this.isRendering.set(false);
       },
     });
   }
   private loadProjects(): void {
     this.isLoadingProjects.set(true);
-    this.projectClient.getAllProjects(1, 100, undefined).subscribe({
+    this.projectClient.getAllProjects(undefined, 1, 100, undefined).subscribe({
       next: (response) => {
         this.projectOptions = (response.data?.data ?? [])
           .filter((project) => project.id != null)
-          .map((project) => ({ label: project.title || `Project #${project.id}`, value: project.id! }));
+          .map((project) => ({ label: project.title || project.projectNumber || `#${project.id}`, value: project.id! }));
         this.isLoadingProjects.set(false);
-        if (!this.projectOptions.length) this.loadError.set('No projects are available.');
+        if (!this.projectOptions.length) this.loadError.set('projectReport.stageReport.noProjects');
       },
       error: () => {
         this.isLoadingProjects.set(false);
-        this.loadError.set('Unable to load projects.');
+        this.loadError.set('projectReport.stageReport.projectsError');
       },
     });
   }
@@ -417,7 +433,7 @@ export class ProjectReportDemoPageComponent {
   }
 
   private getStageLabel(stage: ProjectStageDto): string {
-    return stage.mileStone?.name || `Milestone stage #${stage.id}`;
+    return stage.mileStone?.name || `#${stage.id}`;
   }
 
   private fromStagesSummary(item: ProjectStagesSummaryDto): MilestoneSummary {
@@ -427,7 +443,7 @@ export class ProjectReportDemoPageComponent {
     const variationOrders = item.vOsTotal ?? 0;
     const surveyingVisits = item.sVsTotal ?? 0;
     return {
-      id: item.id ?? 0, name: item.milestone?.name ?? 'المرحلة رقم ' + (item.id ?? '—'),
+      id: item.id ?? 0, name: item.milestone?.name ?? (item.id == null ? '—' : `#${item.id}`),
       boq, mc, purchaseOrders: item.pOsTotal ?? 0, variationOrders,
       surveyingVisits, savings: item.taskSavingsTotal ?? 0, expenses,
       // Total = MC + VOs + SV + Expenses (savings are not added)
@@ -435,10 +451,11 @@ export class ProjectReportDemoPageComponent {
     };
   }
 
-  private buildSnapshot(): ProjectReportSnapshot {
+  private buildSnapshot(translate: Translate): ProjectReportSnapshot {
     const data = this.details!;
     const stage = this.stage!;
     const project = data.project;
+    const stageName = stage.milestone?.name ?? translate('projectReport.page.stageNumber', { id: stage.id ?? '—' });
     const tasks = stage.tasks ?? [];
     const mainContractors = stage.mainContractors ?? [];
     const variationOrders = stage.variationOrders ?? [];
@@ -475,10 +492,10 @@ export class ProjectReportDemoPageComponent {
       cover: {
         projectName: project?.title ?? data.projectName ?? '—', projectNumber: project?.projectNumber ?? data.projectNumber ?? null,
         clientName: data.client?.contactPerson ?? null, location: [data.cityName, data.countryName].filter(Boolean).join(', ') || null,
-        reportingPeriodLabel: stage.milestone?.name ?? `المرحلة رقم ${stage.id ?? '—'}`, asOfDate: now,
+        reportingPeriodLabel: stageName, asOfDate: now,
       },
       executiveSummary: {
-        statusLabel: STATUS_LABELS[String(project?.status)] ?? String(project?.status ?? '—'), progressPercent: milestoneProgressPercent,
+        statusLabel: project?.status ? translate(`projectReport.status.${project.status}`) : '—', progressPercent: milestoneProgressPercent,
         startDate: startDate ?? null, endDate: endDate ?? null, daysElapsed: elapsed, daysRemaining: remaining,
         budget: project?.budget ?? null, contractValue: monthlyPayment?.amount ?? null,
         actualExpenditure: number((stage.expenses ?? []).map((expense) => expense.totalAmount)),
@@ -523,21 +540,25 @@ export class ProjectReportDemoPageComponent {
       },
       schedule: {
         plannedStart: startDate ?? null, plannedEnd: endDate ?? null, asOfDate: now, daysElapsed: elapsed, daysRemaining: remaining,
-        taskCounts, stages: [{ name: stage.milestone?.name ?? `المرحلة رقم ${stage.id ?? '—'}`, typeLabel: String(stage.stageType ?? '—') }],
+        taskCounts, stages: [{ name: stageName, typeLabel: stage.stageType ? translate(`projectReport.stageType.${stage.stageType}`) : '—' }],
         inProgressWork: tasks.filter((task) => String(task.status) === 'inProgress').map((task) => task.title ?? '—'),
         upcomingWork: tasks.filter((task) => String(task.status) === 'toDO').map((task) => task.title ?? '—'),
       },
       siteActivities: {
-        tasks: tasks.map((task) => ({ title: task.title ?? '—', statusLabel: STATUS_LABELS[String(task.status)] ?? String(task.status ?? '—'), typeLabel: task.taskTypeName ?? null, responsibility: task.responsibility ? String(task.responsibility) : null, startDate: task.startDate ?? null, endDate: task.endDate ?? null, subtaskCount: task.subTasks?.length ?? 0 })),
+        tasks: tasks.map((task) => ({ title: task.title ?? '—', statusLabel: task.status ? translate(`projectReport.taskStatus.${task.status}`) : '—', typeLabel: task.taskTypeName ?? null, responsibility: task.responsibility ? String(task.responsibility) : null, startDate: task.startDate ?? null, endDate: task.endDate ?? null, subtaskCount: task.subTasks?.length ?? 0 })),
         surveyingVisits: (stage.surveyingVisits ?? []).map((visit) => ({ date: visit.visitDate ?? null, surveyor: visit.surveyor ?? null, purpose: visit.purpose ?? null, subTotal: visit.subTotal ?? null })),
       },
-      documents: { photos: images.map((image) => ({ fileName: image.originalName ?? image.fileName ?? 'صورة', dataUrl: image.fileUrl ?? null, relatedTo: stage.milestone?.name ?? null })), photosOmittedCount: 0 },
-      signatures: { preparedByLabel: 'إعداد التقرير', reviewedByLabel: 'مراجعة التقرير', approvedByLabel: 'اعتماد التقرير' },
+      documents: { photos: images.map((image) => ({ fileName: image.originalName ?? image.fileName ?? translate('projectReport.documents.photos'), dataUrl: image.fileUrl ?? null, relatedTo: stage.milestone?.name ?? null })), photosOmittedCount: 0 },
+      signatures: {
+        preparedByLabel: translate('projectReport.signatures.preparedBy'),
+        reviewedByLabel: translate('projectReport.signatures.reviewedBy'),
+        approvedByLabel: translate('projectReport.signatures.approvedBy'),
+      },
     };
   }
 
-  private injectStageDataTables(html: string): string {
-    const fragment = `<div style="margin-top:36px;padding-top:22px;">${buildStageDataTablesHtml(this.stage!, this.enabledStageTables, this.details?.project?.paymentFlows ?? [])}</div>`;
+  private injectStageDataTables(html: string, translate: Translate, language: ProjectReportLanguage): string {
+    const fragment = `<div style="margin-top:36px;padding-top:22px;">${buildStageDataTablesHtml(this.stage!, this.enabledStageTables, this.details?.project?.paymentFlows ?? [], translate, language)}</div>`;
     const candidates = [html.indexOf('<section class="report-section" id="signatures"'), html.indexOf('<section class="report-section" id="documents"')].filter((index) => index !== -1);
     const insertAt = candidates.length ? Math.min(...candidates) : html.indexOf('<div class="report-footer">');
     return insertAt === -1 ? html.replace('</body>', `${fragment}</body>`) : `${html.slice(0, insertAt)}${fragment}${html.slice(insertAt)}`;
