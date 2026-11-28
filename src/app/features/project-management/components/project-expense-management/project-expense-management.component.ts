@@ -25,6 +25,7 @@ import {
   CreateExpenseDetailModel,
   CurrencyClient,
   CurrencyDto,
+  ExpenseStatus,
   GetExpenseDto,
   IExpenseDetailDto,
   LookupClient,
@@ -99,6 +100,9 @@ export class ProjectExpenseManagementComponent implements OnInit {
   formExpenseNo = signal<string>('');
   formExpenseDate = signal<Date>(new Date());
   formSupplierId = signal<number | null>(null);
+  formStatus = signal(ExpenseStatus.Open);
+  formChequeNumber = signal('');
+  formChequeDate = signal<Date | null>(null);
   formNotes = signal<string>('');
   /** Plain array — NOT a signal. Using a signal caused p-inputNumber to lose focus
    *  on every keystroke because signal updates trigger full row re-creation. */
@@ -116,6 +120,16 @@ export class ProjectExpenseManagementComponent implements OnInit {
   selectedExpenseForAttachments: GetExpenseDto | null = null;
 
   // -- Computed -----------------------------------------------------------------
+  readonly statusOptions = [
+    { value: ExpenseStatus.Open, label: 'projectTabs.expenses.form.statusOpen' },
+    { value: ExpenseStatus.Paid, label: 'projectTabs.expenses.paid' },
+    { value: ExpenseStatus.PaidByCheck, label: 'projectTabs.expenses.form.statusPaidByCheque' },
+  ];
+  readonly showChequeFields = computed(() => this.formStatus() === ExpenseStatus.PaidByCheck);
+  readonly hasIncompleteCheque = computed(() => this.showChequeFields() && (
+    !this.formChequeNumber().trim() || !Number.isFinite(this.formChequeDate()?.getTime())
+  ));
+
   formTitle = computed(() =>
     this.editingExpenseId()
       ? this.translate.instant('projectTabs.expenses.form.editTitle')
@@ -213,6 +227,13 @@ export class ProjectExpenseManagementComponent implements OnInit {
     this.formExpenseNo.set(expense.expenseNo ?? '');
     this.formExpenseDate.set(expense.expenseDate ? new Date(expense.expenseDate) : new Date());
     this.formSupplierId.set(expense.supplierId ?? null);
+    this.formStatus.set(expense.status ?? (expense.paid ? ExpenseStatus.Paid : ExpenseStatus.Open));
+    this.formChequeNumber.set(expense.chequeNumber ?? '');
+    const chequeDate = expense.chequeDate;
+    // The generated client parses date-only values at midnight UTC. The picker uses local dates.
+    this.formChequeDate.set(chequeDate && Number.isFinite(chequeDate.getTime())
+      ? new Date(chequeDate.getUTCFullYear(), chequeDate.getUTCMonth(), chequeDate.getUTCDate())
+      : null);
     this.formNotes.set(expense.notes ?? '');
     this.formDetails = expense.expenseDetails?.length
       ? expense.expenseDetails.map(d => ({ ...d }))   // shallow-copy each row
@@ -242,6 +263,9 @@ export class ProjectExpenseManagementComponent implements OnInit {
     this.formExpenseNo.set('');
     this.formExpenseDate.set(new Date());
     this.formSupplierId.set(null);
+    this.formStatus.set(ExpenseStatus.Open);
+    this.formChequeNumber.set('');
+    this.formChequeDate.set(null);
     this.formNotes.set('');
     this.formDetails = emptyDetails();
   }
@@ -319,7 +343,7 @@ hasDuplicateExpense(): boolean {
   handleSave(): void {
     const editingId = this.editingExpenseId();
     if (editingId ? !this.canEditPermission() : !this.canCreate()) return;
-    if (this.hasDuplicateExpense()) return;
+    if (this.isSaving() || this.hasDuplicateExpense() || this.hasIncompleteCheque()) return;
 
     this.isSaving.set(true);
 
@@ -343,6 +367,9 @@ hasDuplicateExpense(): boolean {
       expenseNo: this.formExpenseNo(),
       totalAmount: this.calculateFormTotal(),
       notes: this.formNotes(),
+      status: this.formStatus(),
+      chequeNumber: this.showChequeFields() ? this.formChequeNumber().trim() : undefined,
+      chequeDate: this.showChequeFields() ? this.formChequeDate() ?? undefined : undefined,
       supplierId: this.formSupplierId() ?? undefined,
       projectStageId: this.projectStageId,
       expenseDetails: details,

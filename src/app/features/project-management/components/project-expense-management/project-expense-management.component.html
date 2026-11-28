@@ -256,6 +256,42 @@
               </small>
             </div>
           } -->
+          <div class="col-12 md:col-6 lg:col-3">
+            <div class="flex flex-column gap-2">
+              <label for="expense-status" class="text-sm font-medium text-color">{{ 'common.status' | translate }}</label>
+              <p-select
+                inputId="expense-status"
+                [ngModel]="formStatus()" (ngModelChange)="formStatus.set($event)"
+                [options]="statusOptions" optionLabel="label" optionValue="value" styleClass="w-full">
+                <ng-template let-option pTemplate="item">{{ option.label | translate }}</ng-template>
+                <ng-template let-option pTemplate="selectedItem">{{ option?.label | translate }}</ng-template>
+              </p-select>
+            </div>
+          </div>
+          @if (showChequeFields()) {
+            <div class="col-12 md:col-6 lg:col-3">
+              <div class="flex flex-column gap-2">
+                <label for="expense-cheque-number" class="text-sm font-medium text-color">
+                  {{ 'projectTabs.expenses.form.chequeNumber' | translate }}
+                  <span class="text-red-500" aria-hidden="true">*</span>
+                </label>
+                <input pInputText id="expense-cheque-number" type="text" required class="w-full"
+                  [ngModel]="formChequeNumber()" (ngModelChange)="formChequeNumber.set($event)" />
+              </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-3">
+              <div class="flex flex-column gap-2">
+                <label for="expense-cheque-date" class="text-sm font-medium text-color">
+                  {{ 'projectTabs.expenses.form.chequeDate' | translate }}
+                  <span class="text-red-500" aria-hidden="true">*</span>
+                </label>
+                <p-datepicker inputId="expense-cheque-date" [required]="true"
+                  [ngModel]="formChequeDate()" (ngModelChange)="formChequeDate.set($event)"
+                  dateFormat="yy-mm-dd" [showIcon]="true" styleClass="w-full">
+                </p-datepicker>
+              </div>
+            </div>
+          }
           <div class="col-12">
             <div class="flex flex-column gap-2">
               <label class="text-sm font-medium text-color">{{ 'projectTabs.expenses.columns.notes' | translate }}</label>
@@ -371,7 +407,7 @@
     <div class="flex justify-content-end gap-2 mt-2 pt-2 border-top-1 surface-border">
       <p-button [label]="'common.cancel' | translate" [outlined]="true" severity="secondary" (onClick)="backToList()"></p-button>
       <p-button [label]="'projectTabs.expenses.form.save' | translate" icon="pi pi-save"
-        [loading]="isSaving()" [disabled]="hasDuplicateExpense()" (onClick)="handleSave()"></p-button>
+        [loading]="isSaving()" [disabled]="hasDuplicateExpense() || hasIncompleteCheque()" (onClick)="handleSave()"></p-button>
     </div>
   </p-card>
 }
