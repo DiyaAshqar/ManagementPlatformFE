@@ -149,7 +149,7 @@
               <td>{{ entry.endDate ? (entry.endDate | date: 'MM/dd/yyyy') : '—' }}</td>
               @if (!isViewMode()) {
               <td class="text-center">
-                <button type="button" class="p-button-rounded p-button-text p-button-warning mr-2"
+                <button type="button" class="p-button-rounded p-button-text p-button-info mr-2"
                   (click)="editEntry(rowIndex)" pButton icon="pi pi-pencil"
                   [pTooltip]="'wizard.stepMilestones.edit' | translate">
                 </button>

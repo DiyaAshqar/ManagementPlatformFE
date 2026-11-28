@@ -100,6 +100,7 @@ describe('Project expense payment status', () => {
     }));
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(chequeInput('number')?.value).toBe('00123');
     expect(chequeInput('date')?.value).toBe('2026-11-28');

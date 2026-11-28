@@ -1,0 +1,86 @@
+<div class="ui-date p-datepicker p-calendar" [class]="styleClass()" [class.ui-date-icon-inline]="iconDisplay() === 'input'"
+  cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  <input #field class="ui-input p-inputtext ui-date-input p-datepicker-input" type="text" role="combobox" [ngClass]="inputStyleClass()"
+    [id]="controlId" [name]="name() ?? ''" [value]="displayText()" [placeholder]="placeholder() ?? ''"
+    [disabled]="isDisabled()" [required]="required()" [readOnly]="readonlyInput()" [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? panelId : null" aria-haspopup="dialog"
+    (input)="inputText($event)" (focus)="fieldFocused()" (click)="open()"
+    (keydown)="fieldKeydown($event)" (blur)="blur($event)" />
+  @if (showIcon()) {
+    <button type="button" class="ui-date-trigger" [disabled]="isDisabled()" [attr.aria-label]="'sharedControls.openCalendar' | translate"
+      (click)="toggle()" (blur)="blur($event)" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="isOpen() ? panelId : null">
+      <i class="pi pi-calendar" aria-hidden="true"></i>
+    </button>
+  }
+</div>
+
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayViewportMargin]="8" [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayDisableClose]="true" (overlayOutsideClick)="outside($event)">
+  <div #panel class="ui-select-panel ui-date-panel" role="dialog" tabindex="-1" [id]="panelId" [style.width.px]="fieldWidth()"
+    [attr.aria-label]="'sharedControls.openCalendar' | translate" (keydown)="panelKeydown($event)" (focusout)="blur($event)">
+    <div class="ui-date-header">
+      <button class="ui-date-navigation ui-date-previous" type="button" [disabled]="!canGoPrevious()"
+        [attr.aria-label]="periodLabel().previous | translate" (click)="navigatePeriod(-1)">
+        <i class="pi pi-chevron-left" aria-hidden="true"></i>
+      </button>
+      <div class="ui-date-heading" aria-live="polite">
+        @if (view() === 'days') {
+          <button type="button" class="ui-date-period"
+            [attr.aria-label]="'sharedControls.chooseMonth' | translate" (click)="showMonths()">{{ monthLabel() }}</button>
+        }
+        @if (view() === 'years') {
+          <strong>{{ decadeLabel() }}</strong>
+        } @else {
+          <button type="button" class="ui-date-period"
+            [attr.aria-label]="'sharedControls.chooseYear' | translate" (click)="showYears()">{{ yearLabel() }}</button>
+        }
+      </div>
+      <button class="ui-date-navigation ui-date-next" type="button" [disabled]="!canGoNext()"
+        [attr.aria-label]="periodLabel().next | translate" (click)="navigatePeriod(1)">
+        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    @switch (view()) {
+      @case ('days') {
+        <div class="ui-date-grid">
+          @for (weekday of weekdayLabels(); track $index) {
+            <span class="ui-date-weekday">{{ weekday }}</span>
+          }
+          @for (day of days(); track $index) {
+            <button type="button" class="ui-date-day" data-day [disabled]="outOfBounds(day)"
+              [attr.aria-label]="dayLabel(day)" [attr.aria-current]="isToday(day) ? 'date' : null"
+              [attr.aria-pressed]="selected(day)" [class.ui-date-outside-month]="day.getMonth() !== month().getMonth()"
+              [class.ui-date-in-range]="insideRange(day)" [tabindex]="day.getTime() === active().getTime() ? 0 : -1"
+              (focus)="active.set(day)" (click)="select(day)">{{ day.getDate() }}</button>
+          }
+        </div>
+      }
+      @case ('months') {
+        <div class="ui-date-choices">
+          @for (date of months(); track date.getMonth()) {
+            <button type="button" class="ui-date-day" data-calendar-choice [disabled]="!hasAvailableMonth(date)"
+              [attr.aria-pressed]="month().getMonth() === date.getMonth()"
+              (click)="selectMonth(date)">{{ shortMonthLabel(date) }}</button>
+          }
+        </div>
+      }
+      @case ('years') {
+        <div class="ui-date-choices">
+          @for (year of years(); track year) {
+            <button type="button" class="ui-date-day" data-calendar-choice [disabled]="!hasAvailableYear(year)"
+              [attr.aria-pressed]="month().getFullYear() === year" (click)="selectYear(year)">{{ formatYear(year) }}</button>
+          }
+        </div>
+      }
+    }
+    @if (showButtonBar()) {
+      <div class="ui-date-footer">
+        <button type="button" (click)="selectToday()" [disabled]="outOfBounds(today)">
+          {{ 'sharedControls.today' | translate }}
+        </button>
+        <button type="button" (click)="clear()">{{ 'sharedControls.clearDate' | translate }}</button>
+      </div>
+    }
+  </div>
+</ng-template>

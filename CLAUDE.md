@@ -4,11 +4,11 @@ Guidance for Claude Code (and humans) working in this repository.
 
 ## Project
 
-**Management Platform FE** — a construction project management platform built with **Angular 19** (standalone components, signals) and **PrimeNG 19** (Aura theme). The app is internationalized (English + Arabic, RTL-aware) via `@ngx-translate`.
+**Management Platform FE** is a construction project management platform built with Angular 19, standalone components, and signals. The app supports English and Arabic, including RTL layouts, via `@ngx-translate`.
 
 - Package name: `construction`
 - Node/Angular: Angular 19.1, TypeScript 5.7, RxJS 7.8
-- UI: PrimeNG 19 + PrimeFlex + PrimeIcons, custom Aura preset (blue primary)
+- UI: app-owned Angular components under `src/app/shared/ui`, with PrimeFlex utilities and PrimeIcons
 - State: Angular **signals** (no NgRx)
 
 ## Commands
@@ -54,7 +54,7 @@ src/app/
     auth/          Login page(s)
     dashboard/ analytics/ project-management/ agreement-wizard/
     constructor/ supplier/ material/ ...
-  app.config.ts    Application providers (router, http, primeng, i18n, API clients)
+  app.config.ts    Application providers (router, http, i18n, API clients)
   app.routes.ts    Lazy route definitions + guards
 ```
 
@@ -99,4 +99,5 @@ Lives under [src/app/core/auth/](src/app/core/auth/) and uses the generated back
 - Keep `en.json` and `ar.json` keys identical — a missing key renders the raw key.
 - The backend lives at `http://62.84.178.178:8102` (dev); `apiUrl` includes `/api`, `nSwagUrl` does not (the generated client appends paths).
 - Toasts are driven by interceptors, not components — don't double-toast on success/error.
-- PrimeNG dark mode uses the `.dark-theme` selector (see `providePrimeNG` in app.config).
+- Existing `p-*` selectors and `primeng/*` import specifiers are compatibility names. The paths in `tsconfig.json` resolve these imports to the standalone components under `src/app/shared/ui`. Keep their form, template, and event contracts when changing the shared controls.
+- Design and language tokens live in `src/assets/styles/design-tokens.css`. The `.dark-theme` class switches the app to the dark palette.

@@ -6,7 +6,6 @@ import { filter } from 'rxjs/operators';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
-import { SidebarModule } from 'primeng/sidebar';
 import { AvatarModule } from 'primeng/avatar';
 import { MenuModule } from 'primeng/menu';
 import { TooltipModule } from 'primeng/tooltip';
@@ -52,7 +51,6 @@ const EXPANDED_MODULES_KEY = 'sidebar_expanded_modules';
     RouterModule,
     TranslateModule,
     ButtonModule,
-    SidebarModule,
     AvatarModule,
     MenuModule,
     TooltipModule

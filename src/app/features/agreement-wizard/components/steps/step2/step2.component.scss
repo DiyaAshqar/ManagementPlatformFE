@@ -1,0 +1,28 @@
+.service-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 1rem;
+  border: 2px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  color: var(--text-color);
+  font: inherit;
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+
+  i { color: var(--text-color-secondary); }
+
+  &[aria-pressed='true'] {
+    border-width: 3px;
+    border-color: var(--control-focus);
+    color: var(--control-focus);
+    font-weight: 600;
+    i { color: inherit; }
+  }
+
+  &:disabled { cursor: default; }
+}

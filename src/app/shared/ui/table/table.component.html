@@ -1,0 +1,51 @@
+<div class="ui-table p-datatable" [ngClass]="styleClass()" [class.ui-table-scrollable]="scrollable()"
+  [class.ui-table-resizable]="resizableColumns()" [attr.aria-busy]="loading()">
+  <div class="ui-table-wrapper p-datatable-wrapper p-datatable-table-container">
+    <table class="ui-table-grid p-datatable-table" [ngStyle]="tableStyle()">
+      @if (template('header'); as header) {
+        <thead class="ui-table-thead p-datatable-thead"><ng-container *ngTemplateOutlet="header" /></thead>
+      }
+      <tbody class="ui-table-tbody p-datatable-tbody">
+        @if (pageRows().length) {
+          @for (row of pageRows(); track row; let rowIndex = $index) {
+            <ng-container *ngTemplateOutlet="template('body'); context: { $implicit: row, rowIndex: currentFirst() + rowIndex, editing: isRowEditing(row) }" />
+          }
+        } @else if (loading() && template('loadingbody')) {
+          <ng-container *ngTemplateOutlet="template('loadingbody')" />
+        } @else if (!loading()) {
+          <ng-container *ngTemplateOutlet="template('emptymessage')" />
+        }
+      </tbody>
+      @if (template('footer'); as footer) {
+        <tfoot class="ui-table-tfoot p-datatable-tfoot"><ng-container *ngTemplateOutlet="footer" /></tfoot>
+      }
+    </table>
+    @if (loading()) {
+      <div class="ui-table-loading" role="status" [attr.aria-label]="'common.loading' | translate">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      </div>
+    }
+  </div>
+  @if (paginator()) {
+    <nav class="ui-table-pagination p-paginator" [attr.aria-label]="'sharedControls.pagination' | translate">
+      @if (showCurrentPageReport()) { <span class="p-paginator-current">{{ pageReport() }}</span> }
+      <button type="button" class="ui-table-prev" [disabled]="page() <= 1 || loading()" (click)="go(1)"
+        [attr.aria-label]="'sharedControls.firstPage' | translate"><i class="pi pi-angle-double-left" aria-hidden="true"></i></button>
+      <button type="button" class="ui-table-prev" [disabled]="page() <= 1 || loading()" (click)="go(page() - 1)"
+        [attr.aria-label]="'sharedControls.previousPage' | translate"><i class="pi pi-chevron-left" aria-hidden="true"></i></button>
+      @for (link of pageLinks(); track link) {
+        <button type="button" [disabled]="loading()" [attr.aria-current]="link === page() ? 'page' : null"
+          (click)="go(link)">{{ link }}</button>
+      }
+      <button type="button" class="ui-table-next" [disabled]="page() >= totalPages() || loading()" (click)="go(page() + 1)"
+        [attr.aria-label]="'sharedControls.nextPage' | translate"><i class="pi pi-chevron-right" aria-hidden="true"></i></button>
+      <button type="button" class="ui-table-next" [disabled]="page() >= totalPages() || loading()" (click)="go(totalPages())"
+        [attr.aria-label]="'sharedControls.lastPage' | translate"><i class="pi pi-angle-double-right" aria-hidden="true"></i></button>
+      @if (rowsPerPageOptions()?.length) {
+        <p-select class="ui-table-page-size" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)"
+          [ngModelOptions]="{ standalone: true }" [options]="rowsPerPageOptions()" [disabled]="loading()"
+          [ariaLabel]="'sharedControls.rowsPerPage' | translate" />
+      }
+    </nav>
+  }
+</div>

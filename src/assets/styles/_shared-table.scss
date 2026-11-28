@@ -1,0 +1,71 @@
+.ui-table-host { display: block; min-width: 0; }
+.ui-table-wrapper { position: relative; overflow: auto; }
+.ui-table-grid { border-collapse: collapse; width: 100%; }
+.ui-table-thead th, .ui-table-tbody td, .ui-table-tfoot td {
+  border-block-end: 1px solid var(--surface-border);
+  padding: .75rem 1rem;
+  text-align: start;
+}
+.ui-table-thead th {
+  background: var(--surface-card);
+  color: var(--text-color);
+  font-weight: 700;
+}
+.ui-table-tbody > tr { background: var(--surface-card); color: var(--text-color); }
+:is(.ui-table-striped, .p-datatable-striped) .ui-table-tbody > tr:nth-child(even) { background: var(--surface-ground); }
+:is(.ui-table-gridlines, .p-datatable-gridlines) :is(th, td) { border: 1px solid var(--surface-border); }
+:is(.ui-table-sm, .p-datatable-sm) :is(th, td) { padding: .5rem .75rem; }
+.ui-table-thead th.ui-sortable-column {
+  cursor: pointer;
+
+  &:hover { background: var(--surface-hover); }
+}
+.ui-sort-icon { margin-inline-start: .25rem; }
+.ui-table-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  background: color-mix(in srgb, var(--surface-card) 60%, transparent);
+  color: var(--primary-color);
+  font-size: 1.5rem;
+}
+.ui-table-wrapper:has(.ui-table-loading) { min-height: 2.5rem; }
+.ui-table-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding: .5rem;
+  color: var(--text-color-secondary);
+  > span { margin-inline-end: .5rem; font-size: var(--font-size-base); }
+  button {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border-radius: 2rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    &:hover:not(:disabled) { background: var(--surface-hover); }
+    &:disabled { cursor: not-allowed; opacity: .5; }
+    &[aria-current='page'] { background: var(--control-selected-background); color: var(--control-selected-text); }
+  }
+}
+.ui-table-page-size { min-width: 5rem; margin-inline-start: .25rem; }
+[dir='rtl'] :is(.ui-table-prev, .ui-table-next) i { transform: scaleX(-1); }
+.ui-resizable-column { position: relative; }
+.ui-column-resize { display: none; }
+.ui-table-resizable .ui-column-resize {
+  display: block;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: .5rem;
+  touch-action: none;
+  cursor: col-resize;
+  &:hover { background: var(--control-selected-background); }
+}

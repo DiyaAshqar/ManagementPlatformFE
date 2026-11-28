@@ -9,7 +9,7 @@
     @if (!isViewMode()) {
     <div class="col-12 mb-2">
         <h3 class="text-xl font-semibold mb-2">{{ 'wizard.step7.title' | translate }}</h3>
-        <p class="text-color-secondary mb-2">{{ 'wizard.step7.description' | translate }}</p>
+        <p class="attachment-secondary-text mb-2">{{ 'wizard.step7.description' | translate }}</p>
 
         <form [formGroup]="attachmentForm">
             <div class="grid">
@@ -37,7 +37,7 @@
                             </button>
                         </div>
                         @if (selectedFile()) {
-                        <small class="block mt-2 text-color-secondary">
+                        <small class="block mt-2 attachment-secondary-text">
                             <i class="pi pi-file mr-1"></i>
                             {{ selectedFile()!.name }} ({{ getFileSize(selectedFile()) }})
                         </small>
@@ -124,7 +124,7 @@
                             </div>
                             <div class="flex-1">
                                 <div class="font-semibold text-lg mb-1">{{ attachment.name }}</div>
-                                <div class="text-color-secondary text-sm">
+                                <div class="attachment-secondary-text text-sm">
                                     <span class="file-type-badge bg-surface-100 px-2 py-1 border-round">{{ attachment.type }}</span>
                                     @if (attachment.file) {
                                     <span class="ml-2">{{ getFileSize(attachment.file) }}</span>
@@ -171,7 +171,7 @@
             } @else {
             <div class="text-center p-6">
                 <i class="pi pi-inbox text-6xl mb-1 block text-gray-400"></i>
-                <p class="text-gray-500 text-lg">{{ 'wizard.step7.noAttachments' | translate }}</p>
+                <p class="attachment-secondary-text text-lg">{{ 'wizard.step7.noAttachments' | translate }}</p>
                 <p class="text-gray-400 text-sm mt-2">{{ 'wizard.step7.addFirstAttachment' | translate }}</p>
             </div>
             }

@@ -10,7 +10,6 @@ import { MenuModule } from 'primeng/menu';
 import { BadgeModule } from 'primeng/badge';
 import { MenuItem } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
 
 // Services
 import { ThemeService } from '../../../core/services/theme.service';
@@ -33,7 +32,6 @@ import { ChangePasswordDialogComponent } from '../change-password-dialog/change-
     AvatarModule,
     MenuModule,
     BadgeModule,
-    OverlayPanelModule,
     BreadcrumbComponent
   ],
   templateUrl: './top-nav.component.html',

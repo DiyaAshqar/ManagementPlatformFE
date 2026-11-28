@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
 
 :root {
-  /* These two colors drive the app, PrimeNG and the report accents. */
+  /* These two colors drive the app controls and the report accents. */
   --brand-primary: #0052cc;
   --brand-accent: #0a84ff;
   --color-white: #ffffff;
@@ -58,6 +58,31 @@
   --font-size-base: 14px;
   --border-radius: 6px;
   --transition-duration: 0.2s;
+  --control-height: 2.375rem;
+  --control-float-height: 3.375rem;
+  --control-font-size: 1rem;
+  --control-padding-block: 0.5rem;
+  --control-padding-inline: 0.75rem;
+  --control-background: var(--surface-card);
+  --control-border: var(--color-gray-300);
+  --control-hover-border: var(--color-gray-400);
+  --control-focus: var(--primary-color);
+  --control-disabled-background: var(--surface-hover);
+  --control-overlay-shadow: 0 4px 12px rgb(0 0 0 / 0.14);
+  --control-selected-background: var(--brand-50);
+  --control-selected-text: var(--primary-color);
+  --control-button-primary: var(--brand-500);
+  --control-button-primary-text: var(--primary-color-text);
+  --control-button-info-text: var(--info-color);
+  --control-button-success-text: var(--color-success-strong);
+  --control-button-danger-text: var(--color-danger-strong);
+  --p-blue-500: var(--brand-500);
+  --p-green-500: var(--success-color);
+  --p-red-500: var(--danger-color);
+  --p-red-600: var(--color-danger-strong);
+  --p-gray-400: var(--color-gray-400);
+  --p-icon-size: 1rem;
+  --p-form-field-padding-x: var(--control-padding-inline);
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
 
@@ -118,6 +143,18 @@
 }
 
 .dark-theme {
+  --control-background: #09090b;
+  --control-border: #52525b;
+  --control-hover-border: #71717a;
+  --control-focus: var(--brand-400);
+  --control-disabled-background: #3f3f46;
+  --control-selected-background: color-mix(in srgb, var(--brand-500) 24%, var(--surface-card));
+  --control-selected-text: var(--brand-300);
+  --control-button-primary: var(--brand-400);
+  --control-button-primary-text: var(--color-zinc-950);
+  --control-button-info-text: color-mix(in srgb, var(--color-cyan) 70%, var(--color-white));
+  --control-button-success-text: color-mix(in srgb, var(--success-color) 75%, var(--color-white));
+  --control-button-danger-text: color-mix(in srgb, var(--danger-color) 78%, var(--color-white));
   --surface-ground: var(--color-zinc-950);
   --surface-card: var(--color-zinc-900);
   --surface-border: var(--color-zinc-800);

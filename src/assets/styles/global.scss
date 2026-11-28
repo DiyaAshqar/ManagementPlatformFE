@@ -254,8 +254,7 @@ small.p-error {
   }
 }
 
-// ── Global PrimeNG DataTable Header ──────────────────────────────────────────
-// Prominent, branded header for every p-table in the app with light colors
+// Shared data table header
 .p-datatable .p-datatable-thead>tr>th {
   // background: #E3EFFD !important;
   // color: #0052CC !important;
@@ -274,11 +273,6 @@ small.p-error {
 .p-datatable .p-datatable-thead>tr>th.p-highlight {
   background: #D9E8F7 !important;
   color: var(--primary-color) !important;
-}
-
-.p-datatable .p-datatable-thead>tr>th:hover {
-  background: #D9E8F7 !important;
-  color: #0040A8 !important;
 }
 
 .field {
