@@ -1,0 +1,142 @@
+/* Update the font import and the language stacks here when replacing a font. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
+
+:root {
+  /* These two colors drive the app, PrimeNG and the report accents. */
+  --brand-primary: #0052cc;
+  --brand-accent: #0a84ff;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-gray-50: #f5f9ff;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-700: #374151;
+  --color-zinc-950: #0f0f12;
+  --color-zinc-900: #18181b;
+  --color-zinc-800: #27272a;
+  --color-zinc-750: #303036;
+  --color-ink: #1a1a1a;
+  --color-paper-50: #f8fafc;
+  --color-paper-100: #f1f5f9;
+  --color-paper-200: #e2e8f0;
+  --color-paper-400: #94a3b8;
+  --color-paper-500: #64748b;
+  --color-paper-600: #475569;
+  --color-paper-700: #334155;
+  --color-paper-800: #1e293b;
+  --color-paper-950: #0f172a;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-success-strong: #15803d;
+  --color-warning-strong: #b45309;
+  --color-danger-strong: #991b1b;
+  --color-purple: #7c3aed;
+  --color-magenta: #db2777;
+  --color-teal: #0d9488;
+  --color-cyan: #0891b2;
+  --color-lime: #65a30d;
+
+  --brand-50: color-mix(in srgb, var(--brand-500) 6%, var(--color-white));
+  --brand-100: color-mix(in srgb, var(--brand-500) 12%, var(--color-white));
+  --brand-200: color-mix(in srgb, var(--brand-500) 24%, var(--color-white));
+  --brand-300: color-mix(in srgb, var(--brand-500) 43%, var(--color-white));
+  --brand-400: color-mix(in srgb, var(--brand-500) 67%, var(--color-white));
+  --brand-500: color-mix(in srgb, var(--brand-primary) 42%, var(--brand-accent));
+  --brand-600: var(--brand-primary);
+  --brand-700: color-mix(in srgb, var(--brand-primary) 85%, var(--color-black));
+  --brand-800: color-mix(in srgb, var(--brand-primary) 73%, var(--color-black));
+  --brand-900: color-mix(in srgb, var(--brand-primary) 56%, var(--color-black));
+  --brand-950: color-mix(in srgb, var(--brand-primary) 38%, var(--color-black));
+
+  --font-family-en: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-family-ar: 'Tajawal', 'Inter', Tahoma, Arial, sans-serif;
+  --font-family-mono: 'Courier New', monospace;
+  --font-size-base: 14px;
+  --border-radius: 6px;
+  --transition-duration: 0.2s;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+
+  /* Semantic colors used by the application and existing components. */
+  --primary-color: var(--brand-primary);
+  --primary-color-hover: var(--brand-accent);
+  --primary-color-text: var(--color-white);
+  --primary-gradient: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+  --accent-color: var(--brand-accent);
+  --secondary-color: var(--color-gray-50);
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --danger-color: var(--color-danger);
+  --info-color: var(--brand-primary);
+  --text-muted: var(--color-gray-400);
+  --sidebar-text: var(--color-white);
+  --sidebar-accent: var(--brand-accent);
+  --sidebar-hover: color-mix(in srgb, var(--brand-accent) 15%, transparent);
+
+  /* Project Report is the visual reference for the paper surface. */
+  --report-paper: var(--color-white);
+  --report-heading: color-mix(in srgb, var(--brand-primary) 40%, var(--color-paper-950));
+  --report-accent: var(--brand-primary);
+  --report-accent-surface: var(--brand-50);
+  --report-text: var(--color-paper-800);
+  --report-secondary: var(--color-paper-700);
+  --report-muted: var(--color-paper-500);
+  --report-subtle: var(--color-paper-400);
+  --report-border: var(--color-paper-200);
+  --report-table-header: var(--color-paper-100);
+  --report-table-stripe: var(--color-paper-50);
+  --report-category-boq: var(--brand-primary);
+  --report-category-pmc: var(--color-success-strong);
+  --report-category-po: var(--color-warning-strong);
+  --report-category-sv: var(--color-purple);
+  --report-category-vo: var(--color-magenta);
+  --report-category-exp: var(--color-danger);
+  --report-category-task: var(--color-teal);
+  --report-category-scope: var(--color-cyan);
+  --report-category-savings: var(--color-lime);
+  --report-category-owner: var(--color-purple);
+  --report-category-photo: var(--color-danger-strong);
+}
+
+:root, .light-theme {
+  --surface-ground: var(--color-gray-50);
+  --surface-card: var(--color-white);
+  --surface-border: var(--color-gray-200);
+  --surface-hover: var(--color-gray-100);
+  --text-color: var(--color-ink);
+  --text-color-secondary: var(--color-gray-500);
+  --text-secondary: var(--color-gray-500);
+  --background-color: var(--color-white);
+  --surface-color: var(--surface-ground);
+  --card-color: var(--surface-card);
+  --border-color: var(--surface-border);
+  --sidebar-bg: var(--brand-primary);
+}
+
+.dark-theme {
+  --surface-ground: var(--color-zinc-950);
+  --surface-card: var(--color-zinc-900);
+  --surface-border: var(--color-zinc-800);
+  --surface-hover: var(--color-zinc-750);
+  --text-color: #f9fafb;
+  --text-color-secondary: var(--color-gray-400);
+  --text-secondary: var(--color-gray-300);
+  --background-color: var(--surface-ground);
+  --surface-color: var(--surface-card);
+  --card-color: var(--color-zinc-800);
+  --border-color: var(--color-gray-700);
+  --sidebar-bg: var(--color-ink);
+}
+
+:root, [lang] {
+  --font-family: var(--font-family-en);
+  font-family: var(--font-family);
+}
+
+[lang|='ar'] {
+  --font-family: var(--font-family-ar);
+}

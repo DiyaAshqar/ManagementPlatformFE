@@ -5,7 +5,7 @@
     position: fixed;
     inset: 0;
     z-index: 1100;
-    background: var(--surface-ground, #f8fafc);
+    background: var(--surface-ground);
     padding: 1rem 1.25rem;
     overflow: auto;
   }
@@ -20,7 +20,7 @@
   label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--text-color-secondary, #64748b);
+    color: var(--text-color-secondary);
   }
 }
 

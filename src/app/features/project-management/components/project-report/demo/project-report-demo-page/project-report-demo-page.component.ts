@@ -18,7 +18,7 @@ import { AppNumberPipe, formatAppNumber } from '../../../../../../shared/pipes/a
 import { Permissions } from '../../../../../../core/auth/models/auth.models';
 import { AuthService } from '../../../../../../core/auth/services/auth.service';
 import { LanguageService } from '../../../../../../core/services/language.service';
-import { escapeHtml } from '../../../../../reporting/utilities/report-html.utils';
+import { buildReportDocument, buildReportTitle, escapeHtml } from '../../../../../../shared/utils/report-document.util';
 import { PrintService } from '../../../../../../shared/services/print.service';
 import { buildProjectReportHtml, Translate } from '../../builders/project-report.builder';
 import {
@@ -64,7 +64,7 @@ interface MilestoneSummary {
   budgetPercentage: number | null;
 }
 const PHOTOS_CARD: DataTypeCard = {
-  key: 'photos', badge: 'IMG', color: '#e11d48', icon: 'pi-images',
+  key: 'photos', badge: 'IMG', color: 'var(--report-category-photo)', icon: 'pi-images',
 };
 
 const LANGUAGE_KEYS: Record<ProjectReportLanguage, string> = {
@@ -286,7 +286,7 @@ export class ProjectReportDemoPageComponent {
     const language = this.selectedLanguage();
     const escape = escapeHtml;
     const label = (key: string, params?: Record<string, unknown>) => escape(translate(key, params));
-    const title = label('projectReport.page.summaryTitle');
+    const title = translate('projectReport.page.summaryTitle');
     const num = (value: number) => formatAppNumber(value) ?? '0';
     const pct = (value: number | null) => (value === null ? '—' : value.toFixed(2) + '%');
     const projectName = this.projectOptions.find((option) => option.value === this.selectedProjectId)?.label ?? '';
@@ -302,35 +302,26 @@ export class ProjectReportDemoPageComponent {
     ];
     // Same card layout as the on-screen summary view.
     const cards = summaries
-      .map((item) => `<section class="card"><h3>${escape(item.name)}</h3><dl>${rows
+      .map((item) => `<section class="report-summary-card"><h3>${escape(item.name)}</h3><dl>${rows
         .map(([label, value]) => `<div><dt>${label}</dt><dd>${value(item)}</dd></div>`)
         .join('')}</dl><div class="card-total"><span>${label('common.total')}</span><strong>${num(item.total)}</strong></div></section>`)
       .join('');
 
-    this.printService.openAndPrint(`<!doctype html><html dir="${language === 'ar' ? 'rtl' : 'ltr'}" lang="${language}"><head><meta charset="utf-8"><title>${title}</title>
-<style>
-  @page{size:A4;margin:10mm}
-  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-family:Tahoma,Arial,sans-serif;margin:0;color:#111}
-  h1{font-size:18px;margin:0 0 4px} p{margin:0 0 12px;color:#555;font-size:12px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;break-inside:avoid}
-  .card h3{margin:0 0 8px;font-size:13px;color:#1d4ed8}
-  dl{margin:0} dl div{display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #e5e7eb;font-size:11px}
-  dt{color:#444} dd{margin:0;font-weight:bold;direction:ltr}
-  .card-total{display:flex;justify-content:space-between;margin-top:8px;font-size:12px}
-  .card-total strong{color:#1d4ed8;direction:ltr}
-  .info{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px}
-  .info div{display:flex;justify-content:space-between;gap:6px} .info span{color:#555}
-  .claim{width:100%;margin-top:12px;border-collapse:collapse;font-size:12px;break-inside:avoid}
-  .claim th,.claim td{border:1px solid #cbd5e1;padding:6px 10px;text-align:start} .claim td{text-align:end;font-weight:700;width:35%}
-  .claim .sum{background:#eff6ff;color:#1d4ed8}
-</style></head><body>
-<h1>${title}</h1><p>${escape(projectName)} — ${formatReportDate(new Date(), language)}</p>
-<div class="info">${this.projectInfoFor(language).map((info) => `<div><span>${label(info.labelKey)}</span><strong>${escape(info.value)}</strong></div>`).join('')}</div>
-<div class="grid">${cards}</div>
-<table class="claim"><tr><th>BOQ</th><td>${num(total.boq)}</td></tr><tr><th>MC</th><td>${num(total.mc)}</td></tr><tr><th>${label('projectReport.page.cards.vo.title')}</th><td>${num(total.variationOrders)}</td></tr><tr><th>${label('projectReport.page.cards.sv.title')}</th><td>${num(total.surveyingVisits)}</td></tr><tr><th>${label('projectReport.page.cards.exp.title')}</th><td>${num(total.expenses)}</td></tr><tr><th>${label('projectReport.page.budgetRatio')}</th><td>${pct(this.ratio(total.actual, total.budget))}</td></tr><tr><th>${label('projectReport.page.grandTotal')}</th><td>${num(total.total)}</td></tr>${!this.includePercentageFees || !this.canViewFinanceDetails || this.engineeringFees === null ? '' : `<tr><th>${label('projectReport.page.engineeringFees', { rate: this.percentageFees })}</th><td>${num(this.engineeringFees)}</td></tr><tr class="sum"><th>${label('projectReport.page.paymentClaimTotal')}</th><td>${num(total.total + this.engineeringFees)}</td></tr>`}</table>
-</body></html>`);
+    this.printService.openAndPrint(buildReportDocument({
+      title,
+      language,
+      body: `
+        <header class="report-overview">
+          ${buildReportTitle(title, projectName)}
+          <p>${formatReportDate(new Date(), language)}</p>
+          <table class="facts-table cover-meta"><tbody>
+            ${this.projectInfoFor(language).map(info => `<tr><th scope="row">${label(info.labelKey)}</th><td>${escape(info.value)}</td></tr>`).join('')}
+          </tbody></table>
+        </header>
+        <div class="report-summary-grid">${cards}</div>
+        <table class="report-summary-table"><tr><th>BOQ</th><td>${num(total.boq)}</td></tr><tr><th>MC</th><td>${num(total.mc)}</td></tr><tr><th>${label('projectReport.page.cards.vo.title')}</th><td>${num(total.variationOrders)}</td></tr><tr><th>${label('projectReport.page.cards.sv.title')}</th><td>${num(total.surveyingVisits)}</td></tr><tr><th>${label('projectReport.page.cards.exp.title')}</th><td>${num(total.expenses)}</td></tr><tr><th>${label('projectReport.page.budgetRatio')}</th><td>${pct(this.ratio(total.actual, total.budget))}</td></tr><tr><th>${label('projectReport.page.grandTotal')}</th><td>${num(total.total)}</td></tr>${!this.includePercentageFees || !this.canViewFinanceDetails || this.engineeringFees === null ? '' : `<tr><th>${label('projectReport.page.engineeringFees', { rate: this.percentageFees })}</th><td>${num(this.engineeringFees)}</td></tr><tr class="sum"><th>${label('projectReport.page.paymentClaimTotal')}</th><td>${num(total.total + this.engineeringFees)}</td></tr>`}</table>
+      `,
+    }));
   }
 
   onProjectChange(): void {

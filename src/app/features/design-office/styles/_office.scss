@@ -48,14 +48,14 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary-color) 0%, #0a84ff 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     font-size: 1.25rem;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-color) 30%, transparent);
   }
 
   .of-title {
@@ -154,10 +154,10 @@
 
   &.blue   { --of-accent: linear-gradient(135deg, #3b82f6, #2563eb); }
   &.purple { --of-accent: linear-gradient(135deg, #667eea, #764ba2); }
-  &.green  { --of-accent: linear-gradient(135deg, #10b981, #059669); }
-  &.amber  { --of-accent: linear-gradient(135deg, #f59e0b, #d97706); }
-  &.red    { --of-accent: linear-gradient(135deg, #ef4444, #dc2626); }
-  &.slate  { --of-accent: linear-gradient(135deg, #64748b, #475569); }
+  &.green  { --of-accent: linear-gradient(135deg, var(--success-color), #059669); }
+  &.amber  { --of-accent: linear-gradient(135deg, var(--warning-color), #d97706); }
+  &.red    { --of-accent: linear-gradient(135deg, var(--danger-color), #dc2626); }
+  &.slate  { --of-accent: linear-gradient(135deg, var(--color-paper-500), #475569); }
 }
 
 // ─── Cards ────────────────────────────────────────────────────────────
@@ -390,9 +390,9 @@
   i { margin-top: 0.15rem; }
 
   &.warn {
-    background: color-mix(in srgb, #f59e0b 12%, transparent);
+    background: color-mix(in srgb, var(--warning-color) 12%, transparent);
     color: var(--text-color);
-    border-color: color-mix(in srgb, #f59e0b 40%, transparent);
+    border-color: color-mix(in srgb, var(--warning-color) 40%, transparent);
 
     i { color: #d97706; }
   }
@@ -498,7 +498,7 @@
   &.completed .no { background: var(--green-500); border-color: var(--green-500); color: #fff; }
   &.active { border-color: var(--primary-color); background: var(--highlight-bg); }
   &.active .no { border-color: var(--primary-color); color: var(--primary-color); }
-  &.onHold .no { border-color: #f59e0b; color: #d97706; }
+  &.onHold .no { border-color: var(--warning-color); color: #d97706; }
 
   .title { font-weight: 600; font-size: 0.875rem; }
 

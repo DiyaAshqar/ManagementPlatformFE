@@ -11,9 +11,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-// Arabic RTL Support
-[dir="rtl"] {
-  font-family: var(--font-family-ar);
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 // Gradient Text for Headers (Neuro Code style)
@@ -23,7 +25,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-family);
+  font-family: inherit;
   font-weight: 700;
 
   &.gradient-text {
@@ -147,7 +149,7 @@ h6 {
 
 // Selection highlight
 ::selection {
-  background: rgba(0, 82, 204, 0.2);
+  background: color-mix(in srgb, var(--primary-color) 20%, transparent);
   color: var(--text-color);
 }
 
@@ -156,21 +158,21 @@ input.ng-invalid.ng-touched,
 input.ng-invalid.ng-dirty,
 textarea.ng-invalid.ng-touched,
 textarea.ng-invalid.ng-dirty {
-  border-color: #ef4444 !important;
+  border-color: var(--danger-color) !important;
   border-width: 1px !important;
 }
 
 // PrimeNG Input Text with invalid state
 .p-inputtext.ng-invalid.ng-touched,
 .p-inputtext.ng-invalid.ng-dirty {
-  border-color: #ef4444 !important;
+  border-color: var(--danger-color) !important;
 }
 
 // PrimeNG InputNumber with invalid state
 p-inputnumber.ng-invalid.ng-touched,
 p-inputnumber.ng-invalid.ng-dirty {
   .p-inputtext {
-    border-color: #ef4444 !important;
+    border-color: var(--danger-color) !important;
   }
 }
 
@@ -178,7 +180,7 @@ p-inputnumber.ng-invalid.ng-dirty {
 p-select.ng-invalid.ng-touched,
 p-select.ng-invalid.ng-dirty {
   .p-select {
-    border-color: #ef4444 !important;
+    border-color: var(--danger-color) !important;
   }
 }
 
@@ -186,7 +188,7 @@ p-select.ng-invalid.ng-dirty {
 p-datepicker.ng-invalid.ng-touched,
 p-datepicker.ng-invalid.ng-dirty {
   .p-datepicker-input {
-    border-color: #ef4444 !important;
+    border-color: var(--danger-color) !important;
   }
 }
 
@@ -197,7 +199,7 @@ p-datepicker.ng-invalid.ng-dirty {
 // ── Required field asterisk ───────────────────────────────────────────────────
 // Usage: wrap * in <span class="required-asterisk">*</span>
 .required-asterisk {
-  color: #ef4444;
+  color: var(--danger-color);
   font-weight: 600;
   margin-inline-start: 2px;
 }
@@ -206,7 +208,7 @@ p-datepicker.ng-invalid.ng-dirty {
 // PrimeNG .p-error (used with <small class="p-error"> or <p-message severity="error">)
 .p-error,
 small.p-error {
-  color: #ef4444 !important;
+  color: var(--danger-color) !important;
   font-size: 0.75rem;
   margin-top: 0.25rem;
   display: block;
@@ -260,18 +262,18 @@ small.p-error {
   font-weight: 700 !important;
   letter-spacing: 0.03em;
   padding: 0.875rem 1rem;
-  border-bottom: 2px solid #0A84FF !important;
+  border-bottom: 2px solid var(--accent-color) !important;
 }
 
 // Sort icon visibility on light background
 .p-datatable .p-datatable-thead>tr>th .p-sortable-column-icon,
 .p-datatable .p-datatable-thead>tr>th .p-icon {
-  color: #0052CC !important;
+  color: var(--primary-color) !important;
 }
 
 .p-datatable .p-datatable-thead>tr>th.p-highlight {
   background: #D9E8F7 !important;
-  color: #0052CC !important;
+  color: var(--primary-color) !important;
 }
 
 .p-datatable .p-datatable-thead>tr>th:hover {

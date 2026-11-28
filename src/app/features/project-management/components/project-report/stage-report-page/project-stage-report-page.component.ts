@@ -32,7 +32,6 @@ export type RenderProjectStageReport = (
   selector: 'app-project-stage-report-page',
   imports: [FormsModule, TranslateModule, ButtonModule, CardModule, MultiSelectModule, SelectModule],
   templateUrl: './project-stage-report-page.component.html',
-  styleUrl: './project-stage-report-page.component.scss',
 })
 export class ProjectStageReportPageComponent {
   private readonly http = inject(HttpClient);

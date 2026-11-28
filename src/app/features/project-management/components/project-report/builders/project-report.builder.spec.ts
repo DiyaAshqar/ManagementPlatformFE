@@ -136,6 +136,7 @@ describe('project-report.builder', () => {
     it('sets dir="rtl" and lang="ar" for the Arabic report language', () => {
       const html = buildProjectReportHtml(baseSnapshot(), baseConfig({ language: 'ar' }), ALL_SECTIONS, fakeTranslate);
       expect(html).toContain('<html lang="ar" dir="rtl">');
+      expect(html).toContain('assets/styles/report-document.css');
     });
 
     it('sets dir="ltr" and lang="en" for the English report language', () => {
@@ -235,7 +236,7 @@ describe('project-report.builder', () => {
   describe('date and number formatting', () => {
     it('formats currency-like figures with two decimals and thousands separators', () => {
       const html = buildProjectReportHtml(baseSnapshot(), baseConfig(), ALL_SECTIONS, fakeTranslate);
-      expect(html).toContain('50,000.00'); // executiveSummary.budget
+      expect(html).toContain('12,000.00'); // Executive summary actual expenditure
     });
   });
 });

@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../../reporting/utilities/report-html.utils';
+import { buildReportDocument, buildReportTitle, escapeHtml } from '../../../../../shared/utils/report-document.util';
 import { ProjectReportConfig, ProjectReportSectionKey, ProjectReportSnapshot } from '../models/project-report.model';
 import { formatReportDate, formatReportNumber, formatReportPercent } from '../utilities/project-report-calculations.util';
 
@@ -71,8 +71,7 @@ function buildCoverBody(snapshot: ProjectReportSnapshot, config: ProjectReportCo
 
   return `<div class="cover-page">
     ${confidentialBadge}
-    <h1 class="cover-title">${esc(t('projectReport.cover.title'))}</h1>
-    <h2 class="cover-project-name">${esc(cover.projectName)}</h2>
+    ${buildReportTitle(t('projectReport.cover.title'), cover.projectName)}
     <div class="cover-report-type">${esc(t(`projectReport.reportTypes.${config.type}`))}</div>
     <table class="cover-meta">
       ${rows.map(([label, value]) => `<tr><th style="text-align:start">${esc(label)}</th><td>${value}</td></tr>`).join('')}
@@ -302,80 +301,6 @@ function buildSignatures(snapshot: ProjectReportSnapshot, config: ProjectReportC
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
-
-function buildStyles(): string {
-  return `
-    @page { size: A4; margin: 16mm 14mm; }
-    * { box-sizing: border-box; }
-    body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif; color: #1e293b; margin: 0; font-size: 11px; line-height: 1.5; }
-    h1, h2, h3 { color: #0f2f5f; margin: 0 0 8px; }
-    h2 { font-size: 15px; border-bottom: 2px solid #1d4ed8; padding-bottom: 4px; margin-top: 0; }
-    h3 { font-size: 12px; margin-top: 14px; }
-    p { margin: 4px 0; }
-    .report-section { page-break-before: always; padding-top: 4px; }
-    .report-section:first-of-type { page-break-before: auto; }
-    .empty-state { color: #94a3b8; font-style: italic; }
-    .restricted { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 8px 12px; }
-    .note { color: #64748b; font-size: 10px; }
-    table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
-    thead { display: table-header-group; }
-    th, td { border: 1px solid #e2e8f0; padding: 5px 7px; font-size: 10px; }
-    th { background: #f1f5f9; font-weight: 700; color: #334155; }
-    tbody tr { page-break-inside: avoid; }
-    tbody tr:nth-child(even) { background: #f8fafc; }
-    .facts-table td { font-weight: 600; }
-    .facts-table th { width: 32%; background: #fff; border: none; color: #64748b; font-weight: 500; }
-    .facts-table td { border: none; border-bottom: 1px solid #f1f5f9; }
-
-    .cover-page { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12mm 0 24mm; page-break-after: always; }
-    .cover-header-page { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24mm 0 0; }
-    .cover-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
-    .cover-logo { max-height: 56px; max-width: 200px; }
-    .cover-company { font-size: 14px; font-weight: 700; color: #0f2f5f; }
-    .confidential-badge { background: #fee2e2; color: #991b1b; border-radius: 20px; padding: 3px 14px; font-size: 10px; font-weight: 700; letter-spacing: .05em; margin-bottom: 14px; }
-    .cover-title { font-size: 22px; margin-bottom: 4px; }
-    .cover-project-name { font-size: 16px; color: #1d4ed8; margin-bottom: 6px; }
-    .cover-report-type { color: #64748b; margin-bottom: 26px; font-size: 12px; }
-    .cover-meta { width: 70%; margin-top: 10px; }
-    .cover-meta th { text-align: start; color: #64748b; font-weight: 500; border: none; width: 40%; }
-    .cover-meta td { border: none; border-bottom: 1px solid #f1f5f9; font-weight: 600; }
-
-    .kpi-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
-    .kpi-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; min-width: 130px; background: #f8fafc; page-break-inside: avoid; }
-    .kpi-label { display: block; font-size: 9px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
-    .kpi-value { font-size: 14px; font-weight: 700; color: #0f2f5f; }
-
-    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { background: #eff6ff; color: #1d4ed8; border-radius: 12px; padding: 3px 10px; font-size: 10px; }
-
-    .ledger-grid { display: flex; flex-wrap: wrap; gap: 12px; }
-    .ledger-block { flex: 1 1 220px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; page-break-inside: avoid; }
-    .ledger-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #f1f5f9; }
-    .ledger-value { font-weight: 700; }
-    .claim-block { border-color: #1d4ed8; background: #eff6ff; }
-
-    .notes-list { margin: 4px 0; padding-inline-start: 18px; }
-
-    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .photo-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px; margin: 0; page-break-inside: avoid; }
-    .photo-card img { width: 100%; height: 34mm; object-fit: cover; border-radius: 4px; display: block; }
-    .photo-card figcaption { font-size: 9px; color: #64748b; margin-top: 3px; text-align: center; }
-
-    .signature-row { display: flex; justify-content: space-between; gap: 20px; margin-top: 40px; }
-    .signature-block { flex: 1; text-align: center; }
-    .signature-line { border-top: 1px solid #334155; margin-bottom: 4px; }
-    .signature-label { display: block; font-weight: 600; }
-    .signature-date { display: block; font-size: 9px; color: #94a3b8; margin-top: 12px; }
-
-    .report-footer { text-align: center; color: #94a3b8; font-size: 9px; padding-top: 8px; border-top: 1px solid #e2e8f0; margin-top: 10px; }
-
-    @media print {
-      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-    }
-  `;
-}
-
 // ── Public API ────────────────────────────────────────────────────────────────
 
 export function buildProjectReportHtml(
@@ -384,8 +309,6 @@ export function buildProjectReportHtml(
   sections: Set<ProjectReportSectionKey>,
   t: Translate
 ): string {
-  const dir = config.language === 'ar' ? 'rtl' : 'ltr';
-
   const parts: string[] = [];
   if (sections.has('cover')) {
     parts.push(buildCoverHeader(config, t));
@@ -414,16 +337,9 @@ export function buildProjectReportHtml(
     })
   )}</div>`;
 
-  return `<!DOCTYPE html>
-<html lang="${esc(config.language)}" dir="${dir}">
-<head>
-<meta charset="utf-8" />
-<title>${esc(t('projectReport.cover.title'))} — ${esc(snapshot.cover.projectName)}</title>
-<style>${buildStyles()}</style>
-</head>
-<body>
-${body}
-${footer}
-</body>
-</html>`;
+  return buildReportDocument({
+    title: `${t('projectReport.cover.title')} — ${snapshot.cover.projectName}`,
+    language: config.language,
+    body: `${body}\n${footer}`,
+  });
 }

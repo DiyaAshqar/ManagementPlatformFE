@@ -24,21 +24,54 @@ export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, '/assets/i18n/', '.json');
 }
 
-// Define custom preset with proper dark mode support
-const MyPreset = definePreset(Aura, {
+const brandPalette = {
+  50: 'var(--brand-50)',
+  100: 'var(--brand-100)',
+  200: 'var(--brand-200)',
+  300: 'var(--brand-300)',
+  400: 'var(--brand-400)',
+  500: 'var(--brand-500)',
+  600: 'var(--brand-600)',
+  700: 'var(--brand-700)',
+  800: 'var(--brand-800)',
+  900: 'var(--brand-900)',
+  950: 'var(--brand-950)'
+};
+
+const AppPreset = definePreset(Aura, {
+  primitive: {
+    blue: brandPalette,
+    green: { 500: 'var(--success-color)' },
+    amber: { 500: 'var(--warning-color)' },
+    red: { 500: 'var(--danger-color)' }
+  },
   semantic: {
-    primary: {
-      50: '{blue.50}',
-      100: '{blue.100}',
-      200: '{blue.200}',
-      300: '{blue.300}',
-      400: '{blue.400}',
-      500: '{blue.500}',
-      600: '{blue.600}',
-      700: '{blue.700}',
-      800: '{blue.800}',
-      900: '{blue.900}',
-      950: '{blue.950}'
+    primary: brandPalette,
+    colorScheme: {
+      light: {
+        surface: {
+          0: 'var(--surface-card)',
+          50: 'var(--surface-ground)',
+          100: 'var(--surface-hover)',
+          200: 'var(--surface-border)'
+        },
+        text: {
+          color: 'var(--text-color)',
+          mutedColor: 'var(--text-color-secondary)'
+        }
+      },
+      dark: {
+        surface: {
+          700: 'var(--surface-hover)',
+          800: 'var(--surface-border)',
+          900: 'var(--surface-card)',
+          950: 'var(--surface-ground)'
+        },
+        text: {
+          color: 'var(--text-color)',
+          mutedColor: 'var(--text-color-secondary)'
+        }
+      }
     }
   }
 });
@@ -58,7 +91,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     providePrimeNG({
       theme: {
-        preset: MyPreset,
+        preset: AppPreset,
         options: {
           darkModeSelector: '.dark-theme',
           cssLayer: false

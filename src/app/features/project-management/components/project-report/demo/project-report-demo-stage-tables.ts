@@ -54,7 +54,7 @@ function tableBlock(
     .join('')}</tbody>`;
 
   return `<div class="sdt-block" style="border-inline-start-color:${color}">
-    <div class="sdt-head" style="background:${color}1a">
+    <div class="sdt-head" style="background:color-mix(in srgb, ${color} 10%, transparent)">
       <span class="sdt-badge" style="background:${color}">${esc(badge)}</span>
       <div class="sdt-head-text">
         <div class="sdt-title" style="color:${color}">${esc(title)}</div>
@@ -69,7 +69,7 @@ function tableBlock(
   </div>`;
 }
 
-const SHARED_SECTION_HEADER_COLOR = '#0d9488';
+const SHARED_SECTION_HEADER_COLOR = 'var(--report-category-task)';
 
 /** Keeps the Scope of Work, Tasks, and Savings Items headers visually identical. */
 function sharedSectionHeaderBlock(
@@ -93,7 +93,7 @@ function buildBoq(): string {
     ['6', esc('Concrete'), esc('erere'), esc('m³'), esc('Darwish Company'), n(22, 0), n(4), `<b>${n(88)}</b>`],
   ];
   return tableBlock(
-    '#2563eb',
+    'var(--report-category-boq)',
     'BOQ',
     'كشف الكميات — Bill of Quantities',
     'المواد والكميات لهذه المرحلة (6 عناصر)',
@@ -273,14 +273,14 @@ function buildPmc(): string {
     0,
   );
 
-  return `<div class="sdt-block" style="border-inline-start-color:#16a34a">
+  return `<div class="sdt-block" style="border-inline-start-color:var(--report-category-pmc)">
     <div class="sdt-head" style="background:#16a34a1a">
-      <span class="sdt-badge" style="background:#16a34a">PMC</span>
+      <span class="sdt-badge" style="background:var(--report-category-pmc)">PMC</span>
       <div class="sdt-head-text">
-        <div class="sdt-title" style="color:#16a34a">المقاولون الرئيسيون — Main Contractors</div>
+        <div class="sdt-title" style="color:var(--report-category-pmc)">المقاولون الرئيسيون — Main Contractors</div>
         <div class="sdt-subtitle">العقد هو السجل الرئيسي؛ افتح صف التفاصيل للاطلاع على دفعاته والتزاماته (${contractors.length} عقود)</div>
       </div>
-      <div class="sdt-total" style="color:#16a34a"><span class="sdt-total-label">إجمالي المدفوع</span><span class="sdt-total-value">${n(contractorsTotalPaid)}</span></div>
+      <div class="sdt-total" style="color:var(--report-category-pmc)"><span class="sdt-total-label">إجمالي المدفوع</span><span class="sdt-total-value">${n(contractorsTotalPaid)}</span></div>
     </div>
     <table class="sdt-table">
       <thead><tr><th>#</th><th>المقاول</th><th>نوع العقد</th><th>تاريخ البدء</th><th>تاريخ الانتهاء</th><th style="text-align:end">قيمة العقد</th><th style="text-align:end">إجمالي المدفوعات</th></tr></thead>
@@ -295,7 +295,7 @@ function buildPo(): string {
     ['3', `<span class="sdt-code">44</span>`, esc('Building Materials Inc.'), esc('werwer'), n(77), `<b>${n(77)}</b>`, esc('قيد الانتظار')],
   ];
   return tableBlock(
-    '#d97706',
+    'var(--report-category-po)',
     'PO',
     'أوامر الشراء — Purchase Orders',
     'أوامر الشراء الصادرة لهذه المرحلة (3 عناصر)',
@@ -320,7 +320,7 @@ function buildSv(): string {
     ['2', d(new Date(2026, 5, 30)), esc('werwe'), esc('wrwewr'), n(3, 0), n(44), `<b>${n(132)}</b>`, esc('مجدولة')],
   ];
   return tableBlock(
-    '#9333ea',
+    'var(--report-category-sv)',
     'SV',
     'زيارات المساحة — Surveying Visits',
     'زيارات المساحة المسجّلة لهذه المرحلة (2 عنصر)',
@@ -355,7 +355,7 @@ function buildVo(): string {
     ],
   ];
   return tableBlock(
-    '#db2777',
+    'var(--report-category-vo)',
     'VO',
     'أوامر التغيير — Variation Orders',
     'أوامر التغيير المسجّلة لهذه المرحلة (1 عنصر)',
@@ -391,7 +391,7 @@ function buildExp(): string {
     ['10', esc('0000'), d(new Date(2026, 4, 4)), esc('Materials Supplier Co.'), esc('كرفان'), n(1, 0), n(0), `<b>${n(0)}</b>`, esc('متاح')],
   ];
   return tableBlock(
-    '#dc2626',
+    'var(--report-category-exp)',
     'EXP',
     'المصروفات — Expenses',
     'المصروفات المسجّلة لهذه المرحلة (10 عناصر)، وسم "مقفلة" يعني أنّها مغطاة بسلفة',
@@ -443,7 +443,7 @@ function buildOwnerPayments(items: readonly ProjectPaymentFlowDetailsDto[], t: T
   ]);
 
   return tableBlock(
-    '#7c3aed',
+    'var(--report-category-owner)',
     'OWN',
     t('projectReport.page.cards.ownerPayment.title'),
     t('projectReport.page.recordsCount', { count: items.length }),
@@ -461,45 +461,6 @@ function buildOwnerPayments(items: readonly ProjectPaymentFlowDetailsDto[], t: T
   );
 }
 
-const STYLES = `
-.sdt-wrap { margin: 0 0 18px; }
-.sdt-wrap h1 { font-size: 16px; color: #0f2f5f; margin: 0 0 2px; }
-.sdt-wrap .sdt-wrap-subtitle { font-size: 10px; color: #64748b; margin: 0 0 12px; }
-.sdt-block { border: 1px solid #e2e8f0; border-inline-start-width: 5px; border-inline-start-style: solid; border-radius: 8px; margin-bottom: 12px; overflow: hidden; page-break-inside: avoid; }
-.sdt-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
-.sdt-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 22px; padding: 0 8px; border-radius: 11px; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .03em; flex-shrink: 0; }
-.sdt-head-text { flex: 1; }
-.sdt-title { font-size: 12px; font-weight: 700; }
-.sdt-subtitle { font-size: 9px; color: #64748b; margin-top: 1px; }
-.sdt-total { text-align: end; }
-.sdt-total-label { display: block; font-size: 8.5px; color: #64748b; }
-.sdt-total-value { font-size: 13px; font-weight: 800; }
-.sdt-table { width: 100%; border-collapse: collapse; margin: 0; }
-.sdt-table th, .sdt-table td { border: 1px solid #e2e8f0; padding: 5px 7px; font-size: 9.5px; }
-.sdt-table th { background: #f8fafc; font-weight: 700; color: #334155; }
-.sdt-table tbody tr:nth-child(even) { background: #fafcff; }
-.sdt-master-row { background: #fff; }
-.sdt-detail-row td { padding: 0; background: #f8fffa; }
-.sdt-master-detail { padding: 6px 10px; }
-.sdt-master-detail summary { cursor: pointer; color: #15803d; font-weight: 700; font-size: 9px; }
-.sdt-detail-summary { display: flex; gap: 18px; margin: 7px 0 5px; color: #334155; font-size: 8.5px; }
-.sdt-negative { color: #dc2626; }
-.sdt-detail-table { width: 100%; border-collapse: collapse; background: #fff; }
-.sdt-detail-table th, .sdt-detail-table td { border: 1px solid #dbe7df; padding: 4px 6px; font-size: 8.5px; }
-.sdt-detail-table th { background: #eaf7ee; color: #166534; }
-.sdt-no-details { display: block; padding: 7px 10px; color: #64748b; font-size: 8.5px; }
-.sdt-code { font-family: 'Courier New', monospace; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 1px 6px; font-size: 9px; }
-.sdt-sum-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 10px 12px; }
-.sdt-sum-item { flex: 1 1 120px; display: flex; flex-direction: column; gap: 4px; border: 1px solid #e2e8f0; border-top: 3px solid #e2e8f0; border-radius: 6px; padding: 7px 9px; background: #fff; }
-.sdt-sum-item .sdt-badge { align-self: flex-start; }
-.sdt-sum-label { font-size: 9px; color: #64748b; }
-.sdt-sum-value { font-size: 12px; font-weight: 800; color: #0f172a; }
-.sdt-sum-op { align-self: center; font-size: 14px; font-weight: 800; color: #94a3b8; }
-.sdt-sum-grand { border-color: #0f2f5f; border-top-color: #0f2f5f; background: #0f2f5f0d; }
-.sdt-sum-grand .sdt-sum-value { font-size: 14px; color: #0f2f5f; }
-.sdt-lock { display: inline-block; margin-inline-start: 4px; background: #fee2e2; color: #991b1b; border-radius: 4px; padding: 1px 5px; font-size: 8px; font-weight: 700; }
-`;
-
 export type StageDataTableKey = 'boq' | 'pmc' | 'po' | 'sv' | 'vo' | 'exp' | 'task' | 'scopeOfWork' | 'save' | 'ownerPayment' | 'wir';
 
 export interface StageDataTableOption {
@@ -510,17 +471,17 @@ export interface StageDataTableOption {
 }
 
 export const STAGE_DATA_TABLE_OPTIONS: StageDataTableOption[] = [
-  { key: 'boq', badge: 'BOQ', color: '#2563eb', icon: 'pi-list' },
-  { key: 'pmc', badge: 'PMC', color: '#16a34a', icon: 'pi-building' },
-  { key: 'po', badge: 'PO', color: '#d97706', icon: 'pi-shopping-cart' },
-  { key: 'sv', badge: 'SV', color: '#9333ea', icon: 'pi-map-marker' },
-  { key: 'vo', badge: 'VO', color: '#db2777', icon: 'pi-file-edit' },
-  { key: 'exp', badge: 'EXP', color: '#dc2626', icon: 'pi-wallet' },
-  { key: 'task', badge: 'TASK', color: '#0d9488', icon: 'pi-check-square' },
-  { key: 'scopeOfWork', badge: 'SOW', color: '#0891b2', icon: 'pi-star' },
-  { key: 'save', badge: 'SAVE', color: '#65a30d', icon: 'pi-percentage' },
-  { key: 'ownerPayment', badge: 'OWN', color: '#7c3aed', icon: 'pi-wallet' },
-  { key: 'wir', badge: 'WIR', color: '#7c3aed', icon: 'pi-verified' },
+  { key: 'boq', badge: 'BOQ', color: 'var(--report-category-boq)', icon: 'pi-list' },
+  { key: 'pmc', badge: 'PMC', color: 'var(--report-category-pmc)', icon: 'pi-building' },
+  { key: 'po', badge: 'PO', color: 'var(--report-category-po)', icon: 'pi-shopping-cart' },
+  { key: 'sv', badge: 'SV', color: 'var(--report-category-sv)', icon: 'pi-map-marker' },
+  { key: 'vo', badge: 'VO', color: 'var(--report-category-vo)', icon: 'pi-file-edit' },
+  { key: 'exp', badge: 'EXP', color: 'var(--report-category-exp)', icon: 'pi-wallet' },
+  { key: 'task', badge: 'TASK', color: 'var(--report-category-task)', icon: 'pi-check-square' },
+  { key: 'scopeOfWork', badge: 'SOW', color: 'var(--report-category-scope)', icon: 'pi-star' },
+  { key: 'save', badge: 'SAVE', color: 'var(--report-category-savings)', icon: 'pi-percentage' },
+  { key: 'ownerPayment', badge: 'OWN', color: 'var(--report-category-owner)', icon: 'pi-wallet' },
+  { key: 'wir', badge: 'WIR', color: 'var(--report-category-owner)', icon: 'pi-verified' },
 ];
 
 const value = (input: string | number | undefined | null): string => input === undefined || input === null || input === '' ? '—' : esc(String(input));
@@ -538,7 +499,7 @@ const total = (values: Array<number | undefined>): number => values.reduce<numbe
 
 function buildDynamicBoq(stage: ProjectStageDetailsDto, t: Translate): string {
   const items = stage.boqs ?? [];
-  return tableBlock('#2563eb', 'BOQ', t('projectReport.page.cards.boq.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-boq)', 'BOQ', t('projectReport.page.cards.boq.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.material') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.unit') }, { text: t('projectReport.page.tableColumns.contractor') }, { text: t('projectReport.page.tableColumns.actualQuantity'), align: 'end' }, { text: t('projectReport.page.tableColumns.unitPrice'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }],
     items.map((item, index) => [String(index + 1), value(item.materialName), value(item.description), value(item.unitName), value(item.constructorName ?? item.supplierName), numberValue(item.actualQuantity, 0), numberValue(item.actualPrice), `<b>${numberValue(item.subTotal)}</b>`]),
     t('common.total'), n(total(items.map((item) => item.subTotal))));
@@ -546,7 +507,7 @@ function buildDynamicBoq(stage: ProjectStageDetailsDto, t: Translate): string {
 
 function buildDynamicContractors(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.mainContractors ?? [];
-  return tableBlock('#16a34a', 'PMC', t('projectReport.page.cards.pmc.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-pmc)', 'PMC', t('projectReport.page.cards.pmc.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.contractor') }, { text: t('projectReport.page.tableColumns.contractType') }, { text: t('projectReport.page.tableColumns.period') }, { text: t('projectReport.page.tableColumns.contractValue'), align: 'end' }, { text: t('projectReport.page.tableColumns.paid'), align: 'end' }, { text: t('projectReport.page.tableColumns.remaining'), align: 'end' }],
     items.map((item, index) => [String(index + 1), value(item.constructorName), value(item.contractorTypeName), periodValue(item.startDate, item.endDate, language), numberValue(item.amount), numberValue(item.totalPayments), `<b>${numberValue((item.amount ?? 0) - (item.totalPayments ?? 0))}</b>`]),
     t('projectTabs.contractorPayment.totalPaid'), n(total(items.map((item) => item.totalPayments))));
@@ -554,7 +515,7 @@ function buildDynamicContractors(stage: ProjectStageDetailsDto, t: Translate, la
 
 function buildDynamicPurchaseOrders(stage: ProjectStageDetailsDto, t: Translate): string {
   const items = stage.purchaseOrders ?? [];
-  return tableBlock('#d97706', 'PO', t('projectReport.page.cards.po.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-po)', 'PO', t('projectReport.page.cards.po.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.orderNo') }, { text: t('projectReport.page.tableColumns.supplier') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.unit') }, { text: t('projectReport.page.tableColumns.price'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }, { text: t('projectReport.page.tableColumns.status') }],
     items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.poNumber)}</span>`, value(item.supplierName), value(item.description), value(item.unitName), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`, localizedValue(item.status, 'projectReport.page.tableStatus', t)]),
     t('common.total'), n(total(items.map((item) => item.subTotal))));
@@ -562,7 +523,7 @@ function buildDynamicPurchaseOrders(stage: ProjectStageDetailsDto, t: Translate)
 
 function buildDynamicVisits(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.surveyingVisits ?? [];
-  return tableBlock('#9333ea', 'SV', t('projectReport.page.cards.sv.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-sv)', 'SV', t('projectReport.page.cards.sv.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.visitDate') }, { text: t('projectReport.page.tableColumns.surveyor') }, { text: t('projectReport.page.tableColumns.purpose') }, { text: t('projectReport.page.tableColumns.quantity'), align: 'end' }, { text: t('projectReport.page.tableColumns.unit') }, { text: t('projectReport.page.tableColumns.price'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }],
     items.map((item, index) => [String(index + 1), dateValue(item.visitDate, language), value(item.surveyor), value(item.purpose), numberValue(item.quantity, 0), value(item.unitName), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`]),
     t('common.total'), n(total(items.map((item) => item.subTotal))));
@@ -570,7 +531,7 @@ function buildDynamicVisits(stage: ProjectStageDetailsDto, t: Translate, languag
 
 function buildDynamicVariations(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.variationOrders ?? [];
-  return tableBlock('#db2777', 'VO', t('projectReport.page.cards.vo.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-vo)', 'VO', t('projectReport.page.cards.vo.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.orderNo') }, { text: t('projectReport.page.tableColumns.item') }, { text: t('projectReport.page.tableColumns.description') }, { text: t('projectReport.page.tableColumns.quantity'), align: 'end' }, { text: t('projectReport.page.tableColumns.price'), align: 'end' }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }, { text: t('projectReport.page.tableColumns.implementationPeriod') }, { text: t('projectReport.page.tableColumns.status') }],
     items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.voNumber)}</span>`, value(item.item), value(item.description), numberValue(item.quantity, 0), numberValue(item.price), `<b>${numberValue(item.subTotal)}</b>`, periodValue(item.effectedDateStart, item.effectedDateEnd, language), localizedValue(item.status, 'projectReport.page.tableStatus', t)]),
     t('common.total'), n(total(items.map((item) => item.subTotal))));
@@ -578,7 +539,7 @@ function buildDynamicVariations(stage: ProjectStageDetailsDto, t: Translate, lan
 
 function buildDynamicExpenses(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.expenses ?? [];
-  return tableBlock('#dc2626', 'EXP', t('projectReport.page.cards.exp.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-exp)', 'EXP', t('projectReport.page.cards.exp.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.expenseNo') }, { text: t('projectReport.page.tableColumns.date') }, { text: t('projectReport.page.tableColumns.supplier') }, { text: t('projectReport.page.tableColumns.notes') }, { text: t('projectReport.page.tableColumns.total'), align: 'end' }, { text: t('projectReport.page.tableColumns.status') }],
     items.map((item, index) => [String(index + 1), value(item.expenseNo), dateValue(item.expenseDate, language), value(item.supplierName), value(item.notes), `<b>${numberValue(item.totalAmount)}</b>`, `${localizedValue(item.status, 'projectReport.page.tableStatus', t)}${item.isLocked ? ` <span class="sdt-lock">${esc(t('projectReport.page.locked'))}</span>` : ''}`]),
     t('common.total'), n(total(items.map((item) => item.totalAmount))));
@@ -607,7 +568,7 @@ function buildDynamicSavingItems(stage: ProjectStageDetailsDto, t: Translate, la
 
 function buildDynamicWirs(stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage): string {
   const items = stage.wirs ?? [];
-  return tableBlock('#7c3aed', 'WIR', t('projectReport.page.cards.wir.title'), t('projectReport.page.recordsCount', { count: items.length }),
+  return tableBlock('var(--report-category-owner)', 'WIR', t('projectReport.page.cards.wir.title'), t('projectReport.page.recordsCount', { count: items.length }),
     [{ text: '#' }, { text: t('projectReport.page.tableColumns.wirNo') }, { text: t('projectReport.page.tableColumns.title') }, { text: t('projectReport.page.tableColumns.contractor') }, { text: t('projectReport.page.tableColumns.assignee') }, { text: t('projectReport.page.tableColumns.inspectionDate') }, { text: t('projectReport.page.tableColumns.location') }, { text: t('projectReport.page.tableColumns.checklistItems') }, { text: t('projectReport.page.tableColumns.status') }],
     items.map((item, index) => [String(index + 1), `<span class="sdt-code">${value(item.wirNo)}</span>`, value(item.title), value(item.constructorName), value(item.assignedToName), dateValue(item.inspectionDate, language), value([item.levelName, item.zoneName, item.gridReference].filter(Boolean).join(' / ')), String(item.checklistItems?.length ?? 0), localizedValue(item.status, 'projectReport.page.tableStatus', t)]),
     t('common.total'), String(items.length));
@@ -616,10 +577,10 @@ function buildDynamicWirs(stage: ProjectStageDetailsDto, t: Translate, language:
 /** Grand total of the stage's cost tables: MCs (paid) + VOs + SVs + Expenses — each using the same figure as its table header. */
 function buildStageCostSummary(stage: ProjectStageDetailsDto, t: Translate): string {
   const parts = [
-    { badge: 'PMC', color: '#16a34a', label: t('projectReport.page.contractorPayments'), amount: total((stage.mainContractors ?? []).map((item) => item.totalPayments)) },
-    { badge: 'VO', color: '#db2777', label: t('projectReport.page.cards.vo.title'), amount: total((stage.variationOrders ?? []).map((item) => item.subTotal)) },
-    { badge: 'SV', color: '#9333ea', label: t('projectReport.page.cards.sv.title'), amount: total((stage.surveyingVisits ?? []).map((item) => item.subTotal)) },
-    { badge: 'EXP', color: '#dc2626', label: t('projectReport.page.cards.exp.title'), amount: total((stage.expenses ?? []).map((item) => item.totalAmount)) },
+    { badge: 'PMC', color: 'var(--report-category-pmc)', label: t('projectReport.page.contractorPayments'), amount: total((stage.mainContractors ?? []).map((item) => item.totalPayments)) },
+    { badge: 'VO', color: 'var(--report-category-vo)', label: t('projectReport.page.cards.vo.title'), amount: total((stage.variationOrders ?? []).map((item) => item.subTotal)) },
+    { badge: 'SV', color: 'var(--report-category-sv)', label: t('projectReport.page.cards.sv.title'), amount: total((stage.surveyingVisits ?? []).map((item) => item.subTotal)) },
+    { badge: 'EXP', color: 'var(--report-category-exp)', label: t('projectReport.page.cards.exp.title'), amount: total((stage.expenses ?? []).map((item) => item.totalAmount)) },
   ];
   const grandTotal = total(parts.map((part) => part.amount));
   const cells = parts
@@ -630,14 +591,14 @@ function buildStageCostSummary(stage: ProjectStageDetailsDto, t: Translate): str
       </div>`)
     .join('<span class="sdt-sum-op">+</span>');
 
-  return `<div class="sdt-block sdt-summary" style="border-inline-start-color:#0f2f5f">
-    <div class="sdt-head" style="background:#0f2f5f1a">
-      <span class="sdt-badge" style="background:#0f2f5f">SUM</span>
+  return `<div class="sdt-block sdt-summary" style="border-inline-start-color:var(--report-heading)">
+    <div class="sdt-head" style="background:var(--report-accent-surface)">
+      <span class="sdt-badge" style="background:var(--report-heading)">SUM</span>
       <div class="sdt-head-text">
-        <div class="sdt-title" style="color:#0f2f5f">${esc(t('projectReport.page.stageCosts'))}</div>
+        <div class="sdt-title" style="color:var(--report-heading)">${esc(t('projectReport.page.stageCosts'))}</div>
         <div class="sdt-subtitle">${esc(t('projectReport.page.stageCostsDescription'))}</div>
       </div>
-      <div class="sdt-total" style="color:#0f2f5f"><span class="sdt-total-label">${esc(t('projectReport.page.grandTotal'))}</span><span class="sdt-total-value">${n(grandTotal)}</span></div>
+      <div class="sdt-total" style="color:var(--report-heading)"><span class="sdt-total-label">${esc(t('projectReport.page.grandTotal'))}</span><span class="sdt-total-value">${n(grandTotal)}</span></div>
     </div>
     <div class="sdt-sum-row">${cells}<span class="sdt-sum-op">=</span><div class="sdt-sum-item sdt-sum-grand"><span class="sdt-sum-label">${esc(t('projectReport.page.grandTotal'))}</span><span class="sdt-sum-value">${n(grandTotal)}</span></div></div>
   </div>`;
@@ -652,5 +613,5 @@ const DYNAMIC_BUILDERS: Record<StageDataTableKey, (stage: ProjectStageDetailsDto
 export function buildStageDataTablesHtml(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, ownerPayments: readonly ProjectPaymentFlowDetailsDto[], t: Translate, language: ProjectReportLanguage): string {
   const stageName = stage.milestone?.name ?? t('projectReport.page.stageNumber', { id: stage.id ?? '—' });
   const blocks = STAGE_DATA_TABLE_OPTIONS.filter((option) => enabledKeys.has(option.key)).map((option) => DYNAMIC_BUILDERS[option.key](stage, t, language, ownerPayments)).join('');
-  return `<style>${STYLES}</style><div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${buildStageCostSummary(stage, t)}</div>`;
+  return `<div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${buildStageCostSummary(stage, t)}</div>`;
 }

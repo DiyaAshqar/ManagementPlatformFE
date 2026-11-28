@@ -89,8 +89,8 @@
   .pi { font-size: 0.7rem; }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--p-red-500, #ef4444) 18%, transparent);
-    color: var(--p-red-500, #ef4444);
+    background: color-mix(in srgb, var(--p-red-500, var(--danger-color)) 18%, transparent);
+    color: var(--p-red-500, var(--danger-color));
   }
 
   &:disabled { opacity: 0.5; cursor: default; }

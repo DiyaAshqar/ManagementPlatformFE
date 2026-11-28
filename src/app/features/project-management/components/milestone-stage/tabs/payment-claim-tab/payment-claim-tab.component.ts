@@ -5,6 +5,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { buildClaimReport, ClaimReportSection } from './payment-claim-report.builder';
+import { PrintService } from '../../../../../../shared/services/print.service';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -115,6 +116,7 @@ export class PaymentClaimTabComponent implements OnInit {
   isConfirmed = signal(false);
 
   private readonly stageLock = inject(StageLockService);
+  private readonly printService = inject(PrintService);
   /** True when this milestone is closed (from the backend `close` flag or after closing it here). */
   readonly isStageLocked = computed(() => this.stageLock.isLocked(this.projectStageId));
   readonly isClosing = signal(false);
@@ -382,7 +384,7 @@ export class PaymentClaimTabComponent implements OnInit {
     if (sel.has('BOQ') && data.boq.length > 0) {
       sections.push({
         key: 'BOQ', title: t('ownerPayment.types.boq.label'),
-        itemCount: data.boq.length, total: this.boqTotal, badgeColor: '#3b82f6',
+        itemCount: data.boq.length, total: this.boqTotal, badgeColor: 'var(--report-category-boq)',
         headers: [
           { text: '#', align: 'center' },
           { text: t('ownerPayment.cols.material'), align: 'left' },
@@ -407,7 +409,7 @@ export class PaymentClaimTabComponent implements OnInit {
     if (sel.has('PMC') && data.pmc.length > 0) {
       sections.push({
         key: 'PMC', title: t('ownerPayment.types.pmc.label'),
-        itemCount: data.pmc.length, total: this.pmcTotal, badgeColor: '#22c55e',
+        itemCount: data.pmc.length, total: this.pmcTotal, badgeColor: 'var(--report-category-pmc)',
         headers: [
           { text: '#', align: 'center' },
           { text: t('ownerPayment.cols.contractor'), align: 'left' },
@@ -428,7 +430,7 @@ export class PaymentClaimTabComponent implements OnInit {
     if (sel.has('SV') && data.sv.length > 0) {
       sections.push({
         key: 'SV', title: t('ownerPayment.types.sv.label'),
-        itemCount: data.sv.length, total: this.svTotal, badgeColor: '#f97316',
+        itemCount: data.sv.length, total: this.svTotal, badgeColor: 'var(--report-category-sv)',
         headers: [
           { text: '#', align: 'center' },
           { text: t('ownerPayment.cols.visitDate'),  align: 'left' },
@@ -453,7 +455,7 @@ export class PaymentClaimTabComponent implements OnInit {
     if (sel.has('VO') && data.vo.length > 0) {
       sections.push({
         key: 'VO', title: t('ownerPayment.types.vo.label'),
-        itemCount: data.vo.length, total: this.voTotal, badgeColor: '#a855f7',
+        itemCount: data.vo.length, total: this.voTotal, badgeColor: 'var(--report-category-vo)',
         headers: [
           { text: '#', align: 'center' },
           { text: t('ownerPayment.cols.voNumber'),   align: 'left' },
@@ -476,7 +478,7 @@ export class PaymentClaimTabComponent implements OnInit {
     if (sel.has('EXP') && data.exp.length > 0) {
       sections.push({
         key: 'EXP', title: t('ownerPayment.types.exp.label'),
-        itemCount: data.exp.length, total: this.expTotal, badgeColor: '#ef4444',
+        itemCount: data.exp.length, total: this.expTotal, badgeColor: 'var(--report-category-exp)',
         headers: [
           { text: '#', align: 'center' },
           { text: t('ownerPayment.cols.expenseNo'), align: 'left' },
@@ -501,7 +503,7 @@ export class PaymentClaimTabComponent implements OnInit {
       const isPercentage = engineeringFee.type === 'percentage';
       sections.push({
         key: 'EOF', title: t('ownerPayment.engineeringOfficeFees.title'),
-        itemCount: 1, total: this.engineeringOfficeFeeTotal, badgeColor: '#0891b2',
+        itemCount: 1, total: this.engineeringOfficeFeeTotal, badgeColor: 'var(--report-category-scope)',
         headers: [
           { text: t('ownerPayment.engineeringOfficeFees.feeType'), align: 'left' },
           { text: t('ownerPayment.engineeringOfficeFees.agreedValue'), align: 'right' },
@@ -533,11 +535,7 @@ export class PaymentClaimTabComponent implements OnInit {
       },
     });
 
-    const win = window.open('', '_blank', 'width=1024,height=800');
-    if (!win) { window.print(); return; }
-    win.document.write(html);
-    win.document.close();
-    win.addEventListener('load', () => setTimeout(() => win.print(), 400));
+    this.printService.openAndPrint(html);
   }
 
   canLock(): boolean {

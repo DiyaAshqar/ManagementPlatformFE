@@ -14,7 +14,7 @@
       color: var(--text-color);
       
       .text-red-500 {
-        color: #ef4444;
+        color: var(--danger-color);
       }
     }
   }
@@ -32,12 +32,12 @@
     .p-dropdown {
       &.ng-invalid.ng-dirty,
       &.ng-invalid.ng-touched {
-        border-color: #ef4444;
+        border-color: var(--danger-color);
       }
     }
 
     .p-error {
-      color: #ef4444;
+      color: var(--danger-color);
       font-size: 0.875rem;
     }
   }

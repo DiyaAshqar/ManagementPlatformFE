@@ -105,14 +105,14 @@
   &--contractors::before { background: #0ea5e9; }
   &--contractors .tf-stat-icon { background: rgba(14, 165, 233, 0.12); color: #0ea5e9; }
 
-  &--conflicts::before { background: #ef4444; }
-  &--conflicts .tf-stat-icon { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+  &--conflicts::before { background: var(--danger-color); }
+  &--conflicts .tf-stat-icon { background: rgba(239, 68, 68, 0.12); color: var(--danger-color); }
 
-  &--progress::before { background: #10b981; }
-  &--progress .tf-stat-icon { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+  &--progress::before { background: var(--success-color); }
+  &--progress .tf-stat-icon { background: rgba(16, 185, 129, 0.12); color: var(--success-color); }
 
-  &--delayed::before { background: #f59e0b; }
-  &--delayed .tf-stat-icon { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+  &--delayed::before { background: var(--warning-color); }
+  &--delayed .tf-stat-icon { background: rgba(245, 158, 11, 0.12); color: var(--warning-color); }
 
   &--alert {
     box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), var(--tf-shadow);
@@ -124,7 +124,7 @@
     inset-inline-end: 0.7rem;
     width: 10px; height: 10px;
     border-radius: 50%;
-    background: var(--p-red-500, #ef4444);
+    background: var(--p-red-500, var(--danger-color));
     box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
     animation: tf-pulse 1.6s infinite;
   }
@@ -287,7 +287,7 @@
     color: var(--text-color-secondary);
   }
   .tf-side-conflict-icon {
-    color: var(--p-red-500, #ef4444);
+    color: var(--p-red-500, var(--danger-color));
     font-size: 0.95rem;
   }
 }
@@ -328,7 +328,7 @@
   }
 
   &.tf-col-weekend {
-    background: color-mix(in srgb, var(--surface-200, #f3f4f6) 60%, transparent);
+    background: color-mix(in srgb, var(--surface-200, var(--color-gray-100)) 60%, transparent);
   }
 
   &.tf-col-today {
@@ -383,7 +383,7 @@
   border-inline-end: 1px solid var(--surface-border);
 
   &.tf-grid-month-start { border-inline-end: 1px solid var(--surface-300, #d1d5db); }
-  &.tf-grid-weekend { background: color-mix(in srgb, var(--surface-200, #f3f4f6) 30%, transparent); }
+  &.tf-grid-weekend { background: color-mix(in srgb, var(--surface-200, var(--color-gray-100)) 30%, transparent); }
 }
 
 // Today line
@@ -583,7 +583,7 @@
   inset-block: 0;
   width: 2px;
   background: var(--primary-color);
-  box-shadow: 0 0 6px rgba(10, 132, 255, 0.9);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent-color) 90%, transparent);
 }
 
 // ── Empty state ───────────────────────────────────────────────────────────────
@@ -599,7 +599,7 @@
 
   &.tf-empty-mini {
     padding: 1.5rem;
-    i { font-size: 2rem; color: var(--p-green-500, #10b981); margin-bottom: 0.5rem; }
+    i { font-size: 2rem; color: var(--p-green-500, var(--success-color)); margin-bottom: 0.5rem; }
   }
 }
 

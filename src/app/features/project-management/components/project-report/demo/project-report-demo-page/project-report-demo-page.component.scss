@@ -1,14 +1,3 @@
-.demo-page {
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
-.demo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.9rem 1.2rem;
-}
-
 .toggle-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -23,11 +12,6 @@
   label {
     font-size: 0.85rem;
   }
-}
-
-.actions {
-  display: flex;
-  gap: 0.6rem;
 }
 
 .data-type-grid {
@@ -47,9 +31,9 @@
   text-align: center;
   gap: 0.35rem;
   padding: 1.1rem 0.75rem;
-  border: 1px solid var(--surface-border, #e2e8f0);
+  border: 1px solid var(--surface-border);
   border-radius: 10px;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card);
   cursor: pointer;
   font-family: inherit;
   transition: border-color 0.15s ease, opacity 0.15s ease;
@@ -57,15 +41,17 @@
 
   &.selected {
     opacity: 1;
-    border-color: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color);
   }
 
   &:hover {
-    border-color: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color);
   }
 }
 
 .data-type-icon {
+  color: var(--report-card-color);
+  background: color-mix(in srgb, var(--report-card-color) 15%, transparent);
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -83,32 +69,12 @@
 .data-type-subtitle {
   font-weight: 600;
   font-size: 0.8rem;
-  color: var(--primary-color, #3b82f6);
+  color: var(--primary-color);
 }
 
 .data-type-description {
   font-size: 0.72rem;
-  color: var(--text-color-secondary, #64748b);
-}
-
-.preview-frame-wrap {
-  border: 1px solid var(--surface-border, #e2e8f0);
-  border-radius: 8px;
-  overflow: hidden;
-  height: 80vh;
-}
-
-.preview-frame {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #fff;
-}
-
-.preview-empty-state {
-  margin: 0;
-  padding: 1.5rem;
-  color: var(--text-color-secondary, #94a3b8);
+  color: var(--text-color-secondary);
 }
 
 .view-switch {
@@ -122,17 +88,17 @@
 }
 
 .view-switch-button {
-  border: 1px solid var(--surface-border, #e2e8f0);
+  border: 1px solid var(--surface-border);
   border-radius: 8px;
   padding: 0.55rem 0.85rem;
-  color: var(--text-color-secondary, #64748b);
-  background: var(--surface-card, #fff);
+  color: var(--text-color-secondary);
+  background: var(--surface-card);
   cursor: pointer;
 
   &.active {
-    color: var(--primary-color-text, #fff);
-    background: var(--primary-color, #3b82f6);
-    border-color: var(--primary-color, #3b82f6);
+    color: var(--primary-color-text);
+    background: var(--primary-color);
+    border-color: var(--primary-color);
   }
 
   &:disabled { cursor: not-allowed; opacity: 0.55; }
@@ -146,17 +112,17 @@
 }
 
 .milestone-summary-card {
-  border: 1px solid var(--surface-border, #e2e8f0);
+  border: 1px solid var(--surface-border);
   border-radius: 10px;
   padding: 1rem;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card);
 }
 
 .milestone-summary-card {
-  h3 { margin: 0 0 1rem; color: var(--primary-color, #3b82f6); font-size: 1rem; }
+  h3 { margin: 0 0 1rem; color: var(--primary-color); font-size: 1rem; }
   dl { margin: 0; }
-  dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.38rem 0; border-bottom: 1px solid var(--surface-border, #e2e8f0); }
-  dt { color: var(--text-color-secondary, #64748b); }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.38rem 0; border-bottom: 1px solid var(--surface-border); }
+  dt { color: var(--text-color-secondary); }
   dd { margin: 0; font-weight: 600; direction: ltr; }
 }
 
@@ -167,21 +133,21 @@
   margin-top: 0.85rem;
   font-size: 1.05rem;
 
-  strong { color: var(--primary-color, #3b82f6); direction: ltr; }
+  strong { color: var(--primary-color); direction: ltr; }
 }
 
 @media (max-width: 900px) {
-  .demo-grid, .toggle-grid { grid-template-columns: 1fr; }
+  .toggle-grid { grid-template-columns: 1fr; }
 }
 .project-info-card {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.5rem 1.5rem;
-  border: 1px solid var(--surface-border, #e2e8f0);
+  border: 1px solid var(--surface-border);
   border-radius: 10px;
   padding: 1rem;
   margin-bottom: 1rem;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card);
 
   > div {
     display: flex;
@@ -190,7 +156,7 @@
   }
 
   span {
-    color: var(--text-color-secondary, #64748b);
+    color: var(--text-color-secondary);
   }
 }
 
@@ -201,7 +167,7 @@
 
   th,
   td {
-    border: 1px solid var(--surface-border, #e2e8f0);
+    border: 1px solid var(--surface-border);
     padding: 0.6rem 1rem;
     text-align: start;
   }
@@ -213,7 +179,7 @@
   }
 
   .claim-total {
-    color: var(--primary-color, #1d4ed8);
+    color: var(--primary-color);
     font-size: 1.05rem;
   }
 }

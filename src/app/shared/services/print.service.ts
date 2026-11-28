@@ -8,8 +8,12 @@ export class PrintService {
       window.print();
       return;
     }
+    win.document.open();
+    win.addEventListener('load', async () => {
+      await win.document.fonts.ready;
+      if (!win.closed) win.print();
+    }, { once: true });
     win.document.write(html);
     win.document.close();
-    win.addEventListener('load', () => setTimeout(() => win.print(), 400));
   }
 }

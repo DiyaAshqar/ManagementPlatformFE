@@ -26,7 +26,7 @@ import { RouterOutlet } from '@angular/router';
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: linear-gradient(160deg, #001a4d 0%, #0052cc 45%, #0a84ff 100%);
+      background: linear-gradient(160deg, var(--brand-950) 0%, var(--brand-primary) 45%, var(--brand-accent) 100%);
     }
 
     .auth-backdrop {

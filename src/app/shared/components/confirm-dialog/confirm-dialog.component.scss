@@ -35,7 +35,7 @@
       background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
       
       .confirm-icon-svg {
-        color: #ef4444;
+        color: var(--danger-color);
         font-size: 2rem;
       }
     }
@@ -53,7 +53,7 @@
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.1) 100%);
       
       .confirm-icon-svg {
-        color: #f59e0b;
+        color: var(--warning-color);
         font-size: 2rem;
       }
     }
@@ -142,7 +142,7 @@
     }
 
     &.confirm-btn-confirm {
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
       color: white;
       box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
       

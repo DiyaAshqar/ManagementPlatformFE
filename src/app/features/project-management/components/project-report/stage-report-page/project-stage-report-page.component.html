@@ -89,9 +89,9 @@
     } @else if (reportError()) {
       <p class="m-0 text-red-500" role="alert">{{ 'projectReport.stageReport.reportError' | translate }}</p>
     } @else if (loadingReport()) {
-      <p class="m-0 text-color-secondary" role="status">{{ 'common.loading' | translate }}</p>
+      <p class="report-preview-empty" role="status">{{ 'common.loading' | translate }}</p>
     } @else {
-      <p class="m-0 text-color-secondary">{{ emptyPreviewKey() | translate }}</p>
+      <p class="report-preview-empty">{{ emptyPreviewKey() | translate }}</p>
     }
   </p-card>
 </div>

@@ -40,8 +40,8 @@
   justify-content: center;
   border-radius: 16px;
   margin-bottom: 1rem;
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-600, #0052cc) 100%);
-  box-shadow: 0 8px 20px -6px rgba(10, 132, 255, 0.55);
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--brand-600) 100%);
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent-color) 55%, transparent);
 
   img {
     width: 32px;

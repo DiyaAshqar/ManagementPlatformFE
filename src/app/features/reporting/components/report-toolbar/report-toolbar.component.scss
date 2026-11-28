@@ -19,7 +19,7 @@
 
 .report-toolbar__desc {
   margin: 0.15rem 0 0;
-  color: var(--text-color-secondary, #64748b);
+  color: var(--text-color-secondary);
   font-size: 0.9rem;
 }
 
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.78rem;
-  color: var(--text-color-secondary, #64748b);
+  color: var(--text-color-secondary);
 
   .dot {
     opacity: 0.5;

@@ -31,7 +31,7 @@
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  background: var(--surface-card, #fff);
+  background: var(--surface-card);
 }
 
 .bool-cell {
@@ -57,7 +57,7 @@
 /* Grouped (custom) grid ---------------------------------------------------- */
 .report-grid-wrap {
   overflow-x: auto;
-  border: 1px solid var(--surface-border, #e2e8f0);
+  border: 1px solid var(--surface-border);
   border-radius: 0.5rem;
 }
 
@@ -69,7 +69,7 @@
   th,
   td {
     padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--surface-border, #e2e8f0);
+    border-bottom: 1px solid var(--surface-border);
   }
 
   thead th {
@@ -97,7 +97,7 @@
 }
 
 .report-grid__group-header td {
-  background: var(--surface-200, #e2e8f0);
+  background: var(--surface-200, var(--color-paper-200));
   font-weight: 600;
 }
 
@@ -114,7 +114,7 @@
 }
 
 .group-count {
-  color: var(--text-color-secondary, #64748b);
+  color: var(--text-color-secondary);
   margin-inline-start: 0.35rem;
 }
 
@@ -127,7 +127,7 @@
 }
 
 .group-summary {
-  color: var(--text-color-secondary, #475569);
+  color: var(--text-color-secondary);
   font-size: 0.8rem;
 }
 

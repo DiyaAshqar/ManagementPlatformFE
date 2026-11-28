@@ -52,7 +52,7 @@ export function buildMainContractorsReportHtml(
         date(payment.paymentDate), money(payment.paidAmount), payment.notes, payment.receiptNo,
         paymentMethodLabel(payment), payment.chequeNo, payment.transferReferenceNumber,
       ]);
-      return `<article><header><h3><bdi>${text(contractor.constructorName)}</bdi></h3>${details}</header>${table(
+      return `<article class="stage-contract"><header><h3><bdi>${text(contractor.constructorName)}</bdi></h3>${details}</header>${table(
         paymentColumns, rows, 'projectTabs.contractorPayment.emptyMessage', 1,
       )}</article>`;
     }).join('');

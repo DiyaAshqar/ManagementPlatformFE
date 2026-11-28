@@ -1,9 +1,5 @@
-<div class="demo-page p-3" [attr.dir]="isRTL() ? 'rtl' : 'ltr'">
-  <p-card>
-    <ng-template pTemplate="title">{{ 'projectReport.cover.title' | translate }}</ng-template>
-    <ng-template pTemplate="subtitle">
-      {{ 'projectReport.page.description' | translate }}
-    </ng-template>
+<div class="report-page p-3" [attr.dir]="isRTL() ? 'rtl' : 'ltr'">
+  <p-card [header]="'projectReport.cover.title' | translate" [subheader]="'projectReport.page.description' | translate">
 
     @if (loadError(); as error) {
       <p class="text-red-500 mt-2">{{ error | translate }}</p>
@@ -12,9 +8,9 @@
       <p class="text-red-500 mt-2" role="alert">{{ 'projectReport.page.translationsError' | translate }}</p>
     }
 
-    <div class="demo-grid">
-      <div class="field-block">
-        <label class="block text-sm font-medium mb-2" for="project-report-project">{{ 'projectReport.stageReport.project' | translate }}</label>
+    <div class="report-fields">
+      <div>
+        <label for="project-report-project">{{ 'projectReport.stageReport.project' | translate }}</label>
         <p-select
           inputId="project-report-project"
           [(ngModel)]="selectedProjectId"
@@ -27,8 +23,8 @@
           (onChange)="onProjectChange()">
         </p-select>
       </div>
-      <div class="field-block">
-        <label class="block text-sm font-medium mb-2" for="project-report-language">{{ 'projectDetail.printDialog.language' | translate }}</label>
+      <div>
+        <label for="project-report-language">{{ 'projectDetail.printDialog.language' | translate }}</label>
         <p-select
           inputId="project-report-language"
           [ngModel]="selectedLanguage()" (ngModelChange)="changeReportLanguage($event)"
@@ -39,8 +35,8 @@
         </p-select>
       </div>
 
-      <div class="field-block">
-        <label class="block text-sm font-medium mb-2" for="project-report-stages">{{ 'projectReport.page.milestoneStage' | translate }}</label>
+      <div>
+        <label for="project-report-stages">{{ 'projectReport.page.milestoneStage' | translate }}</label>
         <p-multiSelect
           inputId="project-report-stages"
           [(ngModel)]="selectedStageIds"
@@ -79,15 +75,14 @@
       </div>
     </div>
 
-    <div class="actions mt-3">
+    <div class="report-actions mt-3">
       <p-button [label]="'projectReport.stageReport.updatePreview' | translate" icon="pi pi-refresh" [outlined]="true" [loading]="isRendering()" [disabled]="!selectedProjectId || !selectedStageIds.length" (onClick)="loadReport()"></p-button>
       <p-button [label]="'projectReport.page.printDetailed' | translate" icon="pi pi-print" [disabled]="!previewHtml()" (onClick)="print()"></p-button>
       <p-button [label]="'projectReport.page.printSummary' | translate" icon="pi pi-print" [outlined]="true" [disabled]="!hasSelectedMilestones || !milestoneSummaries.length || !documentTranslationReady()" (onClick)="printSummary()"></p-button>
     </div>
   </p-card>
 
-  <p-card styleClass="mt-3">
-    <ng-template pTemplate="title">{{ 'projectReport.page.sectionsTitle' | translate }}</ng-template>
+  <p-card [header]="'projectReport.page.sectionsTitle' | translate">
     <div class="data-type-grid">
       @for (card of dataTypeCards; track card.key) {
         <button
@@ -95,7 +90,7 @@
           class="data-type-card"
           [class.selected]="isCardSelected(card.key)"
           (click)="toggleCard(card.key)">
-          <span class="data-type-icon" [style.background]="card.color + '26'" [style.color]="card.color">
+          <span class="data-type-icon" [style.--report-card-color]="card.color">
             <i class="pi" [class]="card.icon"></i>
           </span>
           <span class="data-type-badge">{{ card.badge }}</span>
@@ -106,8 +101,7 @@
     </div>
   </p-card>
 
-  <p-card styleClass="mt-3 preview-card">
-    <ng-template pTemplate="title">{{ 'projectReport.stageReport.preview' | translate }}</ng-template>
+  <p-card [header]="'projectReport.stageReport.preview' | translate">
     <div class="view-switch" role="tablist" [attr.aria-label]="'projectReport.page.viewMode' | translate">
       <button type="button" class="view-switch-button" [class.active]="viewMode === 'detailed'" [disabled]="selectedStageIds.length !== 1" (click)="viewMode = 'detailed'"><i class="pi pi-list"></i> {{ 'projectReport.page.detailed' | translate }}</button>
       <button type="button" class="view-switch-button" [class.active]="viewMode === 'summary'" (click)="viewMode = 'summary'"><i class="pi pi-chart-bar"></i> {{ 'projectReport.page.summary' | translate }}</button>
@@ -155,16 +149,14 @@
             </table>
         }
       } @else {
-        <p class="preview-empty-state">{{ 'projectReport.page.emptySummary' | translate }}</p>
+        <p class="report-preview-empty">{{ 'projectReport.page.emptySummary' | translate }}</p>
       }
     } @else {
-      <div class="preview-frame-wrap">
-        @if (previewHtml(); as html) {
-          <iframe class="preview-frame" [srcdoc]="html" [title]="'projectReport.stageReport.preview' | translate"></iframe>
-        } @else {
-          <p class="preview-empty-state">{{ 'projectReport.page.emptyDetailed' | translate }}</p>
-        }
-      </div>
+      @if (previewHtml(); as html) {
+        <iframe class="report-preview" [srcdoc]="html" [title]="'projectReport.stageReport.preview' | translate"></iframe>
+      } @else {
+        <p class="report-preview-empty">{{ 'projectReport.page.emptyDetailed' | translate }}</p>
+      }
     }
   </p-card>
 </div>

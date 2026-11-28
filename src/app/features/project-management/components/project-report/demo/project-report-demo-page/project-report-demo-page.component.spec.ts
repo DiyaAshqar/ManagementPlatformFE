@@ -53,7 +53,7 @@ describe('Project Report language', () => {
 
   it('translates the heading and cards and follows the interface direction and default language', async () => {
     await useInterfaceLanguage('en');
-    const page: HTMLElement = fixture.nativeElement.querySelector('.demo-page');
+    const page: HTMLElement = fixture.nativeElement.querySelector('.report-page');
     expect(page.dir).toBe('ltr');
     expect(page.textContent).toContain('Project Report');
     expect(page.textContent).toContain('Bill of Quantities');
@@ -72,7 +72,7 @@ describe('Project Report language', () => {
     fixture.debugElement.queryAll(By.css('p-select'))[1].triggerEventHandler('ngModelChange', 'en');
 
     await useInterfaceLanguage('ar');
-    expect(fixture.nativeElement.querySelector('.demo-page').dir).toBe('rtl');
+    expect(fixture.nativeElement.querySelector('.report-page').dir).toBe('rtl');
     expect(fixture.componentInstance.selectedLanguage()).toBe('en');
     expect(fixture.componentInstance.documentTranslationReady()).toBeTrue();
   });

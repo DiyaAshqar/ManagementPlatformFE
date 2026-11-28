@@ -68,8 +68,8 @@
   color: #fff;
 
   &.ok { background: #22c55e; }
-  &.warn { background: #f59e0b; }
-  &.bad { background: #ef4444; }
+  &.warn { background: var(--warning-color); }
+  &.bad { background: var(--danger-color); }
 }
 
 .wir-empty {

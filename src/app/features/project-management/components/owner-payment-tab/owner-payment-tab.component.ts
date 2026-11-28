@@ -25,6 +25,7 @@ import {
   PaymentFlowClient
 } from '../../../../../nswag/api-client';
 import { PrintService } from '../../../../shared';
+import { buildReportDocument, escapeHtml } from '../../../../shared/utils/report-document.util';
 import { getLookupData } from '../../../../shared/utils/lookup.util';
 import { Permissions } from '../../../../core/auth/models/auth.models';
 import { AuthService } from '../../../../core/auth/services/auth.service';
@@ -322,27 +323,24 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
         <tr>
           <td class="label">رقم المرجع</td>
           <td class="label-en">Reference No.</td>
-          <td class="value">${referenceNumber}</td>
+          <td class="value">${escapeHtml(referenceNumber)}</td>
         </tr>` : '';
 
     const notesRow = notes ? `
         <tr>
           <td class="label">ملاحظات</td>
           <td class="label-en">Notes</td>
-          <td class="value notes-value">${notes}</td>
+          <td class="value notes-value">${escapeHtml(notes)}</td>
         </tr>` : '';
 
-    return `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <title>سند قبض ${formattedReceiptNo}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
+    return buildReportDocument({
+      title: `سند قبض ${formattedReceiptNo}`,
+      language: 'ar',
+      styles: `
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Tajawal', 'Inter', sans-serif;
-      background: #f0f4f8;
+      font-family: var(--font-family-ar);
+      background: var(--report-table-stripe);
       display: flex;
       justify-content: center;
       padding: 2rem;
@@ -353,7 +351,7 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
     @page { size: A4 portrait; margin: 0; }
     @media print {
       html, body {
-        background: white;
+        background: var(--report-paper);
         margin: 0;
         padding: 0;
         width: 100%;
@@ -367,7 +365,7 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       }
     }
     .receipt {
-      background: white;
+      background: var(--report-paper);
       width: 680px;
       border-radius: 12px;
       box-shadow: 0 4px 24px rgba(0,0,0,0.12);
@@ -378,7 +376,7 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       display: flex;
       justify-content: flex-start;
       align-items: center;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--report-border);
       direction: ltr;
     }
     .brand-logo {
@@ -389,12 +387,12 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       display: block;
     }
     .footer-contact {
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid var(--report-border);
       margin-top: 1.25rem;
       padding-top: 0.85rem;
       min-width: 230px;
-      color: #0f172a;
-      font-family: 'Inter', 'Tajawal', sans-serif;
+      color: var(--report-heading);
+      font-family: var(--font-family-en);
       direction: ltr;
       font-size: 0.85rem;
       line-height: 1.7;
@@ -410,12 +408,12 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       white-space: nowrap;
     }
     .contact-label {
-      color: #64748b;
+      color: var(--report-muted);
       font-weight: 600;
     }
     .receipt-header {
-      background: linear-gradient(135deg, #eaf2ff 0%, #d7e7ff 100%);
-      color: #0f172a;
+      background: linear-gradient(135deg, var(--report-accent-surface) 0%, var(--brand-100) 100%);
+      color: var(--report-heading);
       padding: 1.5rem 2rem;
       display: flex;
       justify-content: space-between;
@@ -423,7 +421,7 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
     }
     .header-title h1 { font-size: 1.7rem; font-weight: 800; }
     .header-title h2 {
-      font-family: 'Inter', sans-serif;
+      font-family: var(--font-family-en);
       font-size: 0.9rem;
       font-weight: 400;
       opacity: 0.8;
@@ -436,21 +434,21 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       border: 1px solid rgba(15,23,42,0.12);
       padding: 0.6rem 1rem;
     }
-    .receipt-no .no-label { font-size: 0.7rem; color: #334155; display: block; }
-    .receipt-no strong { font-size: 1.25rem; font-family: 'Inter', sans-serif; }
+    .receipt-no .no-label { font-size: 0.7rem; color: var(--report-secondary); display: block; }
+    .receipt-no strong { font-size: 1.25rem; font-family: var(--font-family-en); }
     .receipt-body { padding: 2rem; }
     .received-from {
-      background: #f8faff;
-      border: 1px solid #dbeafe;
+      background: var(--report-table-stripe);
+      border: 1px solid var(--brand-100);
       border-radius: 8px;
       padding: 1rem 1.25rem;
       margin-bottom: 1.25rem;
     }
-    .received-from .from-label { font-size: 0.8rem; color: #64748b; margin-bottom: 0.3rem; }
-    .received-from .from-name { font-size: 1.2rem; font-weight: 700; color: #1e293b; }
+    .received-from .from-label { font-size: 0.8rem; color: var(--report-muted); margin-bottom: 0.3rem; }
+    .received-from .from-name { font-size: 1.2rem; font-weight: 700; color: var(--report-text); }
     .amount-banner {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-      border: 1px solid #6ee7b7;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--success-color) 8%, var(--report-paper)) 0%, color-mix(in srgb, var(--success-color) 16%, var(--report-paper)) 100%);
+      border: 1px solid color-mix(in srgb, var(--success-color) 55%, var(--report-paper));
       border-radius: 8px;
       padding: 1.1rem 1.5rem;
       margin-bottom: 1.5rem;
@@ -458,36 +456,37 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       align-items: center;
       justify-content: space-between;
     }
-    .amount-banner .amount-label { font-size: 0.85rem; color: #059669; }
+    .amount-banner .amount-label { font-size: 0.85rem; color: var(--color-success-strong); }
     .amount-banner .amount-value {
       font-size: 1.7rem;
       font-weight: 800;
-      color: #065f46;
-      font-family: 'Inter', sans-serif;
+      color: var(--color-success-strong);
+      font-family: var(--font-family-en);
       direction: ltr;
     }
     .details-table { width: 100%; border-collapse: collapse; }
-    .details-table tr { border-bottom: 1px solid #f1f5f9; }
+    .details-table td { border: 0; }
+    .details-table tr { border-bottom: 1px solid var(--report-table-header); }
     .details-table tr:last-child { border-bottom: none; }
     .details-table td { padding: 0.65rem 0.25rem; vertical-align: middle; }
     .details-table .label {
       font-size: 0.9rem;
       font-weight: 600;
-      color: #334155;
+      color: var(--report-secondary);
       width: 120px;
       white-space: nowrap;
     }
     .details-table .label-en {
       font-size: 0.75rem;
-      color: #94a3b8;
-      font-family: 'Inter', sans-serif;
+      color: var(--report-subtle);
+      font-family: var(--font-family-en);
       width: 110px;
       white-space: nowrap;
     }
-    .details-table .value { font-size: 0.95rem; color: #0f172a; font-weight: 500; }
-    .details-table .notes-value { font-size: 0.9rem; color: #475569; white-space: pre-wrap; }
+    .details-table .value { font-size: 0.95rem; color: var(--report-heading); font-weight: 500; }
+    .details-table .notes-value { font-size: 0.9rem; color: var(--report-secondary); white-space: pre-wrap; }
     .receipt-footer {
-      border-top: 2px dashed #e2e8f0;
+      border-top: 2px dashed var(--report-border);
       padding: 1.5rem 2rem;
     }
     .signature-row {
@@ -497,20 +496,19 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       gap: 1rem;
     }
     .signature { flex: 1; text-align: center; }
-    .signature .sig-ar { font-size: 0.9rem; font-weight: 600; color: #475569; }
+    .signature .sig-ar { font-size: 0.9rem; font-weight: 600; color: var(--report-secondary); }
     .signature .sig-en {
       font-size: 0.75rem;
-      color: #94a3b8;
-      font-family: 'Inter', sans-serif;
+      color: var(--report-subtle);
+      font-family: var(--font-family-en);
       margin-bottom: 2.5rem;
     }
-    .signature .sig-line { border-bottom: 1.5px solid #94a3b8; }
-  </style>
-</head>
-<body>
+    .signature .sig-line { border-bottom: 1.5px solid var(--report-subtle); }
+      `,
+      body: `
   <div class="receipt">
     <div class="brand-header">
-      <img class="brand-logo" src="${companyLogoUrl}" alt="ICONIC for Engineering Consultants" />
+      <img class="brand-logo" src="${escapeHtml(companyLogoUrl)}" alt="ICONIC for Engineering Consultants" />
     </div>
 
     <div class="receipt-header">
@@ -520,36 +518,36 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       </div>
       <div class="receipt-no">
         <span class="no-label">رقم السند | Receipt No.</span>
-        <strong>${formattedReceiptNo}</strong>
+        <strong>${escapeHtml(formattedReceiptNo)}</strong>
       </div>
     </div>
 
     <div class="receipt-body">
       <div class="received-from">
         <div class="from-label">وصلني من السيد / السيدة &nbsp;|&nbsp; Received from</div>
-        <div class="from-name">${clientName || '—'}</div>
+        <div class="from-name">${escapeHtml(clientName || '—')}</div>
       </div>
 
       <div class="amount-banner">
         <span class="amount-label">مبلغ وقدره &nbsp;|&nbsp; Amount</span>
-        <span class="amount-value">${amount} ${currency}</span>
+        <span class="amount-value">${escapeHtml(amount)} ${escapeHtml(currency)}</span>
       </div>
 
       <table class="details-table">
         <tr>
           <td class="label">بتاريخ</td>
           <td class="label-en">Date</td>
-          <td class="value">${date} &nbsp;|&nbsp; <span style="font-family:'Inter',sans-serif">${dateEn}</span></td>
+          <td class="value">${escapeHtml(date)} &nbsp;|&nbsp; <span lang="en">${escapeHtml(dateEn)}</span></td>
         </tr>
         <tr>
           <td class="label">طريقة الدفع</td>
           <td class="label-en">Payment Method</td>
-          <td class="value">${paymentMethod}</td>
+          <td class="value">${escapeHtml(paymentMethod)}</td>
         </tr>
         <tr>
           <td class="label">المشروع</td>
           <td class="label-en">Project</td>
-          <td class="value">${projectName || '—'}</td>
+          <td class="value">${escapeHtml(projectName || '—')}</td>
         </tr>${refRow}${notesRow}
       </table>
     </div>
@@ -568,13 +566,13 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
         </div>
       </div>
       <div class="footer-contact">
-        <div class="contact-row"><span class="contact-label">Phone:</span><strong>${companyPhone}</strong></div>
-        <div class="contact-row"><span class="contact-label">Email:</span><strong>${companyEmail}</strong></div>
+        <div class="contact-row"><span class="contact-label">Phone:</span><strong>${escapeHtml(companyPhone)}</strong></div>
+        <div class="contact-row"><span class="contact-label">Email:</span><strong>${escapeHtml(companyEmail)}</strong></div>
       </div>
     </div>
   </div>
-</body>
-</html>`;
+      `,
+    });
   }
 
   private loadLookups(): void {

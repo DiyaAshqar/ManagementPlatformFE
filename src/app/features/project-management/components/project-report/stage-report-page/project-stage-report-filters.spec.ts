@@ -70,12 +70,24 @@ describe('Project stage report directory filters', () => {
       constructorId: 12,
     });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('iframe.report-preview')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('iframe.report-preview')?.srcdoc).toContain('assets/styles/report-document.css');
   });
 
   it('shows the supplier selector and sends its ID with the selected stage', () => {
     const fixture = TestBed.createComponent(SupplierStatementReportPageComponent);
-    reportClient.getSupplierStatement.and.returnValue(of(ExpensesReportDtoResponse.fromJS({ succeeded: true, data: { project } })));
+    const statement = ExpensesReportDtoResponse.fromJS({
+      succeeded: true,
+      data: {
+        project,
+        stages: [
+          { id: 36, milestoneName: 'Structure', expenses: [{
+            supplierId: 21, expenseDate: '2026-05-22T09:00:00Z', expenseNo: 'EXP-1', totalAmount: 1200.5,
+            notes: 'Site materials', status: 'paidByCheck', checkNumber: 'CHK-20', checkDate: '2026-05-23T09:00:00Z', paid: true,
+          }] },
+        ],
+      },
+    });
+    reportClient.getSupplierStatement.and.returnValue(of(statement));
     selectProjectAndStage(fixture);
     expect(previewButton(fixture).disabled).toBeTrue();
     selectParty(fixture, 'supplier-statement-supplier', supplier.id);
@@ -87,6 +99,19 @@ describe('Project stage report directory filters', () => {
       supplierId: 21,
     });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('iframe.report-preview')).not.toBeNull();
+    const html: string = fixture.nativeElement.querySelector('iframe.report-preview').srcdoc;
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    const columns = [...document.querySelectorAll('.report-stage thead th')].map(cell => cell.textContent);
+
+    expect(html).toContain('assets/styles/report-document.css');
+    expect(document.querySelector('.report-overview .report-facts')?.textContent).toContain('Supplier');
+    expect(columns).toEqual([
+      'projectTabs.expenses.columns.date', 'projectTabs.expenses.columns.expenseNo', 'projectTabs.expenses.list.totalAmount',
+      'projectTabs.expenses.columns.notes', 'common.status', 'dialogs.contractorPayment.chequeNo',
+      'supplierStatementReport.chequeDate', 'projectTabs.expenses.columns.paid',
+    ]);
+    expect(document.querySelector('.report-stage tbody')?.textContent).toContain('EXP-1');
+    expect(document.querySelector('.report-stage tbody')?.textContent).toContain('CHK-20');
+    expect(document.querySelector('.report-footer')?.textContent).toContain('1,200.500');
   });
 });
