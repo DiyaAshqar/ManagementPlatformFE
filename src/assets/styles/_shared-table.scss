@@ -13,7 +13,7 @@
 }
 .ui-table-tbody > tr { background: var(--surface-card); color: var(--text-color); }
 :is(.ui-table-striped, .p-datatable-striped) .ui-table-tbody > tr:nth-child(even) { background: var(--surface-ground); }
-:is(.ui-table-gridlines, .p-datatable-gridlines) :is(th, td) { border: 1px solid var(--surface-border); }
+.ui-table-gridlines :is(th, td) { border: 1px solid var(--surface-border); }
 :is(.ui-table-sm, .p-datatable-sm) :is(th, td) { padding: .5rem .75rem; }
 .ui-table-thead th.ui-sortable-column {
   cursor: pointer;

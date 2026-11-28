@@ -5,12 +5,14 @@ import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { UiDatePicker } from './date-picker.component';
+import { UiFloatLabel } from './field-layout.components';
 import { UiNumberField } from './number-field.component';
 import { UiSelect } from './select.component';
+import { UiTextarea } from './textarea.directive';
 import { UiTemplate } from '../template.directive';
 
 @Component({
-  imports: [UiSelect, UiTemplate, UiDatePicker, UiNumberField, FormsModule, ReactiveFormsModule],
+  imports: [UiSelect, UiTemplate, UiDatePicker, UiFloatLabel, UiNumberField, UiTextarea, FormsModule, ReactiveFormsModule],
   template: `
     <label for="vendor">Vendor</label>
     <p-select inputId="vendor" [formControl]="vendor" [options]="vendors" [group]="true"
@@ -22,6 +24,10 @@ import { UiTemplate } from '../template.directive';
       [minDate]="minimumDate" [maxDate]="maximumDate" [(ngModel)]="dates" />
     <p-inputnumber inputId="amount" [minFractionDigits]="3" [maxFractionDigits]="3" [min]="0"
       [formControl]="amount" />
+    <p-floatlabel variant="in">
+      <textarea id="description" pTextarea [formControl]="description"></textarea>
+      <label for="description">Description</label>
+    </p-floatlabel>
   `,
 })
 class FieldHarness {
@@ -33,6 +39,7 @@ class FieldHarness {
   maximumDate = new Date(2026, 10, 30);
   dates: [Date, Date | null] | null = null;
   amount = new FormControl(1500.5);
+  description = new FormControl('Existing notes');
 }
 
 describe('Shared form controls', () => {
@@ -85,6 +92,25 @@ describe('Shared form controls', () => {
     expect(overlay.querySelectorAll('[aria-selected="true"]').length).toBe(2);
   });
 
+  it('restores the search focus when a select is reopened while closing', async () => {
+    const control: HTMLButtonElement = fixture.nativeElement.querySelector('#vendor');
+    control.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const filter = overlay.querySelector<HTMLInputElement>('input[type="search"]')!;
+    filter.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(control.getAttribute('aria-expanded')).toBe('false');
+
+    control.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(control.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(overlay.querySelector('input[type="search"]'));
+  });
+
   it('enforces date bounds and publishes a two-day calendar range', () => {
     fixture.nativeElement.querySelector('.ui-date-trigger').click();
     fixture.detectChanges();
@@ -122,10 +148,25 @@ describe('Shared form controls', () => {
         .find(button => button.textContent?.trim() === date)!.click();
       fixture.detectChanges();
     }
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    const closingPanel = overlay.querySelector<HTMLElement>('.ui-date-panel');
+    if (closingPanel) {
+      expect(closingPanel.inert).toBeTrue();
+      await Promise.all(closingPanel.getAnimations().map(animation => animation.finished));
+    }
     await fixture.whenStable();
     fixture.detectChanges();
     expect(field.value).toBe('2027-02-05 - 2027-02-06');
     expect(overlay.querySelector('.ui-date-panel')).toBeNull();
+  });
+
+  it('floats the textarea label for an existing value and resets it when cleared', () => {
+    const field: HTMLTextAreaElement = fixture.nativeElement.querySelector('#description');
+    expect(field.classList.contains('ui-control-filled')).toBeTrue();
+
+    fixture.componentInstance.description.reset();
+    fixture.detectChanges();
+    expect(field.classList.contains('ui-control-filled')).toBeFalse();
   });
 
   it('stores a number and applies the app precision after editing', () => {

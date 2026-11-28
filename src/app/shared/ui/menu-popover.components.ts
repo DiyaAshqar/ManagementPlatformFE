@@ -3,6 +3,7 @@ import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, ElementRef, booleanAttribute, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from './feedback.service';
+import { UiOverlayMotion } from './overlay-motion';
 
 const positions: ConnectedPosition[] = [
   { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 5 },
@@ -17,9 +18,11 @@ const positions: ConnectedPosition[] = [
     @if (popup()) {
       @if (anchor(); as target) {
         <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="target"
-          [cdkConnectedOverlayOpen]="open()" [cdkConnectedOverlayPositions]="positions"
+          [cdkConnectedOverlayOpen]="overlayMotion.isAttached()" [cdkConnectedOverlayPositions]="positions"
+          cdkConnectedOverlayTransformOriginOn=".ui-floating-panel"
           [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayViewportMargin]="8"
-          [cdkConnectedOverlayDisableClose]="true" (overlayOutsideClick)="outside($event)" (attach)="focusFirst()">
+          [cdkConnectedOverlayDisableClose]="true" (overlayOutsideClick)="outside($event)"
+          (attach)="focusFirst()" (detach)="overlayMotion.detached()">
           <ng-container *ngTemplateOutlet="content" />
         </ng-template>
       }
@@ -27,7 +30,8 @@ const positions: ConnectedPosition[] = [
       <ng-container *ngTemplateOutlet="content" />
     }
     <ng-template #content>
-      <div #panel class="ui-menu p-menu ui-floating-panel" [ngClass]="styleClass()" role="menu" (keydown)="handleKey($event)">
+      <div #panel class="ui-menu p-menu ui-floating-panel" [ngClass]="styleClass()" role="menu"
+        [attr.inert]="popup() && !open() ? '' : null" (keydown)="handleKey($event)">
         @for (item of model(); track $index) {
           @if (item.visible !== false) {
             @if (item.separator) { <div class="ui-menu-separator" role="separator"></div> }
@@ -57,7 +61,8 @@ export class UiMenu {
   readonly styleClass = input<string>();
   protected readonly positions = positions;
   protected readonly anchor = signal<HTMLElement | null>(null);
-  protected readonly open = signal(false);
+  protected readonly overlayMotion = new UiOverlayMotion();
+  protected readonly open = this.overlayMotion.isOpen;
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   toggle(event: Event): void { this.open() ? this.hide() : this.show(event); }
@@ -65,13 +70,19 @@ export class UiMenu {
     const anchor = event.currentTarget ?? event.target;
     if (!(anchor instanceof HTMLElement)) return;
     this.anchor.set(anchor);
-    this.open.set(true);
+    this.overlayMotion.show(this.panel()?.nativeElement);
   }
-  hide(): void { this.open.set(false); }
+  hide(): void { this.overlayMotion.hide(this.panel()?.nativeElement); }
   protected outside(event: MouseEvent): void {
     if (event.target instanceof Node && !this.anchor()?.contains(event.target)) this.hide();
   }
-  protected focusFirst(): void { queueMicrotask(() => this.focusable()[0]?.focus()); }
+  protected focusFirst(): void {
+    queueMicrotask(() => {
+      if (!this.open()) return;
+      this.overlayMotion.enter(this.panel()?.nativeElement);
+      this.focusable()[0]?.focus();
+    });
+  }
   protected activate(item: MenuItem, event: Event): void {
     if (item.disabled) { event.preventDefault(); return; }
     this.hide();
@@ -111,10 +122,12 @@ export class UiMenu {
   template: `
     @if (anchor(); as target) {
       <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="target"
-        [cdkConnectedOverlayOpen]="open()" [cdkConnectedOverlayPositions]="positions"
+        [cdkConnectedOverlayOpen]="overlayMotion.isAttached()" [cdkConnectedOverlayPositions]="positions"
+        cdkConnectedOverlayTransformOriginOn=".ui-floating-panel" (attach)="animatePanel()" (detach)="overlayMotion.detached()"
         [cdkConnectedOverlayPush]="true" [cdkConnectedOverlayViewportMargin]="8"
-        (overlayOutsideClick)="outside($event)" (detach)="hide()">
-        <div class="ui-popover p-popover ui-floating-panel" [ngStyle]="style()"><ng-content /></div>
+        [cdkConnectedOverlayDisableClose]="true" (overlayKeydown)="handleKey($event)" (overlayOutsideClick)="outside($event)">
+        <div #panel class="ui-popover p-popover ui-floating-panel" [ngStyle]="style()"
+          [attr.inert]="open() ? null : ''"><ng-content /></div>
       </ng-template>
     }
   `,
@@ -123,16 +136,27 @@ export class UiPopover {
   readonly style = input<Record<string, string | number>>();
   protected readonly positions = positions;
   protected readonly anchor = signal<HTMLElement | null>(null);
-  protected readonly open = signal(false);
+  protected readonly overlayMotion = new UiOverlayMotion();
+  protected readonly open = this.overlayMotion.isOpen;
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   toggle(event: Event): void { this.open() ? this.hide() : this.show(event); }
   show(event: Event): void {
     const anchor = event.currentTarget ?? event.target;
     if (!(anchor instanceof HTMLElement)) return;
     this.anchor.set(anchor);
-    this.open.set(true);
+    this.overlayMotion.show(this.panel()?.nativeElement);
   }
-  hide(): void { this.open.set(false); }
+  hide(): void { this.overlayMotion.hide(this.panel()?.nativeElement); }
+  protected animatePanel(): void {
+    queueMicrotask(() => this.overlayMotion.enter(this.panel()?.nativeElement));
+  }
+  protected handleKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.open()) {
+      event.preventDefault();
+      this.hide();
+    }
+  }
   protected outside(event: MouseEvent): void {
     if (event.target instanceof Node && !this.anchor()?.contains(event.target)) this.hide();
   }

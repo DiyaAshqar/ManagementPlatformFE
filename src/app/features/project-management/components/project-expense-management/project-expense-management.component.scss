@@ -2,6 +2,14 @@
   display: block;
 }
 
+.expense-form-panel {
+  background: color-mix(in srgb, var(--surface-border) 75%, var(--surface-card));
+}
+
+.expense-calculated {
+  background: var(--control-disabled-background);
+}
+
 @media (max-width: 576px) {
   :host ::ng-deep .expense-list-table {
     .p-datatable-wrapper { overflow: visible; }

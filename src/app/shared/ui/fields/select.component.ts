@@ -1,11 +1,12 @@
 import { NgStyle, NgTemplateOutlet } from '@angular/common';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import {
-  Component, ElementRef, Input, booleanAttribute, computed, contentChildren, forwardRef, inject, input, output, signal, viewChild,
+  Component, ElementRef, Injector, Input, afterNextRender, booleanAttribute, computed, contentChildren, forwardRef, inject, input, output, signal, viewChild,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiTemplate } from '../template.directive';
+import { UiOverlayMotion } from '../overlay-motion';
 
 export interface UiSelectFilterEvent {
   originalEvent: Event;
@@ -46,6 +47,7 @@ function field(item: unknown, path: string): unknown {
 })
 export class UiSelect implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   private readonly uid = `ui-select-${++nextSelectId}`;
   private readonly templates = contentChildren(UiTemplate);
   private readonly control = viewChild<ElementRef<HTMLElement>>('control');
@@ -95,7 +97,8 @@ export class UiSelect implements ControlValueAccessor {
   ];
   protected readonly isMulti = this.multiple;
   protected readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
-  protected readonly isOpen = signal(false);
+  protected readonly overlayMotion = new UiOverlayMotion();
+  protected readonly isOpen = this.overlayMotion.isOpen;
   protected readonly panelWidth = signal(0);
   protected readonly query = signal('');
   protected readonly activeOption = signal<SelectOption | null>(null);
@@ -159,21 +162,29 @@ export class UiSelect implements ControlValueAccessor {
 
   private open(): void {
     if (this.isDisabled() || this.isOpen()) return;
+    const panel = this.panel()?.nativeElement;
+    if (this.resetFilterOnHide()) this.query.set('');
     this.panelWidth.set(this.host.getBoundingClientRect().width);
-    this.isOpen.set(true);
+    this.overlayMotion.show(panel);
     this.activeOption.set(this.selected().find(option => !option.disabled) ?? this.firstEnabled());
+    if (panel?.isConnected) afterNextRender(() => this.focusFilter(), { injector: this.injector });
   }
 
   protected focusPanel(): void {
     queueMicrotask(() => {
-      if (this.isOpen()) this.filterInput()?.nativeElement.focus();
+      if (!this.isOpen()) return;
+      this.overlayMotion.enter(this.panel()?.nativeElement);
+      this.focusFilter();
     });
+  }
+
+  private focusFilter(): void {
+    if (this.isOpen()) this.filterInput()?.nativeElement.focus();
   }
 
   protected close(restoreFocus = false): void {
     if (!this.isOpen()) return;
-    this.isOpen.set(false);
-    if (this.resetFilterOnHide()) this.query.set('');
+    this.overlayMotion.hide(this.panel()?.nativeElement);
     this.propagateTouched();
     if (restoreFocus) {
       queueMicrotask(() => {

@@ -14,10 +14,12 @@
   }
 </div>
 
-<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="isOpen()"
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="overlayMotion.isAttached()"
+  cdkConnectedOverlayTransformOriginOn=".ui-date-panel" (attach)="animatePanel()" (detach)="overlayMotion.detached()"
   [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayViewportMargin]="8" [cdkConnectedOverlayPush]="true"
   [cdkConnectedOverlayDisableClose]="true" (overlayOutsideClick)="outside($event)">
   <div #panel class="ui-select-panel ui-date-panel" role="dialog" tabindex="-1" [id]="panelId" [style.width.px]="fieldWidth()"
+    [attr.inert]="isOpen() ? null : ''"
     [attr.aria-label]="'sharedControls.openCalendar' | translate" (keydown)="panelKeydown($event)" (focusout)="blur($event)">
     <div class="ui-date-header">
       <button class="ui-date-navigation ui-date-previous" type="button" [disabled]="!canGoPrevious()"

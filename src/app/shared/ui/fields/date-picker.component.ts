@@ -7,6 +7,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { addDays, addMonths, endOfMonth, format, isSameDay, isValid, parse, startOfMonth } from 'date-fns';
+import { UiOverlayMotion } from '../overlay-motion';
 
 type DateValue = Date | [Date, Date | null] | null;
 type CalendarView = 'days' | 'months' | 'years';
@@ -61,7 +62,8 @@ export class UiDatePicker implements ControlValueAccessor {
   readonly onSelect = output<Date>();
 
   protected readonly value = signal<DateValue>(null);
-  protected readonly isOpen = signal(false);
+  protected readonly overlayMotion = new UiOverlayMotion();
+  protected readonly isOpen = this.overlayMotion.isOpen;
   protected readonly isDisabled = computed(() => this.controlDisabled() || this.disabled());
   protected readonly active = signal(this.today);
   protected readonly month = signal(startOfMonth(this.today));
@@ -87,9 +89,13 @@ export class UiDatePicker implements ControlValueAccessor {
     dateStyle: 'full', calendar: 'gregory',
   }));
   protected readonly weekdayLabels = computed(() => {
-    const dateFormat = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' });
+    const locale = this.locale();
+    const dateFormat = new Intl.DateTimeFormat(locale, { weekday: 'short' });
     const sunday = new Date(2026, 0, 4);
-    return Array.from({ length: 7 }, (_, index) => dateFormat.format(addDays(sunday, index)));
+    return Array.from({ length: 7 }, (_, index) => {
+      const label = dateFormat.format(addDays(sunday, index));
+      return locale.startsWith('en') ? label.slice(0, 2) : label;
+    });
   });
   protected readonly monthLabel = computed(() => this.monthFormat().format(this.month()));
   protected readonly yearLabel = computed(() => this.yearFormat().format(this.month().getFullYear()));
@@ -149,8 +155,8 @@ export class UiDatePicker implements ControlValueAccessor {
     const value = this.value();
     this.setVisibleMonth(Array.isArray(value) ? value[1] ?? value[0] : value ?? this.today);
     this.view.set('days');
-    this.fieldWidth.set(this.field()?.nativeElement.getBoundingClientRect().width ?? 0);
-    this.isOpen.set(true);
+    this.fieldWidth.set(this.field()?.nativeElement.parentElement?.getBoundingClientRect().width ?? 0);
+    this.overlayMotion.show(this.panel()?.nativeElement);
     if (focusDay) this.focusDay();
   }
 
@@ -159,9 +165,13 @@ export class UiDatePicker implements ControlValueAccessor {
     else this.open(true);
   }
 
+  protected animatePanel(): void {
+    queueMicrotask(() => this.overlayMotion.enter(this.panel()?.nativeElement));
+  }
+
   protected close(restoreFocus = false): void {
     if (!this.isOpen()) return;
-    this.isOpen.set(false);
+    this.overlayMotion.hide(this.panel()?.nativeElement);
     if (restoreFocus) queueMicrotask(() => {
       if (this.isOpen()) return;
       this.restoringFocus = true;

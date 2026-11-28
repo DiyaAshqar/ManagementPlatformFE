@@ -79,6 +79,7 @@ export class UiTable implements OnChanges, OnInit {
     this.paginator() ? this.lazy() ? this.offset() : Math.min(this.offset(), (this.totalPages() - 1) * this.pageSize()) : 0);
   protected readonly page = computed(() => Math.floor(this.currentFirst() / this.pageSize()) + 1);
   protected readonly pageLinks = computed(() => {
+    if (!this.count()) return [];
     const total = this.totalPages();
     const firstLink = Math.max(1, Math.min(this.page() - 2, total - 4));
     return Array.from({ length: Math.min(5, total) }, (_, index) => firstLink + index);

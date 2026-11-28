@@ -4,12 +4,14 @@ import { booleanAttribute, Directive, ElementRef, inject, input } from '@angular
   selector: 'textarea[pTextarea]',
   host: {
     class: 'ui-input ui-textarea p-textarea',
+    '[class.ui-control-filled]': 'filled',
     '[class.ui-textarea-auto]': 'autoResize()',
   },
 })
 export class UiTextarea {
   readonly autoResize = input(false, { transform: booleanAttribute });
   private readonly element = inject<ElementRef<HTMLTextAreaElement>>(ElementRef).nativeElement;
+  protected get filled(): boolean { return this.element.value.length > 0; }
 
   // Also handles values written by Angular forms and changes to the container width.
   private readonly resize = new ResizeObserver(() => this.fit());

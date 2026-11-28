@@ -11,7 +11,8 @@ import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 @Component({
   imports: [TableModule, DialogModule, ButtonModule, ConfirmDialogModule],
   template: `
-    <p-table [value]="rows" [lazy]="true" [rows]="2" [totalRecords]="6" [paginator]="true"
+    <p-table [value]="rows" [lazy]="true" [rows]="2" [totalRecords]="totalRecords" [paginator]="true"
+      [rowsPerPageOptions]="[2, 4]"
       [showCurrentPageReport]="true" (onLazyLoad)="loads.push($event)">
       <ng-template pTemplate="header"><tr><th pSortableColumn="name">Project <p-sortIcon field="name" /></th></tr></ng-template>
       <ng-template pTemplate="body" let-row><tr><td>{{ row.name }}</td></tr></ng-template>
@@ -26,7 +27,8 @@ import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 })
 class LegacyUiHarness {
   readonly loads: TableLazyLoadEvent[] = [];
-  readonly rows = [{ name: 'Alpha' }, { name: 'Beta' }];
+  rows = [{ name: 'Alpha' }, { name: 'Beta' }];
+  totalRecords = 6;
   visible = false;
 }
 
@@ -53,6 +55,21 @@ describe('Existing UI selectors', () => {
     table.querySelector('th')?.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.loads.at(-1)).toEqual(jasmine.objectContaining({ first: 0, sortField: 'name', sortOrder: 1 }));
+  });
+
+  it('omits the current page and disables page controls when there are no records', () => {
+    const pager: HTMLElement = fixture.nativeElement.querySelector('.ui-table-pagination');
+    pager.querySelector<HTMLButtonElement>('.ui-table-next')?.click();
+    fixture.detectChanges();
+    expect(pager.querySelector('[aria-current="page"]')?.textContent).toBe('2');
+
+    fixture.componentInstance.rows = [];
+    fixture.componentInstance.totalRecords = 0;
+    fixture.detectChanges();
+
+    expect(pager.querySelector('[aria-current="page"]')).toBeNull();
+    expect(pager.querySelector<HTMLButtonElement>('[role="combobox"]')?.disabled).toBeTrue();
+    expect([...pager.querySelectorAll('button')].every(button => button.disabled)).toBeTrue();
   });
 
   it('renders dialog content and footer and closes from the existing button event', async () => {

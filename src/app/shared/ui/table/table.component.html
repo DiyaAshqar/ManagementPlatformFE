@@ -29,9 +29,9 @@
   @if (paginator()) {
     <nav class="ui-table-pagination p-paginator" [attr.aria-label]="'sharedControls.pagination' | translate">
       @if (showCurrentPageReport()) { <span class="p-paginator-current">{{ pageReport() }}</span> }
-      <button type="button" class="ui-table-prev" [disabled]="page() <= 1 || loading()" (click)="go(1)"
+      <button type="button" class="ui-table-prev" [disabled]="!count() || page() <= 1 || loading()" (click)="go(1)"
         [attr.aria-label]="'sharedControls.firstPage' | translate"><i class="pi pi-angle-double-left" aria-hidden="true"></i></button>
-      <button type="button" class="ui-table-prev" [disabled]="page() <= 1 || loading()" (click)="go(page() - 1)"
+      <button type="button" class="ui-table-prev" [disabled]="!count() || page() <= 1 || loading()" (click)="go(page() - 1)"
         [attr.aria-label]="'sharedControls.previousPage' | translate"><i class="pi pi-chevron-left" aria-hidden="true"></i></button>
       @for (link of pageLinks(); track link) {
         <button type="button" [disabled]="loading()" [attr.aria-current]="link === page() ? 'page' : null"
@@ -43,7 +43,7 @@
         [attr.aria-label]="'sharedControls.lastPage' | translate"><i class="pi pi-angle-double-right" aria-hidden="true"></i></button>
       @if (rowsPerPageOptions()?.length) {
         <p-select class="ui-table-page-size" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)"
-          [ngModelOptions]="{ standalone: true }" [options]="rowsPerPageOptions()" [disabled]="loading()"
+          [ngModelOptions]="{ standalone: true }" [options]="rowsPerPageOptions()" [disabled]="loading() || !count()"
           [ariaLabel]="'sharedControls.rowsPerPage' | translate" />
       }
     </nav>
