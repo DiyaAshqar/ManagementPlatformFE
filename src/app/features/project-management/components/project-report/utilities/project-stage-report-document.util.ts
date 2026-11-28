@@ -22,6 +22,11 @@ interface ReportSection {
 
 type FieldValue = string | number | null | undefined;
 
+interface ReportOverview {
+  extraProjectFields?: [string, FieldValue][];
+  summaryFields?: [string, FieldValue][];
+}
+
 export function projectStageLabel(
   milestoneName: string | undefined,
   type: ProjectStageType | undefined,
@@ -67,7 +72,7 @@ export function createProjectStageReportDocument(
     sections: ReportSection[],
     stageTotalKey: string,
     reportTotalKey: string,
-    extraProjectFields: [string, FieldValue][] = [],
+    { extraProjectFields = [], summaryFields = [] }: ReportOverview = {},
   ): string {
     const projectFields = fields([
       ['projectReport.cover.projectNumber', project?.projectNumber],
@@ -76,6 +81,10 @@ export function createProjectStageReportDocument(
       ['projectReport.summary.endDate', date(project?.endDate)],
       ...extraProjectFields,
     ]);
+    const hasSummary = summaryFields.length > 0;
+    const overviewFields = hasSummary
+      ? `<div class="ledger-block">${projectFields}${fields(summaryFields)}</div>`
+      : projectFields;
     const orderedSections = [...sections].sort((a, b) =>
       (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
     const stageSections = orderedSections.map(section =>
@@ -87,7 +96,9 @@ export function createProjectStageReportDocument(
       language,
       orientation: 'landscape',
       body: `
-        <header class="report-overview">${buildReportTitle(title, project?.title)}${projectFields}</header>
+        <header class="report-overview${hasSummary ? ' report-overview-boxed' : ''}">
+          ${buildReportTitle(title, project?.title)}${overviewFields}
+        </header>
         ${stageSections || empty('projectReport.stageReport.noReportStages')}
         <footer class="report-footer">${total(reportTotalKey, reportTotal)}</footer>
       `,

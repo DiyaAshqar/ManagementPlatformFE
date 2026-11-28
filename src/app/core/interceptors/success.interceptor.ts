@@ -124,6 +124,8 @@ function isSkippedUrl(request: HttpRequest<any>): boolean {
     // Read-only report queries sent as POST
     '/api/Report/project-stages-details',
     '/api/Report/project-stages-summary',
+    '/api/Report/main-contractor-report',
+    '/api/Report/supplier-statement',
   ];
 
   // Follow-up calls whose parent request already shows the success toast

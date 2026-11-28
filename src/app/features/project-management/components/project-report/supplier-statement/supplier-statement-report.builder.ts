@@ -53,6 +53,6 @@ export function buildSupplierStatementReportHtml(
 
   return render('supplierStatementReport.title', report.project, sections,
     'supplierStatementReport.stageTotal', 'projectTabs.expenses.list.totalAmount',
-    [['projectTabs.expenses.columns.supplier', supplier.label]],
+    { extraProjectFields: [['projectTabs.expenses.columns.supplier', supplier.label]] },
   );
 }

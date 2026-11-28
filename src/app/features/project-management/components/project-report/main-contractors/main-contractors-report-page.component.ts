@@ -52,7 +52,7 @@ export class MainContractorsReportPageComponent {
         if (response.succeeded === false || !response.data?.project) {
           throw new Error('Main contractors report request failed');
         }
-        return buildMainContractorsReportHtml(response.data, language, translations);
+        return buildMainContractorsReportHtml(response.data, contractor, language, translations);
       }),
     );
   };
