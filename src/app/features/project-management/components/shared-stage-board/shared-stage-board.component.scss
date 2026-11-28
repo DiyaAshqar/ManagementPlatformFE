@@ -50,11 +50,11 @@
   }
   
   &::-webkit-scrollbar-thumb {
-    background: var(--surface-400);
+    background: var(--text-muted);
     border-radius: 3px;
     
     &:hover {
-      background: var(--surface-500);
+      background: var(--text-color-secondary);
     }
   }
 }
@@ -74,7 +74,7 @@
 }
 
 .work-item-placeholder {
-  background: var(--surface-200);
+  background: var(--surface-hover);
   border: 2px dashed var(--primary-color);
   border-radius: var(--border-radius);
   min-height: 100px;

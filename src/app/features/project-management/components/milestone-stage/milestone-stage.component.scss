@@ -16,53 +16,38 @@
 
 // ── Accordion active state ───────────────────────────────────────────────────
 :host ::ng-deep {
+  .p-accordion {
+    gap: 0.5rem;
+  }
+
   .p-accordionpanel {
-    margin-bottom: 0.5rem;
     border-radius: var(--border-radius, 6px);
     overflow: hidden;
     border: 1px solid var(--surface-border);
     transition: box-shadow 0.2s ease;
 
+    .p-accordionheader {
+      padding: 1.125rem;
+    }
+
+    .p-accordionheader[aria-expanded='false']:hover {
+      background: var(--surface-hover);
+    }
+
     &.p-accordionpanel-active {
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 1px var(--primary-color), 0 4px 16px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 0 0 1px var(--primary-color), 0 4px 16px rgb(0 0 0 / 0.08);
 
-      > .p-accordionheader,
-      > .p-accordionheader[data-p-active="true"] {
-        background: var(--primary-color) !important;
-        color: #ffffff !important;
-        border-radius: 0 !important;
-
-        .p-accordionheader-toggle-icon,
-        .p-accordion-header-action,
-        [data-pc-section="toggleicon"],
-        [data-pc-section="headeraction"] {
-          color: #ffffff !important;
-        }
-
-        span, a, button {
-          color: #ffffff !important;
-        }
+      .p-accordionheader[aria-expanded='true'] {
+        border-radius: 0;
       }
     }
 
-    &:not(.p-accordionpanel-active) > .p-accordionheader {
-      background: var(--surface-card);
-      color: var(--text-color);
-
-      &:hover {
-        background: var(--surface-hover);
-      }
-    }
-
-    // Ensure tabs inside accordion content always use correct text color
     .p-accordioncontent {
-      .p-tab {
-        color: var(--p-tabs-tab-color, var(--text-color-secondary));
+      padding: 0 1.125rem 1.125rem;
 
-        &.p-tab-active {
-          color: var(--p-tabs-tab-active-color, var(--primary-color));
-        }
+      .p-tabpanel {
+        padding: 1rem 1.125rem 0;
       }
     }
   }
@@ -91,6 +76,16 @@
   .p-tabs {
     min-width: 0;
     overflow: hidden;
+  }
+}
+
+@media (max-width: 576px) {
+  :host ::ng-deep .p-accordionpanel .p-accordioncontent {
+    padding-inline: 0.5rem;
+
+    .p-tabpanel {
+      padding-inline: 0;
+    }
   }
 }
 
