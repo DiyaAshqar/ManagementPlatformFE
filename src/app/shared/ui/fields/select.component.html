@@ -1,0 +1,120 @@
+<div class="ui-select" [class]="styleClass()" [class.p-select]="!isMulti" [class.p-multiselect]="isMulti"
+  [class.p-dropdown]="!isMulti" [class.ui-select-open]="isOpen()"
+  [class.ui-select-disabled]="isDisabled()" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+  @if (editable()) {
+    <input #control class="ui-select-label p-select-label ui-select-editable" type="text" role="combobox"
+      [id]="controlId" [name]="name() ?? ''" [value]="editableLabel()" [placeholder]="placeholder() ?? ''"
+      [disabled]="isDisabled()" [attr.aria-label]="ariaLabel()" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="isOpen() ? listId : null"
+      [attr.aria-activedescendant]="isOpen() && activeOption() ? optionId(activeOption()!) : null"
+      (input)="edit($event)" (keydown)="keydown($event)" (blur)="blur($event)" />
+  } @else {
+    <button #control class="ui-select-label p-select-label" type="button" role="combobox"
+      [id]="controlId" [disabled]="isDisabled()" [attr.aria-label]="ariaLabel()" [class.ui-select-placeholder]="!hasValue()"
+      [attr.aria-expanded]="isOpen()" [attr.aria-controls]="isOpen() ? listId : null"
+      [attr.aria-activedescendant]="isOpen() && activeOption() ? optionId(activeOption()!) : null"
+      (click)="toggle()" (keydown)="keydown($event)" (blur)="blur($event)">
+      @if (isMulti && selected().length) {
+        @if (maxSelectedLabels() != null && selected().length > maxSelectedLabels()!) {
+          {{ 'sharedControls.selectedItems' | translate:{ count: selected().length } }}
+        } @else if (display() === 'chip') {
+          @for (option of selected(); track $index) {
+            <span class="ui-select-chip">{{ option.label }}</span>
+          }
+        } @else {
+          {{ selectedLabel() }}
+        }
+      } @else {
+        @if (selected()[0]; as option) {
+          @if (template('selectedItem'); as selectedTemplate) {
+            <ng-container *ngTemplateOutlet="selectedTemplate; context: { $implicit: option.item }" />
+          } @else {
+            {{ option.label }}
+          }
+        } @else {
+          {{ placeholder() ?? '' }}
+        }
+      }
+    </button>
+  }
+  @if (showClear() && hasValue() && !isDisabled()) {
+    <button class="ui-select-clear" type="button" [attr.aria-label]="'sharedControls.clearSelection' | translate"
+      (click)="clear($event)" (blur)="blur($event)">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  }
+  <button class="ui-select-trigger" type="button" [disabled]="isDisabled()" tabindex="-1"
+    [attr.aria-label]="'sharedControls.showOptions' | translate" (click)="toggle()">
+    <i class="pi" [class.pi-spin]="loading()" [class.pi-spinner]="loading()" [class.pi-chevron-down]="!loading()"
+      aria-hidden="true"></i>
+  </button>
+</div>
+
+<ng-template cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="overlayMotion.isAttached()"
+  cdkConnectedOverlayTransformOriginOn=".ui-select-panel"
+  [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayMinWidth]="panelWidth()"
+  [cdkConnectedOverlayViewportMargin]="8" [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayDisableClose]="true" (attach)="focusPanel()" (detach)="overlayMotion.detached()"
+  (overlayOutsideClick)="outside($event)">
+  <div #panel class="ui-select-panel" [style.width.px]="panelWidth()" [attr.inert]="isOpen() ? null : ''"
+    (keydown)="keydown($event)" (focusout)="blur($event)">
+    @if (showHeader() && (filter() || isMulti)) {
+      <div class="ui-select-panel-header">
+        @if (isMulti) {
+          <input type="checkbox" [checked]="isEveryVisibleSelected()"
+            [attr.aria-label]="'sharedControls.selectAll' | translate" (change)="toggleAll($event)" />
+        }
+        @if (filter()) {
+          <input #filterInput class="ui-input ui-select-filter" type="search" role="searchbox"
+            [attr.aria-label]="'common.search' | translate" [attr.aria-controls]="listId"
+            [attr.aria-activedescendant]="activeOption() ? optionId(activeOption()!) : null"
+            [value]="query()" [placeholder]="filterPlaceholder() ?? ('common.search' | translate)"
+            (input)="filterOptions($event)" />
+        }
+      </div>
+    }
+    <div class="ui-select-list" role="listbox" [id]="listId"
+      [attr.aria-multiselectable]="isMulti || null" [attr.aria-busy]="loading()" [ngStyle]="panelStyle()">
+      @for (group of visibleGroups(); track $index) {
+        @if (group.label) {
+          <div class="ui-select-group" role="presentation">
+            @if (template('group'); as groupTemplate) {
+              <ng-container *ngTemplateOutlet="groupTemplate; context: { $implicit: group.item }" />
+            } @else {
+              {{ group.label }}
+            }
+          </div>
+        }
+        @for (option of group.options; track $index) {
+          <div class="ui-select-option" role="option" [id]="optionId(option)"
+            [attr.aria-selected]="isSelected(option)" [attr.aria-disabled]="option.disabled || null"
+            [class.ui-select-option-active]="option === activeOption()"
+            (pointerenter)="activate(option)" (pointerdown)="$event.preventDefault()" (click)="choose(option, $event)">
+            @if (isMulti) {
+              <span class="ui-select-check" aria-hidden="true">
+                @if (isSelected(option)) { <i class="pi pi-check"></i> }
+              </span>
+            }
+            @if (template('item'); as optionTemplate) {
+              <ng-container *ngTemplateOutlet="optionTemplate; context: { $implicit: option.item }" />
+            } @else {
+              {{ option.label }}
+            }
+          </div>
+        }
+      }
+      @if (!visibleOptions().length) {
+        @if (template('emptyfilter'); as emptyTemplate) {
+          <ng-container *ngTemplateOutlet="emptyTemplate" />
+        } @else {
+          <div class="ui-select-empty" role="status">
+            {{ (loading() ? 'common.loading' : 'sharedControls.noOptions') | translate }}
+          </div>
+        }
+      }
+    </div>
+    @if (template('footer'); as footerTemplate) {
+      <ng-container *ngTemplateOutlet="footerTemplate" />
+    }
+  </div>
+</ng-template>

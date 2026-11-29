@@ -46,23 +46,24 @@ export class TimeframeService {
 
   // ── Columns ---------------------------------------------------------------
 
-  buildColumns(range: TimelineRange, scale: TimelineScale): TimelineTickColumn[] {
-    if (scale === 'day') return this.buildDayColumns(range);
-    if (scale === 'week') return this.buildWeekColumns(range);
-    return this.buildMonthColumns(range);
+  buildColumns(range: TimelineRange, scale: TimelineScale, locale: string): TimelineTickColumn[] {
+    if (scale === 'day') return this.buildDayColumns(range, locale);
+    if (scale === 'week') return this.buildWeekColumns(range, locale);
+    return this.buildMonthColumns(range, locale);
   }
 
-  private buildDayColumns(range: TimelineRange): TimelineTickColumn[] {
+  private buildDayColumns(range: TimelineRange, locale: string): TimelineTickColumn[] {
     const cols: TimelineTickColumn[] = [];
     const today = this.stripTime(new Date());
     const cursor = new Date(range.start);
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
     while (cursor <= range.end) {
       const day = new Date(cursor);
       const next = new Date(cursor);
       next.setDate(next.getDate() + 1);
       cols.push({
         label: day.getDate().toString(),
-        subLabel: day.toLocaleDateString('ar', { weekday: 'short' }),
+        subLabel: weekday.format(day),
         start: day,
         end: next,
         isToday: this.sameDay(day, today),
@@ -74,23 +75,24 @@ export class TimeframeService {
     return cols;
   }
 
-  private buildWeekColumns(range: TimelineRange): TimelineTickColumn[] {
+  private buildWeekColumns(range: TimelineRange, locale: string): TimelineTickColumn[] {
     const cols: TimelineTickColumn[] = [];
     const today = this.stripTime(new Date());
     const cursor = new Date(range.start);
 
-    // Snap to start of week (Saturday in Arabic locales)
+    // Keep the existing Saturday week boundary across interface languages.
     const dayOfWeek = cursor.getDay();
     const diff = (dayOfWeek - 6 + 7) % 7; // 6 = Saturday
     cursor.setDate(cursor.getDate() - diff);
 
+    const weekPrefix = locale.startsWith('ar') ? 'أ' : 'W';
     let weekIndex = 1;
     while (cursor <= range.end) {
       const weekStart = new Date(cursor);
       const weekEnd = new Date(cursor);
       weekEnd.setDate(weekEnd.getDate() + 6);
       cols.push({
-        label: `أ${weekIndex}`,
+        label: `${weekPrefix}${weekIndex}`,
         subLabel: `${weekStart.getDate()}/${weekStart.getMonth() + 1}`,
         start: weekStart,
         end: new Date(weekEnd.getTime() + 24 * 60 * 60 * 1000),
@@ -104,19 +106,16 @@ export class TimeframeService {
     return cols;
   }
 
-  private buildMonthColumns(range: TimelineRange): TimelineTickColumn[] {
+  private buildMonthColumns(range: TimelineRange, locale: string): TimelineTickColumn[] {
     const cols: TimelineTickColumn[] = [];
     const today = this.stripTime(new Date());
     const cursor = new Date(range.start.getFullYear(), range.start.getMonth(), 1);
-    const monthNames = [
-      'يناير', 'فبراير', 'مارس', 'إبريل', 'مايو', 'يونيو',
-      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
-    ];
+    const month = new Intl.DateTimeFormat(locale, { month: 'short' });
     while (cursor <= range.end) {
       const monthStart = new Date(cursor);
       const monthEnd = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
       cols.push({
-        label: monthNames[monthStart.getMonth()],
+        label: month.format(monthStart),
         subLabel: monthStart.getFullYear().toString(),
         start: monthStart,
         end: monthEnd,

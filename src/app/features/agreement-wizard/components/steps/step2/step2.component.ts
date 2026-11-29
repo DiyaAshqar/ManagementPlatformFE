@@ -33,7 +33,8 @@ import {
     FloatLabelModule,
     NumberInputComponent
   ],
-  templateUrl: './step2.component.html'
+  templateUrl: './step2.component.html',
+  styleUrl: './step2.component.scss',
 })
 export class Step2Component implements OnInit, OnDestroy {
   // Angular 19 signals for inputs/outputs

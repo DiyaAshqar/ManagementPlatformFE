@@ -17,7 +17,7 @@
   max-height: 15rem;
 }
 
-:deep(.p-datatable) {
+:host ::ng-deep .documents-data-table {
   .p-datatable-thead > tr > th {
     font-size: 0.875rem;
     padding: 0.75rem 1rem;
@@ -53,7 +53,7 @@
     .p-paginator { flex-wrap: wrap; justify-content: center; }
   }
 
-  .documents-toolbar + .p-datatable + .flex {
+  .documents-type-summary {
     align-items: flex-start !important;
     flex-direction: column;
     gap: 0.5rem !important;

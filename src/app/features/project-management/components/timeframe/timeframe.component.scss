@@ -160,7 +160,25 @@
   ::ng-deep .tf-search input { min-width: 220px; }
   ::ng-deep .tf-multiselect { min-width: 160px; }
   ::ng-deep .tf-datepicker .p-datepicker-input { min-width: 200px; }
-  ::ng-deep .tf-scale .p-togglebutton { padding: 0.4rem 0.85rem; }
+  ::ng-deep .tf-scale {
+    gap: 0.2rem;
+    padding: 0.25rem;
+    border-radius: var(--border-radius);
+    background: var(--control-background);
+
+    .ui-button {
+      min-height: 0;
+      margin: 0;
+      padding: 0.25rem 0.65rem;
+      border: 0;
+      border-radius: var(--border-radius);
+    }
+
+    .ui-button[aria-pressed='true'] {
+      color: var(--text-color);
+      background: var(--surface-hover);
+    }
+  }
 }
 
 // ── Conflict alert strip ──────────────────────────────────────────────────────
@@ -324,11 +342,11 @@
   color: var(--text-color);
 
   &.tf-col-month-start {
-    border-inline-end: 1px solid var(--surface-300, #d1d5db);
+    border-inline-end-color: var(--control-border);
   }
 
   &.tf-col-weekend {
-    background: color-mix(in srgb, var(--surface-200, var(--color-gray-100)) 60%, transparent);
+    background: var(--surface-hover);
   }
 
   &.tf-col-today {
@@ -382,8 +400,8 @@
   min-width: var(--tf-col-min-w);
   border-inline-end: 1px solid var(--surface-border);
 
-  &.tf-grid-month-start { border-inline-end: 1px solid var(--surface-300, #d1d5db); }
-  &.tf-grid-weekend { background: color-mix(in srgb, var(--surface-200, var(--color-gray-100)) 30%, transparent); }
+  &.tf-grid-month-start { border-inline-end-color: var(--control-border); }
+  &.tf-grid-weekend { background: color-mix(in srgb, var(--surface-hover) 55%, transparent); }
 }
 
 // Today line

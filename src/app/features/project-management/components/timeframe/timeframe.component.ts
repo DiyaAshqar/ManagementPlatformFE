@@ -2,14 +2,17 @@ import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   Input,
   OnInit,
   computed,
+  inject,
   signal,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -90,6 +93,8 @@ export class TimeframeComponent implements OnInit, AfterViewInit {
   @Input() projectId!: string;
 
   @ViewChild('chartScroll') chartScrollRef?: ElementRef<HTMLDivElement>;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly locale = signal('en');
 
   // ── State signals ----------------------------------------------------------
   phases = signal<TimelinePhase[]>([]);
@@ -120,7 +125,7 @@ export class TimeframeComponent implements OnInit, AfterViewInit {
   columns = computed<TimelineTickColumn[]>(() => {
     const r = this.range();
     if (!r) return [];
-    return this.timeframeService.buildColumns(r, this.scale());
+    return this.timeframeService.buildColumns(r, this.scale(), this.locale());
   });
 
   conflicts = computed<TimelineConflict[]>(() =>
@@ -308,9 +313,13 @@ export class TimeframeComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    this.locale.set(this.translate.getCurrentLang() || 'en');
     this.loadTimeline();
     this.buildStaticOptions();
-    this.translate.onLangChange.subscribe(() => this.buildStaticOptions());
+    this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ lang }) => {
+      this.locale.set(lang);
+      this.buildStaticOptions();
+    });
   }
 
   loadTimeline(): void {
@@ -607,7 +616,7 @@ export class TimeframeComponent implements OnInit, AfterViewInit {
 
   formatDate(date: Date | undefined | null): string {
     if (!date) return '—';
-    return new Date(date).toLocaleDateString('ar', {
+    return new Date(date).toLocaleDateString(this.locale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -616,7 +625,7 @@ export class TimeframeComponent implements OnInit, AfterViewInit {
 
   formatCurrency(value: number | undefined): string {
     if (value === undefined || value === null) return '—';
-    return new Intl.NumberFormat('ar', { minimumFractionDigits: 0 }).format(value);
+    return new Intl.NumberFormat(this.locale(), { minimumFractionDigits: 0 }).format(value);
   }
 
   durationDays(c: TimelineContractor): number {

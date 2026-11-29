@@ -4,11 +4,18 @@
 @use './assets/styles/design-tokens.css';
 @use './assets/styles/global';
 @use './assets/styles/report-page';
+@use './assets/styles/shared-controls';
+@use './assets/styles/shared-buttons';
+@use './assets/styles/shared-display';
+@use './assets/styles/shared-table';
+@use './assets/styles/shared-dialog';
+@use './assets/styles/shared-navigation';
 @use './app/features/design-office/styles/office';
 
-/* Import PrimeNG styles */
+/* Icon, layout, and overlay styles */
 @import 'primeicons/primeicons.css';
 @import 'primeflex/primeflex.css';
+@import '@angular/cdk/overlay-prebuilt.css';
 
 /* Base styles */
 * {
@@ -19,7 +26,7 @@
 
 /* Phone country code select inside p-inputgroup */
 .phone-code-select {
-  width: 9rem !important;
+  width: 8rem !important;
   flex-shrink: 0;
   .p-select-label {
     padding-inline-end: 0.25rem;
@@ -41,7 +48,7 @@ body {
 [dir="rtl"] {
   direction: rtl;
   
-  /* PrimeNG Toast RTL positioning */
+  /* Toast RTL positioning */
   .p-toast {
     right: auto !important;
     left: 20px !important;

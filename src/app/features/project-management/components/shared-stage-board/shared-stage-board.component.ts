@@ -193,10 +193,6 @@ export class SharedStageBoardComponent implements OnInit {
     return Math.round((this.completedCount / this.totalItems) * 100);
   }
 
-  get connectedDropLists(): string[] {
-    return this.columns().map(c => c.id);
-  }
-
   ngOnInit(): void {
     // Component initialization if needed
     // The columnsInput setter will handle syncing the input signal

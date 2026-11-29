@@ -6,6 +6,7 @@ import {
   GetExpenseDtoListPagedResponseResponse,
   GetExpenseDtoResponse,
   BooleanResponse,
+  ProjectType,
   SetExpensePaidCommand,
 } from '../../../../nswag/api-client';
 
@@ -25,10 +26,13 @@ export class ExpenseApiService {
 
   getByProjectStageId(
     projectStageId: number,
+    projectId: number,
     pageNumber: number = 1,
     pageSize: number = 100
   ): Observable<GetExpenseDtoListPagedResponseResponse> {
-    return this.expenseClient.getByProjectId(projectStageId, undefined, undefined, undefined, pageNumber, pageSize, undefined);
+    return this.expenseClient.getByProjectId(
+      projectStageId, undefined, projectId, ProjectType.Construction, pageNumber, pageSize, undefined
+    );
   }
 
   /** PATCH /api/Expense/{id}/paid */

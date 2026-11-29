@@ -198,7 +198,7 @@
     </ng-template>
 
     <div class="mb-1">
-      <div class="surface-50 border-round p-2 border-1 surface-border">
+      <div class="expense-form-panel border-round p-2 border-1 surface-border">
         <div class="grid">
           <div class="col-12 md:col-6 lg:col-3">
             <div class="flex flex-column gap-2">
@@ -239,7 +239,7 @@
             <div class="flex flex-column gap-2">
               <label class="text-sm font-medium text-color">{{ 'projectTabs.expenses.columns.total' | translate }}</label>
               <input pInputText [value]="calculateFormTotal() | appNumber" readonly
-                class="w-full font-semibold surface-100 text-primary" />
+                class="w-full expense-calculated font-semibold text-primary" />
             </div>
           </div>
          @if (hasDuplicateExpense()) {
@@ -352,7 +352,7 @@
             </td>
             <td [attr.data-label]="'projectTabs.expenses.lineItems.columns.subTotal' | translate">
               <input pInputText [value]="calculateSubTotal(detail) | appNumber" readonly
-                class="w-full surface-100 font-medium" />
+                class="w-full expense-calculated font-medium" />
             </td>
             <td [attr.data-label]="'projectTabs.expenses.lineItems.columns.currency' | translate">
               <p-select appendTo="body" [(ngModel)]="detail.currencyId" (ngModelChange)="updateSelectField(detail, 'currencyId', $event)"

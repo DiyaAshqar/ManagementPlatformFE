@@ -46,7 +46,7 @@ describe('report-filter.utils', () => {
     it('filters by text (substring, case-insensitive)', () => {
       const filters: ReportFilterConfig<Row>[] = [{ key: 'name', type: 'text', label: 'Name' }];
       const result = applyFilters(ROWS, filters, { name: 'al' }, resolver);
-      expect(result.map((r) => r.name)).toEqual(['Alan', 'Katherine']);
+      expect(result.map((r) => r.name)).toEqual(['Alan']);
     });
 
     it('filters by number range', () => {

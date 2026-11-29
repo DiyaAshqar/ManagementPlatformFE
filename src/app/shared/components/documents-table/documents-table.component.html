@@ -72,7 +72,7 @@
   </p-table>
 
   <!-- Type summary -->
-  <div class="flex align-items-center gap-4 mt-4 pt-3 border-top-1 surface-border">
+  <div class="flex flex-wrap align-items-center gap-4 mt-4 pt-3 border-top-1 surface-border documents-type-summary">
     <div class="flex align-items-center gap-2">
       <i class="pi pi-file-pdf text-red-500"></i>
       <span class="text-color-secondary text-sm">{{ 'documentsTable.typePdf' | translate }}: {{ getDocumentCountByType('PDF') }}</span>
@@ -80,6 +80,10 @@
     <div class="flex align-items-center gap-2">
       <i class="pi pi-file-excel text-green-600"></i>
       <span class="text-color-secondary text-sm">{{ 'documentsTable.typeExcel' | translate }}: {{ getDocumentCountByType('Excel') }}</span>
+    </div>
+    <div class="flex align-items-center gap-2">
+      <i class="pi pi-file-word text-blue-600"></i>
+      <span class="text-color-secondary text-sm">{{ 'documentsTable.typeWord' | translate }}: {{ getDocumentCountByType('Word') }}</span>
     </div>
     <div class="flex align-items-center gap-2">
       <i class="pi pi-image text-blue-500"></i>

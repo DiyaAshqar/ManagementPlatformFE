@@ -1,0 +1,32 @@
+<ng-template #portal>
+  <section class="ui-dialog-frame" [class]="styleClass()" [ngStyle]="frameStyle()" [class.p-dialog]="!drawer"
+    [class.ui-dialog-drawer]="drawer" [class.p-drawer]="drawer" [class.ui-dialog-maximized]="maximized()"
+    [class.ui-dialog-resizable]="resizable() && !maximized() && !drawer"
+    [class.ui-dialog-draggable]="draggable() && !maximized() && !drawer"
+    cdkDrag [cdkDragDisabled]="!draggable() || maximized() || drawer">
+    @if (showHeader()) {
+      <header class="ui-dialog-heading p-dialog-header" cdkDragHandle>
+        <div [id]="titleId" class="ui-dialog-title">
+          @if (template('header'); as title) { <ng-container *ngTemplateOutlet="title" /> }
+          @else { {{ header() }} }
+        </div>
+        @if (maximizable() && !drawer) {
+          <button class="ui-dialog-icon" type="button"
+            [attr.aria-label]="(maximized() ? 'sharedControls.restoreDialog' : 'sharedControls.maximizeDialog') | translate"
+            (click)="toggleMaximized()">
+            <i class="pi" [class.pi-window-maximize]="!maximized()" [class.pi-window-minimize]="maximized()" aria-hidden="true"></i>
+          </button>
+        }
+        @if (closable() && showCloseIcon()) {
+          <button class="ui-dialog-icon" type="button" [attr.aria-label]="'common.close' | translate" (click)="close()">
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        }
+      </header>
+    }
+    <div class="ui-dialog-content p-dialog-content" [ngStyle]="contentStyle()" cdkScrollable><ng-content /></div>
+    @if (template('footer'); as footer) {
+      <footer class="ui-dialog-footer p-dialog-footer"><ng-container *ngTemplateOutlet="footer" /></footer>
+    }
+  </section>
+</ng-template>

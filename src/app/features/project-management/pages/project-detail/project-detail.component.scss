@@ -1,4 +1,18 @@
+.project-header {
+  background: var(--surface-card);
+  border-block-end: 1px solid var(--surface-border);
+}
+
 :host ::ng-deep {
+  .project-tabs > p-tablist .p-tab,
+  .project-tabs .milestone-stage .p-tab {
+    padding: 0.9rem 1.125rem;
+  }
+
+  .project-tabs > p-tabpanels > .p-tabpanels > p-tabpanel > .p-tabpanel {
+    padding: 0.875rem 1.125rem 1.125rem;
+  }
+
   // ── Top-level project tabs: scroll horizontally on small screens ────────
   .p-tablist {
     overflow-x: auto;
@@ -88,7 +102,7 @@
         white-space: nowrap;
       }
 
-      .project-tabs .p-tabpanels {
+      .project-tabs > p-tabpanels > .p-tabpanels > p-tabpanel > .p-tabpanel {
         padding-inline: 0;
       }
     }

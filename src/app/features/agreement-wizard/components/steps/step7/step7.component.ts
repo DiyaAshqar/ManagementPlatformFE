@@ -10,7 +10,6 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { TooltipModule } from 'primeng/tooltip';
 import { finalize, Subject, takeUntil } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { FileUploadModule } from 'primeng/fileupload';
 import { AgreementClient, AttachmentClient, AttachmentDto, SeventhStepDto, FullAgreementDto } from '../../../../../../nswag/api-client';
 import { AttachmentType } from '../../../../../../nswag/api-client';
 import { AttachmentTypeMap } from '../../../../../shared/services/attachment.service';
@@ -38,7 +37,6 @@ interface Attachment {
     InputTextModule,
     ProgressBarModule,
     TooltipModule,
-    FileUploadModule
   ],
   templateUrl: './step7.component.html',
   styleUrls: ['./step7.component.scss']

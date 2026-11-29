@@ -4,6 +4,30 @@
 
 .agreement-wizard {
   width: 100%;
+
+  ::ng-deep .ui-table.p-datatable-striped {
+    background: var(--surface-card);
+    border-radius: .25rem;
+
+    .ui-table-tbody > tr:nth-child(even) {
+      background: var(--surface-card);
+    }
+
+    .ui-table-tbody > tr > td {
+      padding-block: .8125rem;
+    }
+
+    .ui-table-pagination > span {
+      font-size: var(--control-font-size);
+    }
+  }
+
+  ::ng-deep .ui-number-buttons {
+    background: var(--control-background);
+    button { background: transparent; color: var(--text-color-secondary); }
+    button:hover:not(:disabled) { background: var(--surface-hover); }
+    button + button { border-block-start: 0; }
+  }
 }
 
 @media (max-width: 768px) {
