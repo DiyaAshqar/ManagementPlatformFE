@@ -18,6 +18,8 @@
   --color-zinc-900: #18181b;
   --color-zinc-800: #27272a;
   --color-zinc-750: #303036;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-400: #a1a1aa;
   --color-ink: #1a1a1a;
   --color-paper-50: #f8fafc;
   --color-paper-100: #f1f5f9;
@@ -69,6 +71,10 @@
   --control-focus: var(--primary-color);
   --control-disabled-background: var(--surface-hover);
   --control-overlay-shadow: 0 4px 12px rgb(0 0 0 / 0.14);
+  --menu-border: var(--surface-border);
+  --menu-icon-color: var(--text-color-secondary);
+  --menu-item-active-background: var(--surface-hover);
+  --menu-item-active-icon-color: var(--text-color-secondary);
   --control-selected-background: var(--brand-50);
   --control-selected-text: var(--primary-color);
   --control-button-primary: var(--brand-500);
@@ -166,7 +172,11 @@
   --control-border: #52525b;
   --control-hover-border: #71717a;
   --control-focus: var(--brand-400);
-  --control-disabled-background: #3f3f46;
+  --control-disabled-background: var(--color-zinc-700);
+  --menu-border: var(--color-zinc-700);
+  --menu-icon-color: var(--control-hover-border);
+  --menu-item-active-background: var(--surface-border);
+  --menu-item-active-icon-color: var(--color-zinc-400);
   --control-selected-background: color-mix(in srgb, var(--brand-500) 24%, var(--surface-card));
   --control-selected-text: var(--brand-300);
   --control-button-primary: var(--brand-400);

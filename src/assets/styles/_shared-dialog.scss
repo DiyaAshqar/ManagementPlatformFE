@@ -59,27 +59,36 @@
 .ui-menu {
   display: flex;
   flex-direction: column;
-  min-width: 12rem;
   gap: .125rem;
+  min-width: 12.5rem;
   padding: .25rem;
-  button, a {
+  border-color: var(--menu-border);
+  &:focus { outline: none; }
+  &.profile-menu { margin-inline-end: .75rem; }
+  > [role='menuitem'] {
     display: flex;
     align-items: center;
-    gap: .55rem;
+    gap: .5rem;
     background: transparent;
     color: inherit;
     border: 0;
-    border-radius: var(--border-radius);
+    border-radius: .25rem;
     font: inherit;
+    line-height: 1;
     text-decoration: none;
     text-align: start;
     cursor: pointer;
-    padding: .55rem .75rem;
-    &:not(:disabled):hover, &:focus { background: var(--surface-hover); }
+    padding: .5rem .75rem;
+    &:not(:disabled, [aria-disabled='true']):is(:hover, :focus) {
+      background: var(--menu-item-active-background);
+      outline: none;
+      .ui-menu-icon { color: var(--menu-item-active-icon-color); }
+    }
     &:disabled, &[aria-disabled='true'] { opacity: .55; cursor: not-allowed; }
   }
 }
-.ui-menu-separator { margin-block: .25rem; border-block-start: 1px solid var(--surface-border); }
+.ui-menu-icon { color: var(--menu-icon-color); }
+.ui-menu-separator { border-block-start: 1px solid var(--menu-border); }
 
 .ui-toast-region {
   position: fixed;

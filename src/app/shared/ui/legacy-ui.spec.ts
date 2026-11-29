@@ -6,10 +6,11 @@ import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
+import { MenuModule } from 'primeng/menu';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 
 @Component({
-  imports: [TableModule, DialogModule, ButtonModule, ConfirmDialogModule],
+  imports: [TableModule, DialogModule, ButtonModule, ConfirmDialogModule, MenuModule],
   template: `
     <p-table [value]="rows" [lazy]="true" [rows]="2" [totalRecords]="totalRecords" [paginator]="true"
       [rowsPerPageOptions]="[2, 4]"
@@ -23,10 +24,13 @@ import { TableLazyLoadEvent, TableModule } from 'primeng/table';
       <ng-template pTemplate="footer"><p-button label="Close" (onClick)="visible = false" /></ng-template>
     </p-dialog>
     <p-confirmDialog />
+    <button type="button" id="actions" (click)="actions.toggle($event)">Actions</button>
+    <p-menu #actions [model]="menuItems" [popup]="true" />
   `,
 })
 class LegacyUiHarness {
   readonly loads: TableLazyLoadEvent[] = [];
+  readonly menuItems = [{ label: 'Unavailable', disabled: true }, { label: 'Profile' }, { separator: true }, { label: 'Settings' }];
   rows = [{ name: 'Alpha' }, { name: 'Beta' }];
   totalRecords = 6;
   visible = false;
@@ -81,6 +85,28 @@ describe('Existing UI selectors', () => {
     overlays.querySelector<HTMLButtonElement>('.ui-dialog-footer button')?.click();
     fixture.detectChanges();
     expect(overlays.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('opens a popup menu with no focused item and moves focus with the arrow keys', async () => {
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('#actions');
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const menu = overlays.querySelector<HTMLElement>('[role="menu"]')!;
+    const pressKey = (key: string) => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      fixture.detectChanges();
+    };
+    expect(document.activeElement).toBe(menu);
+    expect(menu.querySelector('[role="menuitem"]:focus')).toBeNull();
+
+    pressKey('ArrowUp');
+    expect(document.activeElement?.textContent?.trim()).toBe('Settings');
+    pressKey('ArrowDown');
+    expect(document.activeElement?.textContent?.trim()).toBe('Profile');
+    pressKey('Escape');
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('delivers confirmation callbacks once', async () => {

@@ -44,7 +44,8 @@
 
       <!-- User Profile -->
       <button pButton type="button" class="p-button-rounded p-button-text profile-button"
-        (click)="profileMenu.toggle($event)" [attr.aria-label]="'USER_MENU' | translate">
+        (click)="profileMenu.toggle($event)" [attr.aria-label]="'USER_MENU' | translate"
+        aria-haspopup="menu" [attr.aria-expanded]="profileMenu.open()">
         <p-avatar
           [image]="authService.currentUser()?.avatarUrl"
           [label]="!authService.currentUser()?.avatarUrl ? userInitials() : undefined"
