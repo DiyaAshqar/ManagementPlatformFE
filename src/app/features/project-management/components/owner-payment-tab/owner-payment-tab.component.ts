@@ -177,11 +177,10 @@ export class OwnerPaymentTabComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.t('ownerPaymentEntry.messages.confirmDelete', 'Are you sure you want to delete this owner payment?'),
       header: this.t('ownerPaymentEntry.messages.confirmDeleteHeader', 'Delete Owner Payment'),
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: { severity: 'danger', label: this.translate.instant('common.delete') },
+      acceptButtonProps: { label: this.translate.instant('common.delete') },
       rejectButtonProps: { severity: 'secondary', outlined: true, label: this.translate.instant('common.cancel') },
       accept: () => {
         this.deletingPaymentId.set(record.id!);

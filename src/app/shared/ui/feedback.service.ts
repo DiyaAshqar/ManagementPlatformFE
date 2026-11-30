@@ -55,6 +55,13 @@ export class ConfirmationService {
     this.requests.next(confirmation);
     return this;
   }
+  confirmDelete(confirmation: Confirmation): this {
+    return this.confirm({
+      icon: 'pi pi-exclamation-triangle',
+      ...confirmation,
+      acceptButtonProps: { ...confirmation.acceptButtonProps, severity: 'danger' },
+    });
+  }
   close(): void { this.requests.next(null); }
 }
 

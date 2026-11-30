@@ -114,10 +114,9 @@ export class OfficeProjectExpensesComponent {
 
   remove(r: Row): void {
     if (!r.expense) return;
-    this.confirm.confirm({
+    this.confirm.confirmDelete({
       header: this.translate.instant('office.common.deleteTitle'),
       message: this.translate.instant('office.common.deleteMsg', { name: r.description }),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => this.office.deleteProjectExpense(r.expense!.id).subscribe(),
     });
   }

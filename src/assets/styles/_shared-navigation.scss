@@ -22,7 +22,7 @@
 .ui-tabpanel { padding-block-start: .75rem; }
 .ui-tabpanel[hidden], .ui-accordion-content[hidden] { display: none !important; }
 
-.ui-accordion { display: grid; gap: .4rem; }
+.ui-accordion { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
 .ui-accordion-panel { border: 1px solid var(--surface-border); border-radius: var(--border-radius); }
 .ui-accordion-toggle {
   width: 100%;

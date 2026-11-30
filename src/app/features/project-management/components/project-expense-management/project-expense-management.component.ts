@@ -391,13 +391,12 @@ hasDuplicateExpense(): boolean {
     if (!this.canDelete(expense)) {
       return;
     }
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.expenses.confirmDelete.message', {
         name: expense.expenseNo || expense.id,
       }),
       header: this.translate.instant('projectTabs.expenses.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: { severity: 'danger', label: this.translate.instant('common.delete') },
+      acceptButtonProps: { label: this.translate.instant('common.delete') },
       rejectButtonProps: { severity: 'secondary', outlined: true, label: this.translate.instant('common.cancel') },
       accept: () => {
         this.expenseService.delete(expense.id!).subscribe({

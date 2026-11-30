@@ -180,10 +180,9 @@ export class VoucherOrdersTabComponent implements OnInit {
 
   confirmDelete(item: IGetProjectVODto): void {
     if (!this.canManage()) return;
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.vo.confirmDelete.message', { name: item.voNumber }),
       header: this.translate.instant('projectTabs.vo.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.voClient.delete(item.id!, item.projectStageId!).subscribe({
           next: (res) => {

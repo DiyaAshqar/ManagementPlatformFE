@@ -7,7 +7,6 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { IconFieldModule } from 'primeng/iconfield';
@@ -63,7 +62,6 @@ const emptySummary = (): AdvanceSummaryDto => ({
     TextareaModule,
     TagModule,
     SkeletonModule,
-    ConfirmDialogModule,
     DialogModule,
     IconFieldModule,
     InputIconModule,
@@ -307,13 +305,12 @@ export class ProjectAdvanceManagementComponent implements OnInit {
 
   confirmDelete(advance: AdvanceListItemDto): void {
     if (!this.canDelete(advance)) return;
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.advances.confirmDelete.message', {
         name: advance.advance_no,
       }),
       header: this.translate.instant('projectTabs.advances.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: { severity: 'danger', label: this.translate.instant('common.delete') },
+      acceptButtonProps: { label: this.translate.instant('common.delete') },
       rejectButtonProps: { severity: 'secondary', outlined: true, label: this.translate.instant('common.cancel') },
       accept: () => {
         this.advanceService.delete(advance.id).subscribe({

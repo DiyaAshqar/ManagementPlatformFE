@@ -100,6 +100,7 @@ export class UiSelect implements ControlValueAccessor {
   protected readonly overlayMotion = new UiOverlayMotion();
   protected readonly isOpen = this.overlayMotion.isOpen;
   protected readonly panelWidth = signal(0);
+  protected readonly panelDirection = signal('ltr');
   protected readonly query = signal('');
   protected readonly activeOption = signal<SelectOption | null>(null);
 
@@ -165,21 +166,24 @@ export class UiSelect implements ControlValueAccessor {
     const panel = this.panel()?.nativeElement;
     if (this.resetFilterOnHide()) this.query.set('');
     this.panelWidth.set(this.host.getBoundingClientRect().width);
+    this.panelDirection.set(getComputedStyle(this.host).direction);
     this.overlayMotion.show(panel);
     this.activeOption.set(this.visibleOptions().find(option => !option.disabled && this.isSelected(option)) ?? null);
-    if (panel?.isConnected) afterNextRender(() => this.focusFilter(), { injector: this.injector });
+    if (panel?.isConnected) afterNextRender(() => this.focusKeyboardTarget(), { injector: this.injector });
   }
 
   protected focusPanel(): void {
     queueMicrotask(() => {
       if (!this.isOpen()) return;
       this.overlayMotion.enter(this.panel()?.nativeElement);
-      this.focusFilter();
+      this.focusKeyboardTarget();
     });
   }
 
-  private focusFilter(): void {
-    if (this.isOpen()) this.filterInput()?.nativeElement.focus();
+  private focusKeyboardTarget(): void {
+    if (!this.isOpen()) return;
+    const target = this.filterInput() ?? this.control();
+    target?.nativeElement.focus({ preventScroll: true });
   }
 
   protected close(restoreFocus = false): void {

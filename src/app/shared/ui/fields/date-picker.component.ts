@@ -69,6 +69,7 @@ export class UiDatePicker implements ControlValueAccessor {
   protected readonly month = signal(startOfMonth(this.today));
   protected readonly view = signal<CalendarView>('days');
   protected readonly fieldWidth = signal(0);
+  protected readonly panelDirection = signal('ltr');
   protected readonly panelId = `${this.uid}-calendar`;
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
@@ -90,11 +91,14 @@ export class UiDatePicker implements ControlValueAccessor {
   }));
   protected readonly weekdayLabels = computed(() => {
     const locale = this.locale();
-    const dateFormat = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+    const short = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+    const narrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+    const long = new Intl.DateTimeFormat(locale, { weekday: 'long' });
     const sunday = new Date(2026, 0, 4);
     return Array.from({ length: 7 }, (_, index) => {
-      const label = dateFormat.format(addDays(sunday, index));
-      return locale.startsWith('en') ? label.slice(0, 2) : label;
+      const day = addDays(sunday, index);
+      const label = short.format(day);
+      return { label: locale.startsWith('en') ? label.slice(0, 2) : label, narrow: narrow.format(day), full: long.format(day) };
     });
   });
   protected readonly monthLabel = computed(() => this.monthFormat().format(this.month()));
@@ -156,6 +160,7 @@ export class UiDatePicker implements ControlValueAccessor {
     this.setVisibleMonth(Array.isArray(value) ? value[1] ?? value[0] : value ?? this.today);
     this.view.set('days');
     this.fieldWidth.set(this.field()?.nativeElement.parentElement?.getBoundingClientRect().width ?? 0);
+    this.panelDirection.set(getComputedStyle(this.host).direction);
     this.overlayMotion.show(this.panel()?.nativeElement);
     if (focusDay) this.focusDay();
   }
@@ -199,16 +204,20 @@ export class UiDatePicker implements ControlValueAccessor {
       return;
     }
 
-    const parts = this.range() ? text.split(' - ') : [text];
-    const dates = parts.map(part => parse(part.trim(), this.datePattern(), this.today));
-    if (dates.some(date => !isValid(date) || this.outOfBounds(date))) {
+    const range = this.range();
+    const pattern = this.datePattern();
+    const parts = range ? text.split(' - ') : [text];
+    const dates = parts.map(part => parse(part.trim(), pattern, this.today));
+    const [start, end] = dates;
+    if (dates.length > 2 || dates.some(date => !isValid(date) || this.outOfBounds(date)) || (end && start > end)) {
       if (this.value() !== null) this.setDate(null);
       return;
     }
-    if (!this.range()) this.setDate(dates[0]);
-    else if (dates.length === 2 && dates[0] <= dates[1]) this.setDate([dates[0], dates[1]]);
-    else if (dates.length === 1) this.setDate([dates[0], null]);
-    else if (this.value() !== null) this.setDate(null);
+
+    // Parsing accepts a partial year while the user types. Keep the calendar in place until it is complete.
+    const completeYear = !pattern.includes('yyyy') || /\b\d{4}\b/.test(parts[parts.length - 1]);
+    if (this.isOpen() && completeYear) this.setVisibleMonth(end ?? start);
+    this.setDate(range ? [start, end ?? null] : start);
   }
 
   protected select(day: Date): void {
@@ -338,7 +347,7 @@ export class UiDatePicker implements ControlValueAccessor {
       return;
     }
     if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-day]')) return;
-    const rtl = getComputedStyle(this.host).direction === 'rtl';
+    const rtl = this.panelDirection() === 'rtl';
     const days: Record<string, number> = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -7, ArrowDown: 7 };
     const active = this.active();
     const next = event.key === 'PageUp' ? addMonths(active, -1)

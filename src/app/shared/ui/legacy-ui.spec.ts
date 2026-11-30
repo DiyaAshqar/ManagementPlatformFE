@@ -122,4 +122,46 @@ describe('Existing UI selectors', () => {
     expect(accept).toHaveBeenCalledTimes(1);
     expect(overlays.querySelector('[role="dialog"]')).toBeNull();
   });
+
+  it('uses the compact dialog for deletes, with one warning and a danger action', async () => {
+    const accept = jasmine.createSpy('accept');
+    const reject = jasmine.createSpy('reject');
+    const confirmation = TestBed.inject(ConfirmationService);
+    confirmation.confirmDelete({
+      header: 'Delete BoQ Item',
+      message: 'Are you sure you want to delete this item?',
+      accept,
+      reject,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dialog = overlays.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(overlays.querySelectorAll('[role="dialog"]').length).toBe(1);
+    expect(dialog.querySelector('.ui-dialog-title')?.textContent?.trim()).toBe('Delete BoQ Item');
+    expect(dialog.querySelector('.ui-confirm-body .pi-exclamation-triangle')).not.toBeNull();
+    const footer = dialog.querySelector<HTMLElement>('.ui-dialog-footer')!;
+    expect(footer.querySelectorAll('button').length).toBe(2);
+    expect(footer.querySelector('button.ui-button-danger')).not.toBeNull();
+    expect(dialog.querySelector('.ui-dialog-frame')!.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom)
+      .toBeCloseTo(1, 0);
+
+    dialog.querySelector<HTMLButtonElement>('.ui-dialog-heading button')!.click();
+    fixture.detectChanges();
+    expect(reject).toHaveBeenCalledTimes(1);
+    expect(accept).not.toHaveBeenCalled();
+    expect(overlays.querySelector('[role="dialog"]')).toBeNull();
+
+    confirmation.confirmDelete({ header: 'Delete Document', accept, acceptButtonProps: { label: 'Delete' } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const confirmButton = overlays.querySelector<HTMLButtonElement>('.ui-dialog-footer button.ui-button-danger')!;
+    expect(confirmButton.textContent?.trim()).toBe('Delete');
+    confirmButton.click();
+    fixture.detectChanges();
+    expect(accept).toHaveBeenCalledTimes(1);
+    expect(overlays.querySelector('[role="dialog"]')).toBeNull();
+  });
 });

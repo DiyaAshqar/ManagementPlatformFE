@@ -500,10 +500,9 @@ export class SharedStageBoardComponent implements OnInit {
 
   deleteWorkItem(item: WorkItem): void {
     if (!this.canManage()) return;
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete the task "${item.title}"?`,
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         if (item.taskId) {
           // Call API to delete the task

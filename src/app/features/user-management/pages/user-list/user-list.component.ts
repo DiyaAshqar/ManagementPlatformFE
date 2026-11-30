@@ -119,12 +119,11 @@ export class UserListComponent implements OnInit {
       return;
     }
 
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('userManagement.confirm.deleteMessage', {
         name: user.fullName || user.email,
       }),
       header: this.translate.instant('userManagement.confirm.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.usersApi.softDeleteUser(user.id!).subscribe({
           next: (response) => {

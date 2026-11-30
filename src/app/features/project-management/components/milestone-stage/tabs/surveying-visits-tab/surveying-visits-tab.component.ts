@@ -170,10 +170,9 @@ export class SurveyingVisitsTabComponent implements OnInit {
   confirmDelete(item: GetProjectSurveyingVisitDto): void {
     if (!this.canManage()) return;
     const visitDate = item.visitDate ? new Date(item.visitDate).toLocaleDateString() : 'this visit';
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.surveyingVisit.confirmDelete.message', { name: visitDate }),
       header: this.translate.instant('projectTabs.surveyingVisit.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.svClient.delete(item.id!, item.projectStageId!).subscribe({
           next: (res) => {

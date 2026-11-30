@@ -77,10 +77,9 @@ export class OfficeAdminExpensesComponent {
   }
 
   remove(e: AdminExpense): void {
-    this.confirm.confirm({
+    this.confirm.confirmDelete({
       header: this.translate.instant('office.common.deleteTitle'),
       message: this.translate.instant('office.common.deleteMsg', { name: e.description }),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => this.office.deleteAdminExpense(e.id).subscribe(),
     });
   }

@@ -8,7 +8,7 @@ import { ThemeService } from '../../core/services/theme.service';
 import { SidebarService } from '../../core/services/sidebar.service';
 import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
 import { TopNavComponent } from '../../shared/components/top-nav/top-nav.component';
-import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-main-layout',
@@ -19,7 +19,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
     TranslateModule,
     SidebarComponent,
     TopNavComponent,
-    ConfirmDialogComponent
+    ConfirmDialogModule
   ],
   templateUrl: './main-layout.component.html',
   styleUrls: ['./main-layout.component.scss']

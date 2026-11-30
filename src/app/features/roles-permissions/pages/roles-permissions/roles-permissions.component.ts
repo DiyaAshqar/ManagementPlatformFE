@@ -131,10 +131,9 @@ export class RolesPermissionsComponent implements OnInit {
       return;
     }
 
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('rolesPermissions.features.confirmDelete', { name: feature.name }),
       header: this.translate.instant('rolesPermissions.confirmHeader'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.featuresApi.delete(feature.id!).subscribe({
           next: (response) => {
@@ -193,10 +192,9 @@ export class RolesPermissionsComponent implements OnInit {
       return;
     }
 
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('rolesPermissions.permissions.confirmDelete', { name: permission.name }),
       header: this.translate.instant('rolesPermissions.confirmHeader'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.permissionsApi.delete(permission.id!).subscribe({
           next: (response) => {

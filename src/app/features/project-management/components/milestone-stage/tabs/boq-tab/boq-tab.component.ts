@@ -219,10 +219,9 @@ export class BoqTabComponent implements OnInit, OnDestroy {
 
   confirmDelete(item: IGetProjectBOQDto): void {
     if (!this.canDelete()) return;
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.boq.confirmDelete.message', { name: item.description }),
       header: this.translate.instant('projectTabs.boq.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.boqClient.delete(item.id!, item.projectStageId!).subscribe({
           next: (res) => {

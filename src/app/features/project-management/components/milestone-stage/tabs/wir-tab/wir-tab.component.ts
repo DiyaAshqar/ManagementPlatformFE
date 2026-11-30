@@ -110,11 +110,10 @@ export class WirTabComponent implements OnInit {
   }
 
   confirmDelete(wir: GetProjectWirDto): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.wir.deleteConfirm', { no: wir.wirNo }),
       header: this.translate.instant('projectTabs.wir.confirmDeleteHeader'),
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: { severity: 'danger', label: this.translate.instant('common.delete') },
+      acceptButtonProps: { label: this.translate.instant('common.delete') },
       rejectButtonProps: { severity: 'secondary', outlined: true, label: this.translate.instant('common.cancel') },
       accept: () => {
         this.wirApi.delete(wir.id!).subscribe({

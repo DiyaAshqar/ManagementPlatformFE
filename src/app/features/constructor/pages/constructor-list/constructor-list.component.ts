@@ -108,10 +108,9 @@ export class ConstructorListComponent implements OnInit {
   }
 
   deleteConstructor(constructor: GetConstructorDto): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete "${constructor.name}"?`,
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         if (constructor.id !== undefined) {
           this.constructorService.deleteConstructor(constructor.id).subscribe({

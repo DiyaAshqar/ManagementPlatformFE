@@ -139,7 +139,8 @@
                 </ng-template>
                 <ng-template let-option pTemplate="selectedItem">
                   @if (option) {
-                    <p-tag [value]="option.label | translate" [severity]="itemSeverity(option.value)"></p-tag>
+                    <p-tag [value]="option.label | translate" [title]="option.label | translate"
+                      [severity]="itemSeverity(option.value)"></p-tag>
                   }
                 </ng-template>
               </p-select>

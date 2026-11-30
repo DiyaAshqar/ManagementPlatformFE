@@ -19,7 +19,7 @@
   [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayViewportMargin]="8" [cdkConnectedOverlayPush]="true"
   [cdkConnectedOverlayDisableClose]="true" (overlayOutsideClick)="outside($event)">
   <div #panel class="ui-select-panel ui-date-panel" role="dialog" tabindex="-1" [id]="panelId" [style.width.px]="fieldWidth()"
-    [attr.inert]="isOpen() ? null : ''"
+    [attr.dir]="panelDirection()" [attr.inert]="isOpen() ? null : ''"
     [attr.aria-label]="'sharedControls.openCalendar' | translate" (keydown)="panelKeydown($event)" (focusout)="blur($event)">
     <div class="ui-date-header">
       <button class="ui-date-navigation ui-date-previous" type="button" [disabled]="!canGoPrevious()"
@@ -47,7 +47,10 @@
       @case ('days') {
         <div class="ui-date-grid">
           @for (weekday of weekdayLabels(); track $index) {
-            <span class="ui-date-weekday">{{ weekday }}</span>
+            <span class="ui-date-weekday" [title]="weekday.full">
+              <span class="ui-date-weekday-label">{{ weekday.label }}</span>
+              <span class="ui-date-weekday-narrow">{{ weekday.narrow }}</span>
+            </span>
           }
           @for (day of days(); track $index) {
             <button type="button" class="ui-date-day" data-day [disabled]="outOfBounds(day)"

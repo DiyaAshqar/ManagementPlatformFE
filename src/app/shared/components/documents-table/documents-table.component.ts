@@ -261,11 +261,9 @@ export class DocumentsTableComponent implements OnInit, OnDestroy {
   }
 
   confirmDelete(doc: AttachmentMetaData): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete "${doc.fileName}"?`,
       header: 'Delete Document',
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonStyleClass: 'p-button-danger',
       accept: () => this.deleteDocument(doc),
     });
   }

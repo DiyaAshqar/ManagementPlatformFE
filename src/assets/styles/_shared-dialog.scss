@@ -45,7 +45,12 @@
 }
 .ui-dialog-resizable { resize: both; min-width: min(18rem, 100vw); min-height: 8rem; }
 .ui-dialog-drawer { height: 100dvh; max-height: 100dvh; border-radius: 0; }
-.ui-confirm-body { display: flex; align-items: center; gap: .65rem; }
+.ui-confirm-body {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  overflow-wrap: anywhere;
+}
 
 .ui-floating-panel {
   color: var(--text-color);

@@ -107,10 +107,9 @@ export class SupplierListComponent implements OnInit {
   }
 
   deleteSupplier(supplier: Supplier): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete "${supplier.name}"?`,
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         if (supplier.id !== undefined) {
           this.supplierService.deleteSupplier(supplier.id).subscribe({

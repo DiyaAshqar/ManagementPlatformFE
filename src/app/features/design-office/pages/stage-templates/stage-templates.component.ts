@@ -174,10 +174,9 @@ export class OfficeStageTemplatesComponent implements OnInit {
   remove(): void {
     if (!this.draft) return;
     const id = this.draft.id;
-    this.confirm.confirm({
+    this.confirm.confirmDelete({
       header: this.translate.instant('office.templates.deleteTitle'),
       message: this.translate.instant('office.templates.deleteMsg'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => this.office.deleteTemplate(id).subscribe(() => {
         this.dirty.set(false);
         this.select(this.templates()[0]?.id ?? null);

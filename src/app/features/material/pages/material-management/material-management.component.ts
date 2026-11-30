@@ -192,10 +192,9 @@ export class MaterialManagementComponent implements OnInit {
 
   deleteCategory(category: GetMaterialCategoryDto, event: Event): void {
     event.stopPropagation();
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete "${category.name}"?`,
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.materialService.deleteCategory(category.id!).subscribe({
           next: (res) => {
@@ -302,10 +301,9 @@ export class MaterialManagementComponent implements OnInit {
 
   deleteSubCategory(sub: GetMaterialSubCategoryDto, event: Event): void {
     event.stopPropagation();
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete "${sub.name}"?`,
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.materialService.deleteSubCategory(sub.id!).subscribe({
           next: (res) => {
@@ -396,10 +394,9 @@ export class MaterialManagementComponent implements OnInit {
   }
 
   deleteMaterial(mat: GetMaterialDto): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: `Are you sure you want to delete "${mat.name}"?`,
       header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.materialService.deleteMaterial(mat.id!).subscribe({
           next: (res) => {

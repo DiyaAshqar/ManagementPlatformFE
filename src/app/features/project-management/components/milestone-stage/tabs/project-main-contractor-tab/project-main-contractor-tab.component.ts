@@ -338,10 +338,9 @@ export class ProjectMainContractorTabComponent implements OnInit {
   confirmDelete(item: IGetProjectMainContractorDto): void {
     if (!this.canManage()) return;
     const contractorName = this.contractorMap[item.constructorId ?? 0] || 'this contractor';
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.mainContractor.confirmDelete.message', { name: contractorName }),
       header: this.translate.instant('projectTabs.mainContractor.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.contractorClient.delete(item.id!, item.projectStageId!).subscribe({
           next: (res) => {

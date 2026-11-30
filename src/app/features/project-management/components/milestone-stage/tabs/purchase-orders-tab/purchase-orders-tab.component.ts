@@ -226,10 +226,9 @@ export class PurchaseOrdersTabComponent implements OnInit, OnDestroy {
 
   confirmDelete(item: IGetProjectPODto): void {
     if (!this.canManage()) return;
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.po.confirmDelete.message', { name: item.poNumber }),
       header: this.translate.instant('projectTabs.po.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.poClient.delete(item.id!, item.projectStageId!).subscribe({
           next: (res) => {

@@ -76,6 +76,13 @@
   &:focus { outline: none; }
 }
 
+.ui-select-label .ui-tag:not(:has(> i)) {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
 .ui-select-placeholder,
 .ui-select-trigger,
 .ui-select-clear { color: var(--text-color-secondary); }
@@ -95,6 +102,11 @@
 }
 
 .ui-select-panel-header { display: flex; align-items: center; gap: .625rem; padding: .625rem; }
+.ui-select-options-panel {
+  width: max-content;
+  min-width: min(var(--select-field-width), calc(100vw - 1rem));
+  overflow-wrap: anywhere;
+}
 .ui-select-panel-header input[type='checkbox'] { accent-color: var(--primary-color); }
 .ui-select-filter { flex: 1; min-width: 0; }
 .ui-select-list { padding: .25rem; max-height: min(240px, 38vh); overflow: auto; }
@@ -364,7 +376,7 @@
   }
 }
 
-.ui-date-panel { min-width: min(19rem, calc(100vw - 1rem)); padding: .625rem; }
+.ui-date-panel { min-width: min(19rem, calc(100vw - 1rem)); padding: .625rem; container-type: inline-size; }
 .ui-date-header, .ui-date-footer {
   display: flex;
   align-items: center;
@@ -385,6 +397,11 @@
 }
 .ui-date-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ui-date-weekday { padding-block: .375rem; font-weight: 600; }
+.ui-date-weekday-narrow { display: none; }
+@container (width < 24rem) {
+  .ui-date-panel:dir(rtl) .ui-date-weekday-label { display: none; }
+  .ui-date-panel:dir(rtl) .ui-date-weekday-narrow { display: inline; }
+}
 .ui-date-navigation, .ui-date-period, .ui-date-day, .ui-date-footer button {
   border: 0;
   border-radius: var(--border-radius);
@@ -418,7 +435,7 @@
     &:hover:not(:disabled) { background: var(--control-focus); }
   }
 }
-[dir='rtl'] :is(.ui-date-previous, .ui-date-next) i { transform: scaleX(-1); }
+.ui-date-panel:dir(rtl) .ui-date-navigation i { transform: scaleX(-1); }
 
 /* Form controls can be opened from a modal during the migration. */
 .cdk-overlay-container:has(.ui-select-panel, .ui-tooltip, .ui-floating-panel, .ui-dialog-frame) { z-index: 2200; }

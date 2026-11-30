@@ -101,10 +101,9 @@ export class AgreementListComponent {
 
     deleteAgreement(agreement: GetAllAgreementDto): void {
         if (!this.canDelete()) return;
-        this.confirmationService.confirm({
+        this.confirmationService.confirmDelete({
             message: this.translate.instant('agreements.confirmDelete.message', { name: agreement.projectName }),
             header: this.translate.instant('agreements.confirmDelete.header'),
-            icon: 'pi pi-exclamation-triangle',
             accept: () => {
                 // TODO: Implement delete API call when available
                 console.log('Delete agreement:', agreement.id);

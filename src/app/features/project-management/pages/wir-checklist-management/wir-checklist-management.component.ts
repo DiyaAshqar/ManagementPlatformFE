@@ -126,11 +126,10 @@ export class WirChecklistManagementComponent implements OnInit {
   }
 
   confirmDelete(item: GetWirChecklistItemDto): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('wirChecklist.deleteConfirm', { item: item.checklistItem }),
       header: this.translate.instant('projectTabs.wir.confirmDeleteHeader'),
-      icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: { severity: 'danger', label: this.translate.instant('common.delete') },
+      acceptButtonProps: { label: this.translate.instant('common.delete') },
       rejectButtonProps: { severity: 'secondary', outlined: true, label: this.translate.instant('common.cancel') },
       accept: () => {
         this.wirApi.deleteChecklistItem(item.id!).subscribe({

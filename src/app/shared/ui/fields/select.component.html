@@ -52,11 +52,12 @@
 <ng-template cdkConnectedOverlay
   [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="overlayMotion.isAttached()"
   cdkConnectedOverlayTransformOriginOn=".ui-select-panel"
-  [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayMinWidth]="panelWidth()"
+  [cdkConnectedOverlayPositions]="positions"
   [cdkConnectedOverlayViewportMargin]="8" [cdkConnectedOverlayPush]="true"
   [cdkConnectedOverlayDisableClose]="true" (attach)="focusPanel()" (detach)="overlayMotion.detached()"
   (overlayOutsideClick)="outside($event)">
-  <div #panel class="ui-select-panel" [style.width.px]="panelWidth()" [attr.inert]="isOpen() ? null : ''"
+  <div #panel class="ui-select-panel ui-select-options-panel" [style.--select-field-width]="panelWidth() + 'px'"
+    [attr.dir]="panelDirection()" [attr.inert]="isOpen() ? null : ''"
     (keydown)="keydown($event)" (focusout)="blur($event)">
     @if (showHeader() && (filter() || isMulti)) {
       <div class="ui-select-panel-header">

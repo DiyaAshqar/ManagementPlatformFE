@@ -13,7 +13,8 @@ import { UiDialog } from './dialog.component';
   template: `
     <p-dialog [visible]="!!request()" [style]="style()" [breakpoints]="breakpoints()" [modal]="true"
       [closable]="closable()" [draggable]="draggable()" [resizable]="false"
-      [header]="request()?.header" [showHeader]="!headless()" (visibleChange)="closed($event)">
+      [header]="request()?.header" [showHeader]="!headless()"
+      [contentStyle]="headless() ? { padding: '0' } : undefined" (visibleChange)="closed($event)">
       @if (request(); as confirmation) {
         @if (headless(); as custom) {
           <ng-container *ngTemplateOutlet="custom; context: { $implicit: confirmation }" />
@@ -24,22 +25,24 @@ import { UiDialog } from './dialog.component';
           </div>
         }
       }
-      <ng-template pTemplate="footer">
-        @if (!headless() && request(); as confirmation) {
-          @if (confirmation.rejectVisible !== false) {
-            <p-button [label]="confirmation.rejectButtonProps?.label ?? confirmation.rejectLabel ?? ('common.no' | translate)"
-              [severity]="confirmation.rejectButtonProps?.severity ?? 'secondary'"
-              [outlined]="confirmation.rejectButtonProps?.outlined ?? true" [styleClass]="confirmation.rejectButtonStyleClass"
-              [icon]="confirmation.rejectButtonProps?.icon" (onClick)="answer(false)" />
+      @if (!headless()) {
+        <ng-template pTemplate="footer">
+          @if (request(); as confirmation) {
+            @if (confirmation.rejectVisible !== false) {
+              <p-button [label]="confirmation.rejectButtonProps?.label ?? confirmation.rejectLabel ?? ('common.no' | translate)"
+                [severity]="confirmation.rejectButtonProps?.severity ?? 'secondary'"
+                [outlined]="confirmation.rejectButtonProps?.outlined ?? true" [styleClass]="confirmation.rejectButtonStyleClass"
+                [icon]="confirmation.rejectButtonProps?.icon" (onClick)="answer(false)" />
+            }
+            @if (confirmation.acceptVisible !== false) {
+              <p-button [label]="confirmation.acceptButtonProps?.label ?? confirmation.acceptLabel ?? ('common.yes' | translate)"
+                [severity]="confirmation.acceptButtonProps?.severity"
+                [outlined]="confirmation.acceptButtonProps?.outlined ?? false" [styleClass]="confirmation.acceptButtonStyleClass"
+                [icon]="confirmation.acceptButtonProps?.icon" (onClick)="answer(true)" />
+            }
           }
-          @if (confirmation.acceptVisible !== false) {
-            <p-button [label]="confirmation.acceptButtonProps?.label ?? confirmation.acceptLabel ?? ('common.yes' | translate)"
-              [severity]="confirmation.acceptButtonProps?.severity"
-              [outlined]="confirmation.acceptButtonProps?.outlined ?? false" [styleClass]="confirmation.acceptButtonStyleClass"
-              [icon]="confirmation.acceptButtonProps?.icon" (onClick)="answer(true)" />
-          }
-        }
-      </ng-template>
+        </ng-template>
+      }
     </p-dialog>
   `,
 })

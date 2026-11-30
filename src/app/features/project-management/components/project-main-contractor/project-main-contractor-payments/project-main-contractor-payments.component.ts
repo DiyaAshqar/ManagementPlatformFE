@@ -190,10 +190,9 @@ export class ProjectMainContractorPaymentsComponent implements OnInit, OnChanges
   }
 
   confirmDelete(item: GetProjectMainContractorPaymentDto): void {
-    this.confirmationService.confirm({
+    this.confirmationService.confirmDelete({
       message: this.translate.instant('projectTabs.contractorPayment.confirmDelete.message'),
       header: this.translate.instant('projectTabs.contractorPayment.confirmDelete.header'),
-      icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.paymentClient.delete(item.id!).subscribe({
           next: (res) => {
