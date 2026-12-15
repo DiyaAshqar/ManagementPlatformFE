@@ -1881,6 +1881,7 @@
       "budgetRatio": "نسبة الفعلي من إجمالي الميزانية",
       "grandTotal": "الإجمالي العام",
       "engineeringFees": "أتعاب المكتب الهندسي ({{rate}}%)",
+      "engineeringFeesDescription": "محسوبة من دفعات المقاولين وأوامر التغيير وزيارات المساحة والمصروفات.",
       "paymentClaimTotal": "قيمة المطالبة كاملة",
       "summaryTitle": "ملخص المراحل",
       "translationsError": "تعذّر تحميل لغة التقرير المحددة.",
@@ -1980,7 +1981,10 @@
         "amount": "المبلغ",
         "currency": "العملة",
         "paymentMethod": "طريقة الدفع",
-        "createdAt": "تاريخ الإنشاء"
+        "createdAt": "تاريخ الإنشاء",
+        "feeBase": "أساس الاحتساب",
+        "feeRate": "نسبة الأتعاب",
+        "feeAmount": "قيمة الأتعاب"
       },
       "tableStatus": {
         "pending": "قيد الانتظار",

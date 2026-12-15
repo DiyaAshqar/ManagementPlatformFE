@@ -118,14 +118,30 @@
             <section class="milestone-summary-card">
               <h3>{{ summary.name }}</h3>
               <dl>
+                @if (isCardSelected('boq')) {
                 <div><dt>BOQ</dt><dd>{{ summary.boq | appNumber }}</dd></div>
+                }
+                @if (isCardSelected('pmc')) {
                 <div><dt>MC</dt><dd>{{ summary.mc | appNumber }}</dd></div>
+                }
+                @if (isCardSelected('po')) {
                 <div><dt>{{ 'projectReport.page.cards.po.title' | translate }}</dt><dd>{{ summary.purchaseOrders | appNumber }}</dd></div>
+                }
+                @if (isCardSelected('vo')) {
                 <div><dt>{{ 'projectReport.page.cards.vo.title' | translate }}</dt><dd>{{ summary.variationOrders | appNumber }}</dd></div>
+                }
+                @if (isCardSelected('sv')) {
                 <div><dt>{{ 'projectReport.page.cards.sv.title' | translate }}</dt><dd>{{ summary.surveyingVisits | appNumber }}</dd></div>
+                }
+                @if (isCardSelected('save')) {
                 <div><dt>{{ 'projectReport.page.cards.save.title' | translate }}</dt><dd>{{ summary.savings | appNumber }}</dd></div>
+                }
+                @if (isCardSelected('exp')) {
                 <div><dt>{{ 'projectReport.page.cards.exp.title' | translate }}</dt><dd>{{ summary.expenses | appNumber }}</dd></div>
+                }
+                @if (showBudgetRatio) {
                 <div><dt>{{ 'projectReport.page.budgetStageRatio' | translate }}</dt><dd>{{ summary.budgetPercentage === null ? '—' : summary.budgetPercentage.toFixed(2) + '%' }}</dd></div>
+                }
               </dl>
               <div class="milestone-total"><span>{{ 'common.total' | translate }}</span><strong>{{ summary.total | appNumber }}</strong></div>
             </section>
@@ -134,12 +150,24 @@
         @if (grandTotal; as total) {
             <table class="claim-table">
               <tbody>
+                @if (isCardSelected('boq')) {
                 <tr><th>BOQ</th><td>{{ total.boq | appNumber }}</td></tr>
+                }
+                @if (isCardSelected('pmc')) {
                 <tr><th>MC</th><td>{{ total.mc | appNumber }}</td></tr>
+                }
+                @if (isCardSelected('vo')) {
                 <tr><th>{{ 'projectReport.page.cards.vo.title' | translate }}</th><td>{{ total.variationOrders | appNumber }}</td></tr>
+                }
+                @if (isCardSelected('sv')) {
                 <tr><th>{{ 'projectReport.page.cards.sv.title' | translate }}</th><td>{{ total.surveyingVisits | appNumber }}</td></tr>
+                }
+                @if (isCardSelected('exp')) {
                 <tr><th>{{ 'projectReport.page.cards.exp.title' | translate }}</th><td>{{ total.expenses | appNumber }}</td></tr>
+                }
+                @if (showBudgetRatio) {
                 <tr><th>{{ 'projectReport.page.budgetRatio' | translate }}</th><td>{{ ratio(total.actual, total.budget) === null ? '—' : ratio(total.actual, total.budget)!.toFixed(2) + '%' }}</td></tr>
+                }
                 <tr><th>{{ 'projectReport.page.grandTotal' | translate }}</th><td>{{ total.total | appNumber }}</td></tr>
                 @if (includePercentageFees && canViewFinanceDetails && engineeringFees !== null) {
                 <tr><th>{{ 'projectReport.page.engineeringFees' | translate:{ rate: percentageFees } }}</th><td>{{ engineeringFees | appNumber }}</td></tr>

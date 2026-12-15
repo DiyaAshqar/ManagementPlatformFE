@@ -604,14 +604,27 @@ function buildStageCostSummary(stage: ProjectStageDetailsDto, t: Translate): str
   </div>`;
 }
 
+export interface EngineeringFeesSection {
+  rate: number;
+  base: number;
+  amount: number;
+}
+
+function buildEngineeringFees(fees: EngineeringFeesSection, t: Translate): string {
+  return tableBlock('var(--report-category-scope)', 'FEE', t('projectReport.page.engineeringFees', { rate: fees.rate }), t('projectReport.page.engineeringFeesDescription'),
+    [{ text: t('projectReport.page.tableColumns.feeBase') }, { text: t('projectReport.page.tableColumns.feeRate'), align: 'end' }, { text: t('projectReport.page.tableColumns.feeAmount'), align: 'end' }],
+    [[n(fees.base), `${esc(String(fees.rate))}%`, `<b>${n(fees.amount)}</b>`]],
+    t('common.total'), n(fees.amount));
+}
+
 const DYNAMIC_BUILDERS: Record<StageDataTableKey, (stage: ProjectStageDetailsDto, t: Translate, language: ProjectReportLanguage, ownerPayments: readonly ProjectPaymentFlowDetailsDto[]) => string> = {
   boq: buildDynamicBoq, pmc: buildDynamicContractors, po: buildDynamicPurchaseOrders, sv: buildDynamicVisits,
   vo: buildDynamicVariations, exp: buildDynamicExpenses, task: buildDynamicTasks,
   scopeOfWork: buildDynamicScopeOfWork, save: buildDynamicSavingItems, ownerPayment: (_stage, t, language, ownerPayments) => buildOwnerPayments(ownerPayments, t, language), wir: buildDynamicWirs,
 };
 
-export function buildStageDataTablesHtml(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, ownerPayments: readonly ProjectPaymentFlowDetailsDto[], t: Translate, language: ProjectReportLanguage): string {
+export function buildStageDataTablesHtml(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, ownerPayments: readonly ProjectPaymentFlowDetailsDto[], t: Translate, language: ProjectReportLanguage, engineeringFees: EngineeringFeesSection | null = null): string {
   const stageName = stage.milestone?.name ?? t('projectReport.page.stageNumber', { id: stage.id ?? '—' });
   const blocks = STAGE_DATA_TABLE_OPTIONS.filter((option) => enabledKeys.has(option.key)).map((option) => DYNAMIC_BUILDERS[option.key](stage, t, language, ownerPayments)).join('');
-  return `<div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${buildStageCostSummary(stage, t)}</div>`;
+  return `<div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${engineeringFees ? buildEngineeringFees(engineeringFees, t) : ''}${buildStageCostSummary(stage, t)}</div>`;
 }

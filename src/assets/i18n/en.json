@@ -1885,6 +1885,7 @@
       "budgetRatio": "Actual spending as % of total budget",
       "grandTotal": "Grand Total",
       "engineeringFees": "Engineering office fees ({{rate}}%)",
+      "engineeringFeesDescription": "Based on contractor payments, variation orders, surveying visits and expenses.",
       "paymentClaimTotal": "Total claim amount",
       "summaryTitle": "Milestone Summary",
       "translationsError": "Unable to load the selected report language.",
@@ -1984,7 +1985,10 @@
         "amount": "Amount",
         "currency": "Currency",
         "paymentMethod": "Payment method",
-        "createdAt": "Created on"
+        "createdAt": "Created on",
+        "feeBase": "Calculation base",
+        "feeRate": "Fee rate",
+        "feeAmount": "Fee amount"
       },
       "tableStatus": {
         "pending": "Pending",

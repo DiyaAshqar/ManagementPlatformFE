@@ -32,7 +32,7 @@ import {
 import { formatReportDate } from '../../utilities/project-report-calculations.util';
 import { resolveReportSections } from '../../utilities/project-report-sections.util';
 import { resolveTranslationKey } from '../../utilities/project-report-translate.util';
-import { buildStageDataTablesHtml, StageDataTableKey, STAGE_DATA_TABLE_OPTIONS } from '../project-report-demo-stage-tables';
+import { buildStageDataTablesHtml, EngineeringFeesSection, StageDataTableKey, STAGE_DATA_TABLE_OPTIONS } from '../project-report-demo-stage-tables';
 
 interface Option<V> {
   label: string;
@@ -160,22 +160,26 @@ export class ProjectReportDemoPageComponent {
 
   get milestoneSummaries(): MilestoneSummary[] {
     if (!this.stagesSummary.length && this.stage) {
-      const stage = this.stage;
-      const sum = (values: (number | undefined)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0);
-      const budget = sum((stage.boqs ?? []).map((item) => item.subTotal));
-      const actual = sum((stage.expenses ?? []).map((item) => item.totalAmount));
-      return [this.fromStagesSummary(new ProjectStagesSummaryDto({
-        id: stage.id, milestone: stage.milestone,
-        boqsTotal: budget, expensesTotal: actual,
-        mCsTotal: sum((stage.mainContractors ?? []).map((item) => item.amount)),
-        pOsTotal: sum((stage.purchaseOrders ?? []).map((item) => item.subTotal)),
-        vOsTotal: sum((stage.variationOrders ?? []).map((item) => item.subTotal)),
-        sVsTotal: sum((stage.surveyingVisits ?? []).map((item) => item.subTotal)),
-        taskSavingsTotal: sum((stage.savingItemTasks ?? []).flatMap((item) => (item.subTasks ?? []).map((subtask) => subtask.cost))),
-        budgetPercentage: this.ratio(actual, budget) ?? undefined,
-      }))];
+      return [this.summarizeStage(this.stage)];
     }
     return this.stagesSummary.map((item) => this.fromStagesSummary(item));
+  }
+
+  private summarizeStage(stage: ProjectStageDetailsDto): MilestoneSummary {
+    const sum = (values: (number | undefined)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0);
+    const budget = sum((stage.boqs ?? []).map((item) => item.subTotal));
+    const actual = sum((stage.expenses ?? []).map((item) => item.totalAmount));
+    return this.fromStagesSummary(new ProjectStagesSummaryDto({
+      id: stage.id, milestone: stage.milestone,
+      boqsTotal: budget, expensesTotal: actual,
+      // Paid amounts, as in the backend summary, the SUM block and the payment claim.
+      mCsTotal: sum((stage.mainContractors ?? []).map((item) => item.totalPayments)),
+      pOsTotal: sum((stage.purchaseOrders ?? []).map((item) => item.subTotal)),
+      vOsTotal: sum((stage.variationOrders ?? []).map((item) => item.subTotal)),
+      sVsTotal: sum((stage.surveyingVisits ?? []).map((item) => item.subTotal)),
+      taskSavingsTotal: sum((stage.savingItemTasks ?? []).flatMap((item) => (item.subTasks ?? []).map((subtask) => subtask.cost))),
+      budgetPercentage: this.ratio(actual, budget) ?? undefined,
+    }));
   }
 
   get grandTotal(): MilestoneSummary | null {
@@ -197,14 +201,17 @@ export class ProjectReportDemoPageComponent {
     if (!data) return [];
     const date = (value?: Date) => value ? formatReportDate(value, language) : '—';
     const ownerPayments = this.summaryOwnerPayments ?? data.project?.totalOfOwnerPayments ?? 0;
-    return [
+    const info = [
       { labelKey: 'projectReport.agreement.projectName', value: data.project?.title ?? data.projectName ?? '—' },
       { labelKey: 'projectReport.cover.projectNumber', value: data.project?.projectNumber ?? data.projectNumber ?? '—' },
       { labelKey: 'projectReport.cover.client', value: data.client?.contactPerson ?? '—' },
       { labelKey: 'projectReport.summary.startDate', value: date(data.project?.startDate ?? data.estimatedStartDate) },
       { labelKey: 'projectReport.summary.endDate', value: date(data.project?.endDate ?? data.estimatedEndDate) },
-      { labelKey: 'projectReport.page.cards.ownerPayment.title', value: formatAppNumber(ownerPayments) ?? '0' },
     ];
+    if (this.isCardSelected('ownerPayment')) {
+      info.push({ labelKey: 'projectReport.page.cards.ownerPayment.title', value: formatAppNumber(ownerPayments) ?? '0' });
+    }
+    return info;
   }
 
   get percentageFees(): number | null {
@@ -219,12 +226,25 @@ export class ProjectReportDemoPageComponent {
     return total && pct !== null ? (total.total * pct) / 100 : null;
   }
 
+  /** Fees for the detailed report's single stage, on the same base as SUM and the summary. A rate of 0 means the agreement is not percentage based. */
+  private get stageEngineeringFees(): EngineeringFeesSection | null {
+    const rate = this.percentageFees;
+    if (!this.stage || !rate || !this.includePercentageFees || !this.canViewFinanceDetails) return null;
+    const base = this.summarizeStage(this.stage).total;
+    return { rate, base, amount: (base * rate) / 100 };
+  }
+
   ratio(actual: number, budget: number): number | null {
     return budget > 0 ? (actual / budget) * 100 : null;
   }
 
   isCardSelected(key: DataTypeCardKey): boolean {
     return key === 'photos' ? this.includePhotos : this.enabledStageTables.has(key);
+  }
+
+  /** The ratio compares expenses with the BOQ, so it would reveal either one when hidden. */
+  get showBudgetRatio(): boolean {
+    return this.isCardSelected('boq') && this.isCardSelected('exp');
   }
 
   toggleCard(key: DataTypeCardKey): void {
@@ -290,20 +310,35 @@ export class ProjectReportDemoPageComponent {
     const num = (value: number) => formatAppNumber(value) ?? '0';
     const pct = (value: number | null) => (value === null ? '—' : value.toFixed(2) + '%');
     const projectName = this.projectOptions.find((option) => option.value === this.selectedProjectId)?.label ?? '';
-    const rows: [string, (item: MilestoneSummary) => string][] = [
-      ['BOQ', (item) => num(item.boq)],
-      ['MC', (item) => num(item.mc)],
-      [label('projectReport.page.cards.po.title'), (item) => num(item.purchaseOrders)],
-      [label('projectReport.page.cards.vo.title'), (item) => num(item.variationOrders)],
-      [label('projectReport.page.cards.sv.title'), (item) => num(item.surveyingVisits)],
-      [label('projectReport.page.cards.save.title'), (item) => num(item.savings)],
-      [label('projectReport.page.cards.exp.title'), (item) => num(item.expenses)],
-      [label('projectReport.page.budgetStageRatio'), (item) => pct(item.budgetPercentage)],
+    const shown = (key: DataTypeCardKey) => this.isCardSelected(key);
+    const allRows: [boolean, string, (item: MilestoneSummary) => string][] = [
+      [shown('boq'), 'BOQ', (item) => num(item.boq)],
+      [shown('pmc'), 'MC', (item) => num(item.mc)],
+      [shown('po'), label('projectReport.page.cards.po.title'), (item) => num(item.purchaseOrders)],
+      [shown('vo'), label('projectReport.page.cards.vo.title'), (item) => num(item.variationOrders)],
+      [shown('sv'), label('projectReport.page.cards.sv.title'), (item) => num(item.surveyingVisits)],
+      [shown('save'), label('projectReport.page.cards.save.title'), (item) => num(item.savings)],
+      [shown('exp'), label('projectReport.page.cards.exp.title'), (item) => num(item.expenses)],
+      [this.showBudgetRatio, label('projectReport.page.budgetStageRatio'), (item) => pct(item.budgetPercentage)],
     ];
+    const rows = allRows.filter(([visible]) => visible);
+    const allTotalRows: [boolean, string, string][] = [
+      [shown('boq'), 'BOQ', num(total.boq)],
+      [shown('pmc'), 'MC', num(total.mc)],
+      [shown('vo'), label('projectReport.page.cards.vo.title'), num(total.variationOrders)],
+      [shown('sv'), label('projectReport.page.cards.sv.title'), num(total.surveyingVisits)],
+      [shown('exp'), label('projectReport.page.cards.exp.title'), num(total.expenses)],
+      [this.showBudgetRatio, label('projectReport.page.budgetRatio'), pct(this.ratio(total.actual, total.budget))],
+      [true, label('projectReport.page.grandTotal'), num(total.total)],
+    ];
+    const totalRows = allTotalRows
+      .filter(([visible]) => visible)
+      .map(([, heading, value]) => `<tr><th>${heading}</th><td>${value}</td></tr>`)
+      .join('');
     // Same card layout as the on-screen summary view.
     const cards = summaries
       .map((item) => `<section class="report-summary-card"><h3>${escape(item.name)}</h3><dl>${rows
-        .map(([label, value]) => `<div><dt>${label}</dt><dd>${value(item)}</dd></div>`)
+        .map(([, label, value]) => `<div><dt>${label}</dt><dd>${value(item)}</dd></div>`)
         .join('')}</dl><div class="card-total"><span>${label('common.total')}</span><strong>${num(item.total)}</strong></div></section>`)
       .join('');
 
@@ -319,7 +354,7 @@ export class ProjectReportDemoPageComponent {
           </tbody></table>
         </header>
         <div class="report-summary-grid">${cards}</div>
-        <table class="report-summary-table"><tr><th>BOQ</th><td>${num(total.boq)}</td></tr><tr><th>MC</th><td>${num(total.mc)}</td></tr><tr><th>${label('projectReport.page.cards.vo.title')}</th><td>${num(total.variationOrders)}</td></tr><tr><th>${label('projectReport.page.cards.sv.title')}</th><td>${num(total.surveyingVisits)}</td></tr><tr><th>${label('projectReport.page.cards.exp.title')}</th><td>${num(total.expenses)}</td></tr><tr><th>${label('projectReport.page.budgetRatio')}</th><td>${pct(this.ratio(total.actual, total.budget))}</td></tr><tr><th>${label('projectReport.page.grandTotal')}</th><td>${num(total.total)}</td></tr>${!this.includePercentageFees || !this.canViewFinanceDetails || this.engineeringFees === null ? '' : `<tr><th>${label('projectReport.page.engineeringFees', { rate: this.percentageFees })}</th><td>${num(this.engineeringFees)}</td></tr><tr class="sum"><th>${label('projectReport.page.paymentClaimTotal')}</th><td>${num(total.total + this.engineeringFees)}</td></tr>`}</table>
+        <table class="report-summary-table">${totalRows}${!this.includePercentageFees || !this.canViewFinanceDetails || this.engineeringFees === null ? '' : `<tr><th>${label('projectReport.page.engineeringFees', { rate: this.percentageFees })}</th><td>${num(this.engineeringFees)}</td></tr><tr class="sum"><th>${label('projectReport.page.paymentClaimTotal')}</th><td>${num(total.total + this.engineeringFees)}</td></tr>`}</table>
       `,
     }));
   }
@@ -549,7 +584,7 @@ export class ProjectReportDemoPageComponent {
   }
 
   private injectStageDataTables(html: string, translate: Translate, language: ProjectReportLanguage): string {
-    const fragment = `<div style="margin-top:36px;padding-top:22px;">${buildStageDataTablesHtml(this.stage!, this.enabledStageTables, this.details?.project?.paymentFlows ?? [], translate, language)}</div>`;
+    const fragment = `<div style="margin-top:36px;padding-top:22px;">${buildStageDataTablesHtml(this.stage!, this.enabledStageTables, this.details?.project?.paymentFlows ?? [], translate, language, this.stageEngineeringFees)}</div>`;
     const candidates = [html.indexOf('<section class="report-section" id="signatures"'), html.indexOf('<section class="report-section" id="documents"')].filter((index) => index !== -1);
     const insertAt = candidates.length ? Math.min(...candidates) : html.indexOf('<div class="report-footer">');
     return insertAt === -1 ? html.replace('</body>', `${fragment}</body>`) : `${html.slice(0, insertAt)}${fragment}${html.slice(insertAt)}`;
