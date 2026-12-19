@@ -62,8 +62,13 @@
     @if (showHeader() && (filter() || isMulti)) {
       <div class="ui-select-panel-header">
         @if (isMulti) {
-          <input type="checkbox" [checked]="isEveryVisibleSelected()"
-            [attr.aria-label]="'sharedControls.selectAll' | translate" (change)="toggleAll($event)" />
+          <span class="ui-check">
+            <input type="checkbox" [checked]="isEveryVisibleSelected()"
+              [attr.aria-label]="'sharedControls.selectAll' | translate" (change)="toggleAll($event)" />
+            <span class="ui-check-indicator" aria-hidden="true">
+              @if (isEveryVisibleSelected()) { <i class="pi pi-check"></i> }
+            </span>
+          </span>
         }
         @if (filter()) {
           <input #filterInput class="ui-input ui-select-filter" type="search" role="searchbox"
@@ -92,15 +97,17 @@
             [class.ui-select-option-active]="option === activeOption()"
             (pointerenter)="activate(option)" (pointerdown)="$event.preventDefault()" (click)="choose(option, $event)">
             @if (isMulti) {
-              <span class="ui-select-check" aria-hidden="true">
+              <span class="ui-select-check" [class.ui-select-check-on]="isSelected(option)" aria-hidden="true">
                 @if (isSelected(option)) { <i class="pi pi-check"></i> }
               </span>
             }
-            @if (template('item'); as optionTemplate) {
-              <ng-container *ngTemplateOutlet="optionTemplate; context: { $implicit: option.item }" />
-            } @else {
-              {{ option.label }}
-            }
+            <span class="ui-select-option-label">
+              @if (template('item'); as optionTemplate) {
+                <ng-container *ngTemplateOutlet="optionTemplate; context: { $implicit: option.item }" />
+              } @else {
+                {{ option.label }}
+              }
+            </span>
           </div>
         }
       }

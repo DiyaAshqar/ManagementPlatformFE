@@ -53,7 +53,15 @@ export const OFFICE_ROUTES: Routes = [
   },
   {
     path: 'stage-templates',
-    loadComponent: () => import('./pages/stage-templates/stage-templates.component').then((m) => m.OfficeStageTemplatesComponent),
+    loadComponent: () => import('./pages/template-list/template-list.component').then((m) => m.OfficeTemplateListComponent),
+  },
+  {
+    path: 'stage-templates/new',
+    loadComponent: () => import('./pages/template-builder/template-builder.component').then((m) => m.OfficeTemplateBuilderComponent),
+  },
+  {
+    path: 'stage-templates/:id',
+    loadComponent: () => import('./pages/template-builder/template-builder.component').then((m) => m.OfficeTemplateBuilderComponent),
   },
   {
     path: 'claims',

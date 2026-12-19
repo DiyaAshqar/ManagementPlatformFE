@@ -2229,6 +2229,45 @@
     "unlockAccept": "Yes, Unlock"
   },
   "office": {
+    "stageTemplates": {
+      "title": "Stage templates",
+      "subtitle": "Reusable stages for quotations, payment terms and project scopes.",
+      "new": "New template",
+      "name": "Template title",
+      "stepsCount": "Steps",
+      "empty": "No templates yet",
+      "listError": "Could not load the templates.",
+      "loadError": "Could not load this template.",
+      "saveError": "The template was not saved. Your changes are still here, so you can try again.",
+      "locked": "Saved templates can only be reordered for now. Editing will open once the server supports it.",
+      "steps": "Steps",
+      "stepsHint": "Drag or use the arrows to reorder. Select a step to see its settings.",
+      "unnamed": "Unnamed step",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "noSteps": "No steps yet",
+      "addStep": "Add step",
+      "claimTotal": "Total claim percentage: {{total}}%",
+      "duties": "Office duties",
+      "noDuties": "No duties yet",
+      "addDuty": "Add duty",
+      "stepSettings": "Step settings",
+      "stepName": "Step name",
+      "stepType": "Type",
+      "claimPercentage": "Claim percentage",
+      "allowSubcontractors": "Allow subcontractors",
+      "hasAttachments": "Has attachments",
+      "allowReconciliationFile": "Allow recertification file",
+      "returnTo": "Return to step",
+      "returnToHint": "Available after the template is saved.",
+      "none": "None",
+      "pickStep": "Select a step",
+      "errors": {
+        "required": "This field is required.",
+        "tooLong": "Use {{max}} characters or fewer.",
+        "range": "Enter a value from 0 to 100."
+      }
+    },
     "currency": "JOD",
     "common": {
       "all": "All",
@@ -2564,40 +2603,7 @@
       "mechanical": "Mechanical"
     },
     "templates": {
-      "title": "Stages Builder",
-      "subtitle": "Build the stages of each scope type. The template is copied into the project when the scope is added, then can be edited for that project only.",
-      "new": "New template",
-      "save": "Save template",
-      "list": "Scope templates",
-      "stagesCount": "{{n}} stages",
-      "unsaved": "Not saved yet",
-      "name": "Template name",
-      "scopeName": "Default scope name",
-      "stagesOf": "Template stages: {{name}}",
-      "stagesHint": "Reorder with the arrows · click a stage for its settings",
-      "claim": "Claim",
-      "obligations": "Office obligations (Article 3)",
-      "obligationsHint": "Copied into the quote when this scope is picked",
-      "stageSettings": "Stage settings",
-      "stageName": "Stage name",
-      "stageType": "Stage type",
-      "claimPct": "Claim % of the scope value",
-      "allowSubs": "Allows subcontractors",
-      "requireAttachments": "Requires attachments before finishing",
-      "allowRecertify": "Allows opening a \"re-certification\" file",
-      "returnTo": "Can return to",
-      "none": "None",
-      "customFields": "Stage-specific fields",
-      "fieldLabel": "Field name",
-      "addField": "Add field",
-      "pickStage": "Pick a stage",
-      "delete": "Delete template",
-      "deleteTitle": "Delete this template?",
-      "deleteMsg": "Projects already using it keep their stages.",
-      "unsavedTitle": "Discard changes?",
-      "unsavedMsg": "This template has unsaved changes.",
-      "newName": "New template",
-      "newStage": "Stage {{n}}"
+      "stagesCount": "{{n}} stages"
     },
     "fieldTypes": {
       "text": "Text",
@@ -3060,6 +3066,87 @@
       "drawingExists": "A drawing with this number already exists",
       "selectDrawings": "Select the drawings to include",
       "nameRequired": "Name is required"
+    }
+  },
+  "business": {
+    "currency": "JOD",
+    "loadError": "Could not load the list.",
+    "retry": "Retry",
+    "pdfUnavailable": "No PDF is available for this record.",
+    "confirm": {
+      "deleteTitle": "Confirm delete",
+      "deleteMessage": "Delete \"{{name}}\"? This cannot be undone."
+    },
+    "enums": {
+      "quotationStatus": {
+        "draft": "Draft",
+        "prepared": "Prepared",
+        "sent": "Sent",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "expired": "Expired",
+        "superseded": "Superseded",
+        "changesRequested": "Changes requested"
+      },
+      "quotationPaymentTrigger": {
+        "signing": "On signing",
+        "stageCompletion": "On stage completion",
+        "manual": "Manual"
+      },
+      "quotationPricingMethod": {
+        "pricePerSquareMeter": "Price per m²",
+        "fixedAmount": "Fixed amount"
+      },
+      "quotationTermType": {
+        "clientTerm": "Client term",
+        "generalTerm": "General term"
+      },
+      "templateStepType": {
+        "design": "Design",
+        "execution": "Execution",
+        "licensing": "Licensing"
+      },
+      "projectType": {
+        "construction": "Construction",
+        "consultation": "Consultation"
+      },
+      "projectScopeStepStatus": {
+        "notStarted": "Not started",
+        "inProgress": "In progress",
+        "completed": "Completed"
+      },
+      "claimStatus": {
+        "scheduled": "Scheduled",
+        "due": "Due",
+        "sent": "Sent",
+        "partiallyPaid": "Partially paid",
+        "paid": "Paid",
+        "overdue": "Overdue",
+        "cancelled": "Cancelled"
+      },
+      "claimType": {
+        "scheduledPayment": "Scheduled payment",
+        "additional": "Additional"
+      },
+      "claimAdjustmentType": {
+        "areaDifference": "Area difference",
+        "changeOrder": "Change order",
+        "discount": "Discount"
+      },
+      "responsibility": {
+        "internal": "Internal",
+        "contractor": "Contractor",
+        "supplier": "Supplier",
+        "client": "Client",
+        "consultant": "Consultant"
+      },
+      "engineeringType": {
+        "architecture": "Architectural",
+        "civil": "Civil",
+        "electromechanical": "Electromechanical",
+        "electrical": "Electrical",
+        "mechanical": "Mechanical"
+      }
     }
   }
 }

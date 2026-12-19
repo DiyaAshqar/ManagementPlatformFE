@@ -432,7 +432,7 @@ export class ProjectReportDemoPageComponent {
   }
   private loadProjects(): void {
     this.isLoadingProjects.set(true);
-    this.projectClient.getAllProjects(undefined, 1, 100, undefined).subscribe({
+    this.projectClient.getAllProjects(1, 100, undefined, undefined, undefined, undefined, undefined, undefined).subscribe({
       next: (response) => {
         this.projectOptions = (response.data?.data ?? [])
           .filter((project) => project.id != null)

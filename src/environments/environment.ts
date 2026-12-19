@@ -24,6 +24,8 @@ export const environment = {
   features: {
     enablePush: false,
     enableAnalytics: false,
-    enableBeta: true
+    enableBeta: true,
+    // Keep off until POST /api/Template can update a template: today it fails with 500 and deletes the first step.
+    templateUpdate: false
   }
 };

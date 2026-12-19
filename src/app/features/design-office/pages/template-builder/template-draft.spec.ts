@@ -1,0 +1,53 @@
+import { TemplateDto, TemplateStepType } from '../../../../../nswag/api-client';
+import { claimTotal, emptyStep, emptyTemplate, toCommand, toDraft, validate } from './template-draft';
+
+describe('template draft', () => {
+  const saved = TemplateDto.fromJS({
+    id: 5, title: 'Architectural',
+    templateSteps: [
+      { id: 12, displayOrder: 2, name: 'IFC', type: 'licensing', claimPercentage: 33.3, returnToStepId: 11, hasAttachments: true },
+      { id: 11, displayOrder: 1, name: 'CD', type: 'design', claimPercentage: 66.7 },
+    ],
+    templateOfficeDuties: [{ id: 7, duty: 'Site visits' }],
+  });
+
+  it('opens steps in display order and sends everything back unchanged', () => {
+    const draft = toDraft(saved);
+    expect(draft.steps.map((step) => step.name)).toEqual(['CD', 'IFC']);
+    expect(claimTotal(draft)).toBe(100);
+
+    const body = JSON.parse(JSON.stringify(toCommand(draft)));
+    expect(body.id).toBe(5);
+    expect(body.templateSteps[1]).toEqual({
+      id: 12, displayOrder: 2, name: 'IFC', type: 'licensing', claimPercentage: 33.3,
+      allowSubcontractors: false, hasAttachments: true, allowReconciliationFile: false, returnToStepId: 11,
+    });
+    expect(body.templateOfficeDuties).toEqual([{ id: 7, duty: 'Site visits' }]);
+  });
+
+  it('numbers steps by their position and drops blank duties', () => {
+    const draft = emptyTemplate();
+    draft.title = '  New  ';
+    draft.steps = [{ ...emptyStep(), name: 'B' }, { ...emptyStep(), name: 'A', type: TemplateStepType.Execution }];
+    draft.duties = [{ key: 1, id: 0, duty: '  ' }, { key: 2, id: 0, duty: ' Keep ' }];
+    const command = toCommand(draft);
+    expect(command.id).toBeUndefined();
+    expect(command.title).toBe('New');
+    expect(command.templateSteps!.map((step) => [step.name, step.displayOrder])).toEqual([['B', 1], ['A', 2]]);
+    expect(command.templateOfficeDuties!.map((duty) => duty.duty)).toEqual(['Keep']);
+  });
+
+  it('points at the field that breaks a backend rule', () => {
+    const draft = emptyTemplate();
+    const [step] = draft.steps;
+    expect(validate(draft)).toEqual({ title: 'required', steps: { [step.key]: { name: 'required', claimPercentage: undefined } } });
+
+    draft.title = 'x'.repeat(201);
+    draft.steps = [{ ...step, name: 'x'.repeat(200), claimPercentage: 101 }];
+    expect(validate(draft)).toEqual({ title: 'tooLong', steps: { [step.key]: { name: undefined, claimPercentage: 'range' } } });
+
+    draft.title = 'ok';
+    draft.steps = [];
+    expect(validate(draft)).toBeNull();
+  });
+});

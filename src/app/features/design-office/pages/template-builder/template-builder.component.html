@@ -1,0 +1,149 @@
+<div class="of-page">
+  <div class="of-header">
+    <div class="of-header-left">
+      <div class="of-header-icon"><i class="pi pi-sitemap" aria-hidden="true"></i></div>
+      <div>
+        <div class="of-breadcrumb"><a routerLink="/office/stage-templates">{{ 'office.stageTemplates.title' | translate }}</a></div>
+        <h1 class="of-title">{{ draft()?.id ? draft()?.title : ('office.stageTemplates.new' | translate) }}</h1>
+      </div>
+    </div>
+    @if (draft() && !locked()) {
+      <div class="of-actions">
+        <p-button [label]="'common.save' | translate" icon="pi pi-save" [loading]="saving()" [disabled]="reordering()" (onClick)="save()" />
+      </div>
+    }
+  </div>
+
+  @if (loadFailed()) {
+    <div class="of-card"><app-load-error [message]="'office.stageTemplates.loadError' | translate" (retry)="load()" /></div>
+  } @else {
+    @if (draft(); as template) {
+    @if (locked()) { <p-message severity="warn" [text]="'office.stageTemplates.locked' | translate" /> }
+    @if (saveFailed()) { <p-message severity="error" [text]="'office.stageTemplates.saveError' | translate" /> }
+
+    <div class="grid">
+      <div class="col-12 lg:col-7">
+        <div class="of-card mb-3">
+          <div class="of-field">
+            <label for="template-title">{{ 'office.stageTemplates.name' | translate }} <span class="req">*</span></label>
+            <input pInputText id="template-title" [ngModel]="template.title" (ngModelChange)="setTitle($event)" [disabled]="locked()"
+              [attr.aria-invalid]="!!errors()?.title" [attr.aria-describedby]="errors()?.title ? 'template-title-error' : null" />
+            @if (errors()?.title; as error) {
+              <small id="template-title-error" class="field-error">{{ 'office.stageTemplates.errors.' + error | translate: { max: maxLength } }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="of-card mb-3">
+          <div class="of-card-head">
+            <div>
+              <h3>{{ 'office.stageTemplates.steps' | translate }}</h3>
+              <p class="of-card-sub">{{ 'office.stageTemplates.stepsHint' | translate }}</p>
+            </div>
+          </div>
+          <div class="step-list" cdkDropList cdkDropListLockAxis="y" [cdkDropListDisabled]="reordering() || saving()" (cdkDropListDropped)="drop($event)">
+            @for (step of template.steps; track step.key; let i = $index) {
+              <div class="step-row" cdkDrag [class.selected]="selected()?.key === step.key" [class.invalid]="errors()?.steps?.[step.key]">
+                <i class="pi pi-bars drag-handle" cdkDragHandle aria-hidden="true"></i>
+                <button type="button" class="step-main" [attr.aria-pressed]="selected()?.key === step.key" (click)="select(step)">
+                  <span class="of-option-title">{{ i + 1 }}. {{ step.name || ('office.stageTemplates.unnamed' | translate) }}</span>
+                  <span class="of-option-sub">{{ step.type | enumLabel: 'templateStepType' }} · {{ step.claimPercentage ?? 0 }}%</span>
+                </button>
+                <p-button icon="pi pi-arrow-up" [text]="true" size="small" severity="secondary" [ariaLabel]="'office.stageTemplates.moveUp' | translate"
+                  [disabled]="i === 0 || reordering() || saving()" (onClick)="move(i, i - 1)" />
+                <p-button icon="pi pi-arrow-down" [text]="true" size="small" severity="secondary" [ariaLabel]="'office.stageTemplates.moveDown' | translate"
+                  [disabled]="i === template.steps.length - 1 || reordering() || saving()" (onClick)="move(i, i + 1)" />
+                @if (!locked()) {
+                  <p-button icon="pi pi-trash" [text]="true" size="small" severity="danger" [ariaLabel]="'common.delete' | translate" (onClick)="removeStep(step)" />
+                }
+              </div>
+            } @empty {
+              <p class="of-empty">{{ 'office.stageTemplates.noSteps' | translate }}</p>
+            }
+          </div>
+          <div class="step-footer">
+            @if (!locked()) {
+              <p-button [label]="'office.stageTemplates.addStep' | translate" icon="pi pi-plus" [text]="true" (onClick)="addStep()" />
+            }
+            <span class="claim-total" [class.of-success]="total() === 100" [class.of-danger]="total() > 100">
+              {{ 'office.stageTemplates.claimTotal' | translate: { total: total() } }}
+            </span>
+          </div>
+        </div>
+
+        <div class="of-card">
+          <div class="of-card-head"><h3>{{ 'office.stageTemplates.duties' | translate }}</h3></div>
+          <div class="of-editable-list">
+            @for (duty of template.duties; track duty.key; let i = $index) {
+              <div class="item">
+                <span class="idx">{{ i + 1 }}</span>
+                <textarea pTextarea class="grow w-full" rows="1" [autoResize]="true" [disabled]="locked()"
+                  [attr.aria-label]="('office.stageTemplates.duties' | translate) + ' ' + (i + 1)"
+                  [ngModel]="duty.duty" (ngModelChange)="updateDuty(duty, $event)"></textarea>
+                @if (!locked()) {
+                  <p-button icon="pi pi-trash" [text]="true" size="small" severity="danger" [ariaLabel]="'common.delete' | translate" (onClick)="removeDuty(duty)" />
+                }
+              </div>
+            } @empty {
+              <p class="of-empty">{{ 'office.stageTemplates.noDuties' | translate }}</p>
+            }
+            @if (!locked()) {
+              <div><p-button [label]="'office.stageTemplates.addDuty' | translate" icon="pi pi-plus" [text]="true" (onClick)="addDuty()" /></div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 lg:col-5">
+        <div class="of-card of-sticky">
+          <div class="of-card-head"><h3>{{ 'office.stageTemplates.stepSettings' | translate }}</h3></div>
+          @if (selected(); as step) {
+            <div class="flex flex-column gap-3">
+              <div class="of-field">
+                <label for="step-name">{{ 'office.stageTemplates.stepName' | translate }} <span class="req">*</span></label>
+                <input pInputText id="step-name" [ngModel]="step.name" (ngModelChange)="updateStep({ name: $event })" [disabled]="locked()"
+                  [attr.aria-invalid]="!!errors()?.steps?.[step.key]?.name" />
+                @if (errors()?.steps?.[step.key]?.name; as error) {
+                  <small class="field-error">{{ 'office.stageTemplates.errors.' + error | translate: { max: maxLength } }}</small>
+                }
+              </div>
+              <div class="of-field">
+                <label for="step-type">{{ 'office.stageTemplates.stepType' | translate }}</label>
+                <p-select id="step-type" [options]="stepTypes()" optionLabel="label" optionValue="value" styleClass="w-full"
+                  [ngModel]="step.type" (ngModelChange)="updateStep({ type: $event })" [disabled]="locked()" />
+              </div>
+              <div class="of-field">
+                <label for="step-claim">{{ 'office.stageTemplates.claimPercentage' | translate }}</label>
+                <p-inputnumber inputId="step-claim" [ngModel]="step.claimPercentage" (ngModelChange)="updateStep({ claimPercentage: $event })"
+                  [min]="0" [max]="100" [maxFractionDigits]="2" suffix="%" inputStyleClass="w-full" [disabled]="locked()" />
+                @if (errors()?.steps?.[step.key]?.claimPercentage) {
+                  <small class="field-error">{{ 'office.stageTemplates.errors.range' | translate }}</small>
+                }
+              </div>
+              <label class="toggle-row">{{ 'office.stageTemplates.allowSubcontractors' | translate }}
+                <p-toggleswitch [ngModel]="step.allowSubcontractors" (ngModelChange)="updateStep({ allowSubcontractors: $event })" [disabled]="locked()" /></label>
+              <label class="toggle-row">{{ 'office.stageTemplates.hasAttachments' | translate }}
+                <p-toggleswitch [ngModel]="step.hasAttachments" (ngModelChange)="updateStep({ hasAttachments: $event })" [disabled]="locked()" /></label>
+              <label class="toggle-row">{{ 'office.stageTemplates.allowReconciliationFile' | translate }}
+                <p-toggleswitch [ngModel]="step.allowReconciliationFile" (ngModelChange)="updateStep({ allowReconciliationFile: $event })" [disabled]="locked()" /></label>
+              <div class="of-field">
+                <label for="step-return">{{ 'office.stageTemplates.returnTo' | translate }}</label>
+                <p-select id="step-return" [options]="returnOptions()" optionLabel="label" optionValue="value" styleClass="w-full" [showClear]="true"
+                  [placeholder]="'office.stageTemplates.none' | translate" [disabled]="locked() || !step.id"
+                  [ngModel]="step.returnToStepId" (ngModelChange)="updateStep({ returnToStepId: $event ?? null })" />
+                @if (!step.id) { <span class="of-hint">{{ 'office.stageTemplates.returnToHint' | translate }}</span> }
+              </div>
+            </div>
+          } @else {
+            <p class="of-empty">{{ 'office.stageTemplates.pickStep' | translate }}</p>
+          }
+        </div>
+      </div>
+    </div>
+    } @else {
+    <div class="of-card flex flex-column gap-3" aria-busy="true">
+      <p-skeleton height="2.5rem" /><p-skeleton height="4rem" /><p-skeleton height="4rem" /><p-skeleton height="4rem" />
+    </div>
+    }
+  }
+</div>

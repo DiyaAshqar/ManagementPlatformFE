@@ -25,7 +25,7 @@ Guidance for Claude Code (and humans) working in this repository.
 
 The HTTP layer is **generated**, not hand-written.
 
-- Config: [src/nswag/nswag.json](src/nswag/nswag.json) — pulls `http://62.84.178.178:8102/swagger/all/swagger.json`
+- Config: [src/nswag/nswag.json](src/nswag/nswag.json). [scripts/generate-api.mts](scripts/generate-api.mts) downloads the `identity`, `construction` and `consultation` Swagger documents, merges them, then runs NSwag (needs `src/nswag/swagger-credentials.ts`).
 - Output: `src/nswag/api-client.ts` (one `XxxClient` class per controller, e.g. `ProjectClient`, `TaskClient`)
 - After the backend changes, run `npm run generate-api` and the typed clients/DTOs update automatically.
 - Clients are registered as providers in [src/app/app.config.ts](src/app/app.config.ts) and the base URL is bound to the `API_BASE_URL` token from `environment.nSwagUrl`.

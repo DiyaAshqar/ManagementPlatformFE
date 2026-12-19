@@ -5,6 +5,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageService } from '../../../core/services/language.service';
 import { UiTemplate } from '../template.directive';
 import { UiOverlayMotion } from '../overlay-motion';
 
@@ -48,6 +49,7 @@ function field(item: unknown, path: string): unknown {
 export class UiSelect implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  private readonly language = inject(LanguageService);
   private readonly uid = `ui-select-${++nextSelectId}`;
   private readonly templates = contentChildren(UiTemplate);
   private readonly control = viewChild<ElementRef<HTMLElement>>('control');
@@ -79,7 +81,8 @@ export class UiSelect implements ControlValueAccessor {
   readonly loading = input(false, { transform: booleanAttribute });
   readonly showHeader = input(true, { transform: booleanAttribute });
   readonly display = input('comma');
-  readonly maxSelectedLabels = input<number>();
+  /** As in PrimeNG: past this many choices the field shows a count instead of the names. */
+  readonly maxSelectedLabels = input<number | null | undefined>(3);
   readonly styleClass = input<string>();
   readonly panelStyle = input<Record<string, string | number>>();
   // This overlay attaches to the document, including callers that explicitly set appendTo="body".
@@ -130,7 +133,10 @@ export class UiSelect implements ControlValueAccessor {
   protected readonly selected = computed(() => this.groups().flatMap(group => group.options).filter(option => this.isSelected(option)));
   protected readonly hasValue = computed(() => this.multiple ? this.values().length > 0 : this.value() != null && this.value() !== '');
   protected readonly editableLabel = computed(() => this.selected()[0]?.label ?? String(this.value() ?? ''));
-  protected readonly selectedLabel = computed(() => this.selected().map(option => option.label).join(', '));
+  protected readonly selectedLabel = computed(() => {
+    const separator = this.language.currentLanguage().startsWith('ar') ? '، ' : ', ';
+    return this.selected().map(option => option.label).join(separator);
+  });
   protected readonly isEveryVisibleSelected = computed(() => {
     const options = this.visibleOptions().filter(option => !option.disabled);
     return options.length > 0 && options.every(option => this.isSelected(option));

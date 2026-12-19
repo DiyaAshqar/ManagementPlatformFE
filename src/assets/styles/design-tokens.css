@@ -42,6 +42,14 @@
   --color-cyan: #0891b2;
   --color-lime: #65a30d;
 
+  /* Business record statuses (quotations, claims, stages) */
+  --status-neutral: var(--color-gray-500);
+  --status-info: #0044ce;
+  --status-warning: #f9a601;
+  --status-success: #038838;
+  --status-danger: #b22223;
+  --status-muted: var(--color-gray-400);
+
   --brand-50: color-mix(in srgb, var(--brand-500) 6%, var(--color-white));
   --brand-100: color-mix(in srgb, var(--brand-500) 12%, var(--color-white));
   --brand-200: color-mix(in srgb, var(--brand-500) 24%, var(--color-white));
@@ -77,6 +85,11 @@
   --menu-item-active-icon-color: var(--text-color-secondary);
   --control-selected-background: var(--brand-50);
   --control-selected-text: var(--primary-color);
+  /* List options (select, multiselect), matching PrimeNG Aura's highlight tokens. */
+  --list-option-focus-background: var(--surface-hover);
+  --list-option-selected-background: var(--brand-50);
+  --list-option-selected-focus-background: var(--brand-100);
+  --list-option-selected-text: var(--brand-700);
   --control-button-primary: var(--brand-500);
   --control-button-primary-text: var(--primary-color-text);
   --control-button-info-text: var(--info-color);
@@ -193,6 +206,9 @@
   --menu-item-active-icon-color: var(--color-zinc-400);
   --control-selected-background: color-mix(in srgb, var(--brand-500) 24%, var(--surface-card));
   --control-selected-text: var(--brand-300);
+  --list-option-selected-background: color-mix(in srgb, var(--brand-400) 16%, transparent);
+  --list-option-selected-focus-background: color-mix(in srgb, var(--brand-400) 24%, transparent);
+  --list-option-selected-text: rgba(255, 255, 255, .87);
   --control-button-primary: var(--brand-400);
   --control-button-primary-text: var(--color-zinc-950);
   --control-button-info-text: color-mix(in srgb, var(--color-cyan) 70%, var(--color-white));

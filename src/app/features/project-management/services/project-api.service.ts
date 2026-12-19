@@ -24,7 +24,7 @@ export class ProjectApiService {
   }
 
   getAllProjects(pageNumber?: number, pageSize?: number, filterByTitle?: string): Observable<GetProjectDtoListPagedResponseResponse> {
-    return this.projectClient.getAllProjects(undefined, pageNumber, pageSize, filterByTitle);
+    return this.projectClient.getAllProjects(pageNumber, pageSize, filterByTitle, undefined, undefined, undefined, undefined, undefined);
   }
 
   getProjectById(id: number): Observable<GetProjectDtoResponse> {

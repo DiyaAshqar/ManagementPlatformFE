@@ -1,0 +1,60 @@
+import { OperatorFunction, map } from 'rxjs';
+
+/** The envelope every backend endpoint returns. */
+export interface ApiEnvelope<T> {
+  succeeded?: boolean;
+  message?: string;
+  errors?: string[];
+  data?: T;
+}
+
+/** Paged lists nest a page (itself shaped like an envelope) inside the envelope. */
+export interface ApiPage<T> {
+  data?: T[];
+  pageNumber?: number;
+  pageSize?: number;
+  totalRecords?: number;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  pageNumber: number;
+  pageSize: number;
+  totalRecords: number;
+}
+
+/** A request that reached the server but came back with `succeeded: false`. */
+export class ApiResponseError extends Error {
+  constructor(message: string | undefined, readonly errors: readonly string[] = []) {
+    super(message || errors[0] || 'The request did not succeed.');
+    this.name = 'ApiResponseError';
+  }
+}
+
+/** Emits `data`, or fails with ApiResponseError when the envelope is unsuccessful or empty. */
+export function unwrap<T>(): OperatorFunction<ApiEnvelope<T>, NonNullable<T>> {
+  return map((response) => readData(response));
+}
+
+/** Same as `unwrap` for paged lists, with every paging field filled in. */
+export function unwrapPaged<T>(): OperatorFunction<ApiEnvelope<ApiPage<T>>, PagedResult<T>> {
+  return map((response) => toPagedResult(readData(response)));
+}
+
+/** For pages that carry extra fields (e.g. the claims summary): `unwrap()` first, then read both. */
+export function toPagedResult<T>(page: ApiPage<T>): PagedResult<T> {
+  const items = page.data ?? [];
+  return {
+    items,
+    pageNumber: page.pageNumber ?? 1,
+    pageSize: page.pageSize ?? items.length,
+    totalRecords: page.totalRecords ?? items.length,
+  };
+}
+
+function readData<T>(response: ApiEnvelope<T>): NonNullable<T> {
+  if (!response?.succeeded || response.data === undefined || response.data === null) {
+    throw new ApiResponseError(response?.message, response?.errors);
+  }
+  return response.data;
+}

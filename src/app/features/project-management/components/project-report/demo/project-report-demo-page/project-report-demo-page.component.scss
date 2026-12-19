@@ -34,18 +34,32 @@
   border: 1px solid var(--surface-border);
   border-radius: 10px;
   background: var(--surface-card);
+  color: var(--text-color-secondary);
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s ease, opacity 0.15s ease;
-  opacity: 0.5;
-
-  &.selected {
-    opacity: 1;
-    border-color: var(--primary-color);
-  }
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 
   &:hover {
-    border-color: var(--primary-color);
+    border-color: var(--control-hover-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
+
+  // Off: plain and muted, without fading the whole card (unreadable on the dark theme).
+  &:not(.selected) .data-type-icon {
+    color: var(--text-color-secondary);
+    background: var(--surface-hover);
+  }
+
+  &.selected {
+    color: var(--text-color);
+    border-color: var(--brand-500);
+    background: var(--list-option-selected-background);
+
+    .data-type-subtitle { color: var(--control-selected-text); }
   }
 }
 
@@ -64,12 +78,12 @@
 .data-type-badge {
   font-weight: 700;
   font-size: 0.95rem;
+  color: inherit;
 }
 
 .data-type-subtitle {
   font-weight: 600;
   font-size: 0.8rem;
-  color: var(--primary-color);
 }
 
 .data-type-description {

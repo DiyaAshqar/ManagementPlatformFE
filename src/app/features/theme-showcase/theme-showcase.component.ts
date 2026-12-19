@@ -8,6 +8,8 @@ import { ChipModule } from 'primeng/chip';
 import { TagModule } from 'primeng/tag';
 import { DividerModule } from 'primeng/divider';
 import { BadgeModule } from 'primeng/badge';
+import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
+import { BUSINESS_ENUMS, StatusEnumName } from '../../shared/models/business-enums';
 
 @Component({
   selector: 'app-theme-showcase',
@@ -21,12 +23,16 @@ import { BadgeModule } from 'primeng/badge';
     ChipModule,
     TagModule,
     DividerModule,
-    BadgeModule
+    BadgeModule,
+    StatusBadgeComponent
   ],
   templateUrl: './theme-showcase.component.html',
   styleUrls: ['./theme-showcase.component.scss']
 })
 export class ThemeShowcaseComponent {
+  readonly statusGroups = (['quotationStatus', 'claimStatus', 'projectScopeStepStatus'] as const satisfies readonly StatusEnumName[])
+    .map((type) => ({ type, values: BUSINESS_ENUMS[type] }));
+
   colors = [
     { name: 'Primary', var: '--primary-color', class: 'primary' },
     { name: 'Primary Hover', var: '--primary-color-hover', class: 'primary-hover' },

@@ -89,6 +89,7 @@
           type="button"
           class="data-type-card"
           [class.selected]="isCardSelected(card.key)"
+          [attr.aria-pressed]="isCardSelected(card.key)"
           (click)="toggleCard(card.key)">
           <span class="data-type-icon" [style.--report-card-color]="card.color">
             <i class="pi" [class]="card.icon"></i>

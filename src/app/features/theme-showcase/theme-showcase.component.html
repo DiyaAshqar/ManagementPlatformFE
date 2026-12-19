@@ -106,6 +106,19 @@
         <p-divider></p-divider>
 
         <div class="tag-group">
+          <h4>Business statuses</h4>
+          @for (group of statusGroups; track group.type) {
+            <div class="tags">
+              @for (value of group.values; track value) {
+                <app-status-badge [type]="group.type" [value]="value" />
+              }
+            </div>
+          }
+        </div>
+
+        <p-divider></p-divider>
+
+        <div class="tag-group">
           <h4>Chips</h4>
           <div class="tags">
             <p-chip label="Primary" styleClass="custom-chip"></p-chip>

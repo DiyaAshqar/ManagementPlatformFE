@@ -2225,6 +2225,45 @@
     "unlockAccept": "نعم، فك القفل"
   },
   "office": {
+    "stageTemplates": {
+      "title": "قوالب المراحل",
+      "subtitle": "مراحل جاهزة لعروض الأسعار وشروط الدفع ونطاقات المشاريع.",
+      "new": "قالب جديد",
+      "name": "اسم القالب",
+      "stepsCount": "عدد المراحل",
+      "empty": "لا توجد قوالب بعد",
+      "listError": "تعذّر تحميل القوالب.",
+      "loadError": "تعذّر تحميل هذا القالب.",
+      "saveError": "لم يتم حفظ القالب. تعديلاتك ما زالت هنا ويمكنك المحاولة مرة أخرى.",
+      "locked": "يمكن حاليًا إعادة ترتيب مراحل القوالب المحفوظة فقط. سيتاح التعديل عندما يدعمه الخادم.",
+      "steps": "المراحل",
+      "stepsHint": "اسحب أو استخدم الأسهم للترتيب، واختر مرحلة لعرض إعداداتها.",
+      "unnamed": "مرحلة بدون اسم",
+      "moveUp": "نقل لأعلى",
+      "moveDown": "نقل لأسفل",
+      "noSteps": "لا توجد مراحل بعد",
+      "addStep": "إضافة مرحلة",
+      "claimTotal": "مجموع نسب المطالبات: {{total}}%",
+      "duties": "التزامات المكتب",
+      "noDuties": "لا توجد التزامات بعد",
+      "addDuty": "إضافة التزام",
+      "stepSettings": "إعدادات المرحلة",
+      "stepName": "اسم المرحلة",
+      "stepType": "النوع",
+      "claimPercentage": "نسبة المطالبة",
+      "allowSubcontractors": "السماح بمقاولين فرعيين",
+      "hasAttachments": "تحتوي على مرفقات",
+      "allowReconciliationFile": "السماح بملف إعادة التصديق",
+      "returnTo": "الرجوع إلى مرحلة",
+      "returnToHint": "يتاح بعد حفظ القالب.",
+      "none": "لا يوجد",
+      "pickStep": "اختر مرحلة",
+      "errors": {
+        "required": "هذا الحقل مطلوب.",
+        "tooLong": "الحد الأقصى {{max}} حرف.",
+        "range": "أدخل قيمة من 0 إلى 100."
+      }
+    },
     "currency": "د.أ",
     "common": {
       "all": "الكل",
@@ -2560,40 +2599,7 @@
       "mechanical": "ميكانيك"
     },
     "templates": {
-      "title": "قوالب المراحل (Stages Builder)",
-      "subtitle": "بناء مراحل كل نوع Scope. القالب يُنسخ للمشروع عند إضافة الـ Scope، ثم يمكن تعديله للمشروع وحده.",
-      "new": "قالب جديد",
-      "save": "حفظ القالب",
-      "list": "قوالب الـ Scopes",
-      "stagesCount": "{{n}} مراحل",
-      "unsaved": "غير محفوظ بعد",
-      "name": "اسم القالب",
-      "scopeName": "اسم الـ Scope الافتراضي",
-      "stagesOf": "مراحل القالب: {{name}}",
-      "stagesHint": "رتّب بالأسهم · اضغط على المرحلة لإعداداتها",
-      "claim": "مطالبة",
-      "obligations": "التزامات المكتب (المادة 3)",
-      "obligationsHint": "تُنسخ لعرض السعر عند اختيار هذا الـ Scope",
-      "stageSettings": "إعدادات المرحلة",
-      "stageName": "اسم المرحلة",
-      "stageType": "نوع المرحلة",
-      "claimPct": "نسبة المطالبة من قيمة الـ Scope",
-      "allowSubs": "تسمح بإضافة مقاولين فرعيين",
-      "requireAttachments": "تتطلب مرفقات قبل الإنهاء",
-      "allowRecertify": "تسمح بفتح ملف \"إعادة تصديق\"",
-      "returnTo": "يمكن الرجوع منها إلى",
-      "none": "لا يوجد",
-      "customFields": "حقول خاصة بالمرحلة",
-      "fieldLabel": "اسم الحقل",
-      "addField": "إضافة حقل",
-      "pickStage": "اختر مرحلة",
-      "delete": "حذف القالب",
-      "deleteTitle": "حذف القالب؟",
-      "deleteMsg": "المشاريع اللي بتستخدمه بتحتفظ بمراحلها.",
-      "unsavedTitle": "تجاهل التعديلات؟",
-      "unsavedMsg": "في تعديلات على هذا القالب ما انحفظت.",
-      "newName": "قالب جديد",
-      "newStage": "مرحلة {{n}}"
+      "stagesCount": "{{n}} مراحل"
     },
     "fieldTypes": {
       "text": "نص",
@@ -3056,6 +3062,87 @@
       "drawingExists": "في مخطط بنفس الرقم",
       "selectDrawings": "اختر المخططات اللي بدك تسلّمها",
       "nameRequired": "الاسم مطلوب"
+    }
+  },
+  "business": {
+    "currency": "د.أ",
+    "loadError": "تعذّر تحميل القائمة.",
+    "retry": "إعادة المحاولة",
+    "pdfUnavailable": "لا يوجد ملف PDF لهذا السجل.",
+    "confirm": {
+      "deleteTitle": "تأكيد الحذف",
+      "deleteMessage": "هل تريد حذف \"{{name}}\"؟ لا يمكن التراجع عن ذلك."
+    },
+    "enums": {
+      "quotationStatus": {
+        "draft": "مسودة",
+        "prepared": "جاهز",
+        "sent": "مُرسل",
+        "approved": "معتمد",
+        "rejected": "مرفوض",
+        "expired": "منتهي الصلاحية",
+        "superseded": "مُستبدل",
+        "changesRequested": "مطلوب تعديلات"
+      },
+      "quotationPaymentTrigger": {
+        "signing": "عند التوقيع",
+        "stageCompletion": "عند إنجاز المرحلة",
+        "manual": "يدوي"
+      },
+      "quotationPricingMethod": {
+        "pricePerSquareMeter": "سعر المتر المربع",
+        "fixedAmount": "مبلغ ثابت"
+      },
+      "quotationTermType": {
+        "clientTerm": "شرط على العميل",
+        "generalTerm": "شرط عام"
+      },
+      "templateStepType": {
+        "design": "تصميم",
+        "execution": "تنفيذ",
+        "licensing": "ترخيص"
+      },
+      "projectType": {
+        "construction": "إنشاءات",
+        "consultation": "استشارات"
+      },
+      "projectScopeStepStatus": {
+        "notStarted": "لم تبدأ",
+        "inProgress": "قيد التنفيذ",
+        "completed": "مكتملة"
+      },
+      "claimStatus": {
+        "scheduled": "مجدولة",
+        "due": "مستحقة",
+        "sent": "مُرسلة",
+        "partiallyPaid": "مدفوعة جزئيًا",
+        "paid": "مدفوعة",
+        "overdue": "متأخرة",
+        "cancelled": "ملغاة"
+      },
+      "claimType": {
+        "scheduledPayment": "دفعة مجدولة",
+        "additional": "إضافية"
+      },
+      "claimAdjustmentType": {
+        "areaDifference": "فرق مساحة",
+        "changeOrder": "أمر تغيير",
+        "discount": "خصم"
+      },
+      "responsibility": {
+        "internal": "داخلي",
+        "contractor": "المقاول",
+        "supplier": "المورّد",
+        "client": "العميل",
+        "consultant": "الاستشاري"
+      },
+      "engineeringType": {
+        "architecture": "معماري",
+        "civil": "مدني",
+        "electromechanical": "كهروميكانيك",
+        "electrical": "كهرباء",
+        "mechanical": "ميكانيك"
+      }
     }
   }
 }
