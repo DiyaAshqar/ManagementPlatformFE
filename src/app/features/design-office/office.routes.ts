@@ -1,4 +1,7 @@
-import { Routes } from '@angular/router';
+import { CanDeactivateFn, Routes } from '@angular/router';
+
+/** Asks before leaving a quotation form with unsaved changes. */
+const quoteFormGuard: CanDeactivateFn<{ canLeave(): Promise<boolean> }> = (form) => form.canLeave();
 
 /** Engineering Office module — lazy-loaded under /office. */
 export const OFFICE_ROUTES: Routes = [
@@ -42,10 +45,12 @@ export const OFFICE_ROUTES: Routes = [
   {
     path: 'quotes/new',
     loadComponent: () => import('./pages/quote-form/quote-form.component').then((m) => m.OfficeQuoteFormComponent),
+    canDeactivate: [quoteFormGuard],
   },
   {
     path: 'quotes/:id',
     loadComponent: () => import('./pages/quote-form/quote-form.component').then((m) => m.OfficeQuoteFormComponent),
+    canDeactivate: [quoteFormGuard],
   },
   {
     path: 'quotes/:id/preview',

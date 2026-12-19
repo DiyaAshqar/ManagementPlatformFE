@@ -1,372 +1,336 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { ConfirmationService } from 'primeng/api';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { InputTextModule } from 'primeng/inputtext';
+import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { TagModule } from 'primeng/tag';
-import { DialogModule } from 'primeng/dialog';
-import { TooltipModule } from 'primeng/tooltip';
+import { finalize } from 'rxjs';
 
-import { OfficeService } from '../../services/office.service';
-import { feeTotals, paymentsPctSum, round2, todayIso } from '../../services/office-calc';
-import { EditableListComponent } from '../../shared/editable-list.component';
-import { JodPipe, QUOTE_SEVERITY, fileNames } from '../../shared/office-ui';
-import { Client, PaymentTerm, ProjectType, Quote, QuoteContent, QuoteScope } from '../../models/office.models';
-import { DEFAULT_CLIENT_OBLIGATIONS, DEFAULT_GENERAL_TERMS, INTERIOR_OBLIGATIONS } from '../../data/office-seed';
+import { LookupType, QuotationPaymentTrigger, QuotationPricingMethod, QuotationTermType } from '../../../../../nswag/api-client';
+import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
+import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
+import { injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
+import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { ApiResponseError } from '../../../../shared/utils/api-response.util';
+import { QuotationApiService } from '../../services/quotation-api.service';
+import { TemplateApiService } from '../../services/template-api.service';
+import {
+  DEFAULT_CURRENCY,
+  EDITABLE_STATUSES,
+  PaymentDraft,
+  QuotationDraft,
+  QuotationErrors,
+  QuotationSection,
+  ScopeDraft,
+  ServerError,
+  TermDraft,
+  emptyDuty,
+  emptyPayment,
+  emptyQuotation,
+  emptyScope,
+  emptyStep,
+  emptyTerm,
+  errorSections,
+  linkableSteps,
+  paymentTotal,
+  quotationTotals,
+  readServerErrors,
+  scopeFromTemplate,
+  toCommand,
+  toDraft,
+  validate,
+} from './quotation-draft';
 
+const LIST_URL = '/office/quotes';
+
+/** Quotation form (ICON-46): create, edit, or read a quotation that can no longer change. */
 @Component({
   selector: 'app-office-quote-form',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, SelectModule, InputTextModule,
-    InputNumberModule, TextareaModule, ToggleSwitchModule, TagModule, DialogModule, TooltipModule,
-    EditableListComponent, JodPipe,
+    FormsModule, RouterLink, TranslatePipe, ButtonModule, DatePickerModule, InputNumberModule, InputTextModule, MessageModule,
+    SelectModule, SelectButtonModule, SkeletonModule, TextareaModule, ToggleSwitchModule, LoadErrorComponent, StatusBadgeComponent,
+    MoneyPipe,
   ],
   templateUrl: './quote-form.component.html',
+  styleUrl: './quote-form.component.scss',
 })
-export class OfficeQuoteFormComponent implements OnInit {
-  private readonly office = inject(OfficeService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly confirm = inject(ConfirmationService);
+export class OfficeQuoteFormComponent {
+  private readonly api = inject(QuotationApiService);
+  private readonly templatesApi = inject(TemplateApiService);
+  private readonly lookups = inject(LookupService);
+  private readonly confirm = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
+  private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly routeId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
-  readonly severity = QUOTE_SEVERITY;
-  readonly projectTypes: ProjectType[] = ['housing', 'villa', 'residentialBuilding', 'commercial'];
-  readonly clients = this.office.clients;
-  readonly contractTemplates = this.office.contractTemplates;
-  readonly templates = this.office.templates;
-  readonly settings = this.office.settings;
+  protected readonly Trigger = QuotationPaymentTrigger;
+  protected readonly Pricing = QuotationPricingMethod;
+  protected readonly TermType = QuotationTermType;
+  protected readonly triggerOptions = injectEnumOptions('quotationPaymentTrigger');
+  protected readonly pricingOptions = injectEnumOptions('quotationPricingMethod');
 
-  readonly quoteId = signal<string | null>(null);
-  readonly quote = computed<Quote | undefined>(() => this.office.quote(this.quoteId()));
-  readonly saving = signal(false);
+  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
+  private readonly currencies = rxResource({ loader: () => this.lookups.get([LookupType.Currency]) });
+  protected readonly templates = rxResource({ loader: () => this.templatesApi.list() });
 
-  model!: QuoteContent;
+  /** The form model is edited in place by the inputs; the getters below read it on every change detection. */
+  protected draft: QuotationDraft | null = null;
+  protected readonly loadFailed = signal(false);
+  protected readonly notFound = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly loadingTemplate = signal<number | null>(null);
+  protected submitted = false;
+  protected serverErrors: ServerError[] = [];
+  /** The command as last loaded or saved, to tell whether anything changed. */
+  private savedState = '';
+  private leaving = false;
 
-  // dialogs
-  clientDialog = false;
-  newClient: Omit<Client, 'id'> = { name: '' };
-  responseDialog: 'revisionRequested' | 'rejected' | null = null;
-  responseNote = '';
-  addScopeTemplate: string | null = null;
-
-  ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    const existing = id ? this.office.quote(id) : undefined;
-    if (existing) {
-      this.quoteId.set(existing.id);
-      this.model = this.contentOf(existing);
-    } else {
-      this.model = this.blank();
-      this.applyContractTemplate(this.contractTemplates()[0]?.id);
-    }
+  constructor() {
+    this.load();
   }
 
-  get locked(): boolean {
-    return this.quote()?.status === 'approved';
+  protected get isNew(): boolean {
+    return !this.routeId;
   }
 
-  get totals() {
-    return feeTotals(this.model.fees, this.model.land);
+  /** Only Draft and Changes requested quotations can change; others open read-only. */
+  protected get locked(): boolean {
+    const source = this.draft?.source;
+    return !!source && !EDITABLE_STATUSES.includes(source.status);
   }
 
-  get pctSum(): number {
-    return paymentsPctSum(this.model.payments);
+  protected get clientOptions(): { label: string; value: number }[] {
+    return (this.clients.value() ?? []).filter((client) => client.id != null)
+      .map((client) => ({ label: client.contactPerson?.trim() || `#${client.id}`, value: client.id! }));
   }
 
-  get firstPayment(): number {
-    const first = this.model.payments[0];
-    return first ? round2((this.totals.total * first.pct) / 100) : 0;
+  protected get currencyOptions(): { label: string; value: string }[] {
+    const names = (this.currencies.value()?.[LookupType.Currency] ?? []).map((currency) => currency.name).filter((name): name is string => !!name);
+    const current = this.draft?.financial.currencyCode;
+    return [...new Set([DEFAULT_CURRENCY, ...names, ...(current ? [current] : [])])].map((code) => ({ label: code, value: code }));
   }
 
-  get client(): Client | undefined {
-    return this.office.client(this.model.clientId);
+  protected get templateOptions(): { label: string; value: number }[] {
+    return (this.templates.value() ?? []).filter((template) => template.id != null)
+      .map((template) => ({ label: template.title || `#${template.id}`, value: template.id! }));
   }
 
-  amountOf(p: PaymentTerm): number {
-    return round2((this.totals.total * (Number(p.pct) || 0)) / 100);
+  /** The segmented control takes plain records. */
+  protected readonly pricingChoices = computed<Record<string, unknown>[]>(() =>
+    this.pricingOptions().map(({ label, value }) => ({ label, value })));
+
+  protected get totals() {
+    return quotationTotals(this.draft ?? emptyQuotation());
   }
 
-  /** Trigger options: signing, any stage of the chosen scopes, or a manual event. */
-  get triggerOptions(): { label: string; value: string }[] {
-    const opts = [{ label: this.translate.instant('office.quoteForm.onSigning'), value: 'signing' }];
-    for (const sc of this.model.scopes) {
-      const t = this.office.template(sc.templateId);
-      for (const st of t?.stages ?? []) {
-        const value = 'stage::' + st.name;
-        if (!opts.some((o) => o.value === value)) {
-          opts.push({ label: this.translate.instant('office.quoteForm.onStage', { stage: st.name }), value });
-        }
-      }
-    }
-    opts.push({ label: this.translate.instant('office.quoteForm.manualEvent'), value: 'manual' });
-    return opts;
+  protected get paymentSum(): number {
+    return this.draft ? paymentTotal(this.draft) : 0;
   }
 
-  triggerValue(p: PaymentTerm): string {
-    return p.trigger === 'stage' ? 'stage::' + p.stageName : p.trigger;
+  protected get stepOptions(): { label: string; value: number }[] {
+    return this.draft ? linkableSteps(this.draft).map((step) => ({ label: step.label, value: step.key })) : [];
   }
 
-  setTrigger(p: PaymentTerm, value: string): void {
-    if (value.startsWith('stage::')) {
-      p.trigger = 'stage';
-      p.stageName = value.slice(7);
-    } else {
-      p.trigger = value as PaymentTerm['trigger'];
-      p.stageName = undefined;
-    }
+  /** Errors stay hidden until the first save attempt, then update while typing. */
+  protected get errors(): QuotationErrors | null {
+    return this.draft && this.submitted ? validate(this.draft) : null;
   }
 
-  stagesOf(scope: QuoteScope): string {
-    return (this.office.template(scope.templateId)?.stages ?? []).map((s) => s.name.split(' (')[0]).join(' · ');
+  protected serverErrorsOf(section: QuotationSection): string[] {
+    return this.serverErrors.filter((error) => error.section === section).map((error) => error.message);
   }
 
-  // ─── Template / scopes ───────────────────────────────────────────────
+  protected termsOf(type: QuotationTermType): TermDraft[] {
+    return this.draft?.terms.filter((term) => term.type === type) ?? [];
+  }
 
-  onContractTemplateChange(id: string): void {
-    if (this.locked || id === this.model.contractTemplateId) return;
-    const prev = this.model.contractTemplateId;
-    this.model.contractTemplateId = id;
-    this.confirm.confirm({
-      header: this.translate.instant('office.quoteForm.applyTemplateTitle'),
-      message: this.translate.instant('office.quoteForm.applyTemplateMsg'),
-      icon: 'pi pi-info-circle',
-      accept: () => this.applyContractTemplate(id),
-      reject: () => (this.model.contractTemplateId = prev),
+  protected paymentAmount(payment: PaymentDraft): number {
+    return Math.round(this.totals.total * (payment.percentage ?? 0) * 10) / 1000;
+  }
+
+  // ─── Scopes ────────────────────────────────────────────────────────────────
+  protected addScope(): void {
+    this.draft!.scopes.push(emptyScope());
+  }
+
+  protected removeScope(scope: ScopeDraft): void {
+    const draft = this.draft!;
+    const removed = new Set(scope.steps.map((step) => step.key));
+    draft.scopes = draft.scopes.filter((item) => item !== scope);
+    draft.payments.forEach((payment) => { if (payment.stepKey != null && removed.has(payment.stepKey)) payment.stepKey = null; });
+  }
+
+  /** Replaces the scope's steps and office duties with the template's; they stay editable. */
+  protected applyTemplate(scope: ScopeDraft, templateId: number | null): void {
+    if (!templateId) return;
+    this.loadingTemplate.set(scope.key);
+    this.templatesApi.get(templateId).pipe(finalize(() => this.loadingTemplate.set(null))).subscribe({
+      next: (template) => {
+        const removed = new Set(scope.steps.map((step) => step.key));
+        Object.assign(scope, scopeFromTemplate(scope, template));
+        this.draft!.payments.forEach((payment) => { if (payment.stepKey != null && removed.has(payment.stepKey)) payment.stepKey = null; });
+      },
+      // Reported by the HTTP interceptors.
+      error: () => undefined,
     });
   }
 
-  applyContractTemplate(id: string | undefined): void {
-    const ct = this.contractTemplates().find((c) => c.id === id);
-    if (!ct) return;
-    this.model.contractTemplateId = ct.id;
-    this.model.title = ct.title;
-    this.model.scopes = ct.templateIds.map((tid) => this.scopeFromTemplate(tid)).filter((s): s is QuoteScope => !!s);
-    this.model.clientObligations = [...DEFAULT_CLIENT_OBLIGATIONS];
-    this.model.generalTerms = [...DEFAULT_GENERAL_TERMS];
-    this.model.fees.interiorOn = ct.hasInterior;
-    if (ct.hasInterior && !this.model.fees.interior) this.model.fees.interior = 2500;
-    if (!ct.templateIds.some((t) => t !== 'tpl-int')) {
-      this.model.fees.extMode = 'lump';
-      this.model.fees.extLump = 0;
-    }
-    this.model.payments = this.defaultPayments(ct.templateIds);
+  protected addStep(scope: ScopeDraft): void {
+    scope.steps.push(emptyStep());
   }
 
-  private scopeFromTemplate(templateId: string): QuoteScope | undefined {
-    const t = this.office.template(templateId);
-    if (!t) return undefined;
-    return {
-      id: this.office.newId('qs'),
-      templateId,
-      name: t.scopeName,
-      note: templateId === 'tpl-int' ? this.translate.instant('office.quoteForm.interiorNote', { area: this.model?.land?.interiorArea || 0 }) : undefined,
-      obligations: templateId === 'tpl-int' ? INTERIOR_OBLIGATIONS.map((o) => ({ ...o, sub: o.sub ? [...o.sub] : undefined })) : t.obligations.map((text) => ({ text })),
-    };
+  protected removeStep(scope: ScopeDraft, key: number): void {
+    scope.steps = scope.steps.filter((step) => step.key !== key);
+    this.draft!.payments.forEach((payment) => { if (payment.stepKey === key) payment.stepKey = null; });
   }
 
-  private defaultPayments(templateIds: string[]): PaymentTerm[] {
-    const t = (name: string, pct: number, trigger: PaymentTerm['trigger'], condition: string, stageName?: string): PaymentTerm =>
-      ({ id: this.office.newId('pt'), name, pct, trigger, condition, stageName });
-    const n = (k: string) => this.translate.instant('office.ordinals.' + k);
-    if (templateIds.includes('tpl-arch') && templateIds.includes('tpl-int')) {
-      return [
-        t(n('1'), 50, 'signing', this.translate.instant('office.quoteForm.condSigning')),
-        t(n('2'), 20, 'stage', this.translate.instant('office.quoteForm.condSyndicate'), 'ترخيص النقابة'),
-        t(n('3'), 20, 'stage', this.translate.instant('office.quoteForm.condInterior'), 'مخططات تنفيذية للداخلي'),
-        t(n('4'), 10, 'stage', this.translate.instant('office.quoteForm.condPermit'), 'أمانة عمّان / البلديات'),
-      ];
-    }
-    if (templateIds.includes('tpl-arch')) {
-      return [
-        t(n('1'), 40, 'signing', this.translate.instant('office.quoteForm.condSigning')),
-        t(n('2'), 30, 'stage', this.translate.instant('office.quoteForm.condSyndicate'), 'ترخيص النقابة'),
-        t(n('3'), 30, 'stage', this.translate.instant('office.quoteForm.condPermit'), 'أمانة عمّان / البلديات'),
-      ];
-    }
-    return [
-      t(n('1'), 50, 'signing', this.translate.instant('office.quoteForm.condSigning')),
-      t(n('2'), 50, 'manual', this.translate.instant('office.quoteForm.condDelivery')),
-    ];
+  protected addDuty(scope: ScopeDraft): void {
+    scope.duties.push(emptyDuty());
   }
 
-  addScope(): void {
-    if (!this.addScopeTemplate) return;
-    const s = this.scopeFromTemplate(this.addScopeTemplate);
-    if (s) this.model.scopes = [...this.model.scopes, s];
-    if (this.addScopeTemplate === 'tpl-int') this.model.fees.interiorOn = true;
-    this.addScopeTemplate = null;
+  protected removeDuty(scope: ScopeDraft, key: number): void {
+    scope.duties = scope.duties.filter((duty) => duty.key !== key);
   }
 
-  removeScope(i: number): void {
-    const removed = this.model.scopes[i];
-    this.model.scopes = this.model.scopes.filter((_, idx) => idx !== i);
-    if (removed.templateId === 'tpl-int') this.model.fees.interiorOn = false;
+  // ─── Terms and payments ───────────────────────────────────────────────────
+  protected addTerm(type: QuotationTermType): void {
+    this.draft!.terms.push(emptyTerm(type));
   }
 
-  scopeObligations(scope: QuoteScope): string[] {
-    return scope.obligations.map((o) => o.text);
+  protected removeTerm(term: TermDraft): void {
+    this.draft!.terms = this.draft!.terms.filter((item) => item !== term);
   }
 
-  setScopeObligations(scope: QuoteScope, texts: string[]): void {
-    scope.obligations = texts.map((text, i) => ({ text, sub: scope.obligations[i]?.text === text ? scope.obligations[i].sub : undefined }));
+  /** Moves a term past its neighbour of the same type. */
+  protected moveTerm(term: TermDraft, direction: -1 | 1): void {
+    const terms = this.draft!.terms;
+    const same = terms.filter((item) => item.type === term.type);
+    const neighbour = same[same.indexOf(term) + direction];
+    if (!neighbour) return;
+    const a = terms.indexOf(term);
+    const b = terms.indexOf(neighbour);
+    [terms[a], terms[b]] = [terms[b], terms[a]];
   }
 
-  addPayment(): void {
-    const idx = this.model.payments.length + 1;
-    this.model.payments = [...this.model.payments, {
-      id: this.office.newId('pt'),
-      name: this.translate.instant('office.ordinals.' + idx) || `#${idx}`,
-      pct: Math.max(0, round2(100 - this.pctSum)),
-      trigger: 'manual',
-      condition: '',
-    }];
+  protected addPayment(): void {
+    this.draft!.payments.push(emptyPayment());
   }
 
-  removePayment(i: number): void {
-    this.model.payments = this.model.payments.filter((_, idx) => idx !== i);
+  protected removePayment(payment: PaymentDraft): void {
+    this.draft!.payments = this.draft!.payments.filter((item) => item !== payment);
   }
 
-  addAttachments(event: Event): void {
-    this.model.attachments = [...this.model.attachments, ...fileNames(event)];
+  protected movePayment(payment: PaymentDraft, direction: -1 | 1): void {
+    const payments = this.draft!.payments;
+    const from = payments.indexOf(payment);
+    const to = from + direction;
+    if (to < 0 || to >= payments.length) return;
+    [payments[from], payments[to]] = [payments[to], payments[from]];
   }
 
-  removeAttachment(i: number): void {
-    this.model.attachments = this.model.attachments.filter((_, idx) => idx !== i);
+  protected setTrigger(payment: PaymentDraft, trigger: QuotationPaymentTrigger): void {
+    payment.trigger = trigger;
+    if (trigger !== QuotationPaymentTrigger.StageCompletion) payment.stepKey = null;
   }
 
-  // ─── Client ──────────────────────────────────────────────────────────
-
-  openClientDialog(): void {
-    this.newClient = { name: '', nationalId: '', phone: '', address: '', representative: '', representativeNationalId: '' };
-    this.clientDialog = true;
-  }
-
-  saveClient(): void {
-    if (!this.newClient.name.trim()) return;
-    this.office.addClient(this.newClient).subscribe((res) => {
-      if (res.succeeded && res.data) {
-        this.model.clientId = res.data.id;
-        this.clientDialog = false;
-      }
-    });
-  }
-
-  // ─── Save / workflow ─────────────────────────────────────────────────
-
-  save(send: boolean): void {
-    if (!this.model.clientId) {
-      this.confirm.confirm({
-        header: this.translate.instant('office.quoteForm.clientRequiredTitle'),
-        message: this.translate.instant('office.quoteForm.clientRequiredMsg'),
-        icon: 'pi pi-exclamation-circle',
-        rejectVisible: false,
-        acceptLabel: this.translate.instant('office.common.ok'),
-      });
+  // ─── Load and save ─────────────────────────────────────────────────────────
+  protected load(): void {
+    this.loadFailed.set(false);
+    this.notFound.set(false);
+    if (this.isNew) {
+      this.setDraft(emptyQuotation());
       return;
     }
-    this.saving.set(true);
-    this.office.saveQuote(this.model, this.quoteId(), send).subscribe((res) => {
-      this.saving.set(false);
-      if (res.succeeded && res.data && !this.quoteId()) {
-        this.quoteId.set(res.data.id);
-        this.router.navigate(['/office/quotes', res.data.id], { replaceUrl: true });
-      }
-    });
-  }
-
-  preview(): void {
-    const id = this.quoteId();
-    if (!id) return;
-    if (!this.locked) {
-      this.office.saveQuote(this.model, id, false).subscribe(() => this.router.navigate(['/office/quotes', id, 'preview']));
-    } else {
-      this.router.navigate(['/office/quotes', id, 'preview']);
+    const id = Number(this.routeId);
+    if (!Number.isInteger(id) || id <= 0) {
+      this.notFound.set(true);
+      return;
     }
-  }
-
-  newRevision(): void {
-    const id = this.quoteId();
-    if (!id) return;
-    this.office.saveQuote(this.model, id, false).subscribe((r) => {
-      if (!r.succeeded) return;
-      this.office.newQuoteRevision(id).subscribe((res) => {
-        if (res.succeeded && res.data) this.model = this.contentOf(res.data);
-      });
+    this.draft = null;
+    this.api.get(id).subscribe({
+      next: (quotation) => this.setDraft(toDraft(quotation)),
+      // The backend answers an unknown id with `succeeded: false`.
+      error: (error: unknown) => (error instanceof ApiResponseError ? this.notFound : this.loadFailed).set(true),
     });
   }
 
-  openResponse(kind: 'revisionRequested' | 'rejected'): void {
-    this.responseNote = '';
-    this.responseDialog = kind;
-  }
+  protected save(): void {
+    const draft = this.draft;
+    if (!draft || this.saving() || this.locked) return;
+    this.submitted = true;
+    this.serverErrors = [];
+    const errors = validate(draft);
+    if (errors) {
+      this.scrollTo(errorSections(errors)[0]);
+      return;
+    }
 
-  saveResponse(): void {
-    const id = this.quoteId();
-    if (!id || !this.responseDialog) return;
-    this.office.quoteResponse(id, this.responseDialog, this.responseNote).subscribe((res) => {
-      if (res.succeeded) this.responseDialog = null;
-    });
-  }
-
-  approve(): void {
-    const id = this.quoteId();
-    if (!id) return;
-    this.confirm.confirm({
-      header: this.translate.instant('office.quoteForm.approveTitle'),
-      message: this.translate.instant('office.quoteForm.approveMsg'),
-      icon: 'pi pi-check-circle',
-      accept: () => {
-        this.office.saveQuote(this.model, id, false).subscribe((r) => {
-          if (!r.succeeded) return;
-          this.office.approveQuote(id).subscribe((res) => {
-            if (res.succeeded) this.router.navigate(['/office/projects/new'], { queryParams: { quoteId: id } });
-          });
-        });
+    this.saving.set(true);
+    const command = toCommand(draft);
+    this.api.save(command).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: () => {
+        this.savedState = JSON.stringify(command.toJSON());
+        // Create answers `true` without the new id, so a new quotation goes back to the list.
+        if (this.isNew) {
+          this.leaving = true;
+          this.router.navigate([LIST_URL]);
+        } else {
+          this.load();
+        }
+      },
+      // The toast comes from the HTTP interceptors; field errors are also shown in their section.
+      error: (error: unknown) => {
+        this.serverErrors = readServerErrors(error);
+        if (this.serverErrors.length) this.scrollTo(this.serverErrors[0].section);
       },
     });
   }
 
-  goProject(): void {
-    const q = this.quote();
-    if (!q) return;
-    if (q.projectId) this.router.navigate(['/office/projects', q.projectId]);
-    else this.router.navigate(['/office/projects/new'], { queryParams: { quoteId: q.id } });
+  /** For the route's unsaved-changes guard. */
+  async canLeave(): Promise<boolean> {
+    if (this.leaving || !this.hasUnsavedChanges()) return true;
+    return this.confirm.irreversible({
+      title: this.translate.instant('office.quotationForm.leaveTitle'),
+      message: this.translate.instant('office.quotationForm.leaveMessage'),
+      acceptLabel: this.translate.instant('office.quotationForm.leave'),
+    });
   }
 
-  revLabel(rev: number): string {
-    return 'Rev ' + String(rev).padStart(2, '0');
+  hasUnsavedChanges(): boolean {
+    return !!this.draft && !this.locked && JSON.stringify(toCommand(this.draft).toJSON()) !== this.savedState;
   }
 
-  // ─── Helpers ─────────────────────────────────────────────────────────
-
-  private contentOf(q: Quote): QuoteContent {
-    const { id: _i, ref: _r, rev: _v, status: _s, revisions: _rv, projectId: _p, createdAt: _c, ...content } = structuredClone(q);
-    return content;
+  @HostListener('window:beforeunload', ['$event'])
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.leaving && this.hasUnsavedChanges()) event.preventDefault();
   }
 
-  private blank(): QuoteContent {
-    return {
-      contractTemplateId: '',
-      title: '',
-      date: todayIso(),
-      clientId: '',
-      land: { projectType: 'housing', plotNo: '', basin: '', lands: '', subdivision: '', landArea: 0, buildArea: 0, interiorArea: 0 },
-      scopes: [],
-      clientObligations: [],
-      generalTerms: [],
-      fees: { extMode: 'perSqm', rate: 4, extLump: 0, interior: 0, interiorOn: false },
-      payments: [],
-      internalNotes: '',
-      attachments: [],
-    };
+  private setDraft(draft: QuotationDraft): void {
+    this.draft = draft;
+    this.submitted = false;
+    this.serverErrors = [];
+    this.savedState = JSON.stringify(toCommand(draft).toJSON());
+  }
+
+  private scrollTo(section: QuotationSection | undefined): void {
+    if (!section) return;
+    // After the error messages have rendered.
+    setTimeout(() => {
+      const element = (this.host.nativeElement as HTMLElement).querySelector(`#quotation-${section}`);
+      element?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    });
   }
 }
