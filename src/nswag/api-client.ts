@@ -15409,7 +15409,7 @@ export interface IAttachmentDownloadFailureDto {
 }
 
 export class AttachmentDto implements IAttachmentDto {
-    id?: number;
+    id?: number | undefined;
     attachmentType?: AttachmentType;
     relationshipId?: number;
     fileName?: string | undefined;
@@ -15465,7 +15465,7 @@ export class AttachmentDto implements IAttachmentDto {
 }
 
 export interface IAttachmentDto {
-    id?: number;
+    id?: number | undefined;
     attachmentType?: AttachmentType;
     relationshipId?: number;
     fileName?: string | undefined;
@@ -19552,7 +19552,7 @@ export interface ICreateProjectWirCommand {
 }
 
 export class CreateQuotationCommand implements ICreateQuotationCommand {
-    id?: number;
+    id?: number | undefined;
     referenceNumber?: string | undefined;
     quotationDate?: Date;
     title?: string | undefined;
@@ -19670,7 +19670,7 @@ export class CreateQuotationCommand implements ICreateQuotationCommand {
 }
 
 export interface ICreateQuotationCommand {
-    id?: number;
+    id?: number | undefined;
     referenceNumber?: string | undefined;
     quotationDate?: Date;
     title?: string | undefined;
@@ -36266,7 +36266,7 @@ export interface IQuotationFinancialDetails {
 }
 
 export class QuotationFinancialDetailsDto implements IQuotationFinancialDetailsDto {
-    id?: number;
+    id?: number | undefined;
     pricingMethod?: QuotationPricingMethod;
     pricePerSquareMeter?: number | undefined;
     fixedExternalDesignFee?: number | undefined;
@@ -36334,7 +36334,7 @@ export class QuotationFinancialDetailsDto implements IQuotationFinancialDetailsD
 }
 
 export interface IQuotationFinancialDetailsDto {
-    id?: number;
+    id?: number | undefined;
     pricingMethod?: QuotationPricingMethod;
     pricePerSquareMeter?: number | undefined;
     fixedExternalDesignFee?: number | undefined;
@@ -36438,7 +36438,7 @@ export interface IQuotationLandInformation {
 }
 
 export class QuotationLandInformationDto implements IQuotationLandInformationDto {
-    id?: number;
+    id?: number | undefined;
     projectType?: string | undefined;
     plotNumber?: string | undefined;
     basinNumber?: string | undefined;
@@ -36500,7 +36500,7 @@ export class QuotationLandInformationDto implements IQuotationLandInformationDto
 }
 
 export interface IQuotationLandInformationDto {
-    id?: number;
+    id?: number | undefined;
     projectType?: string | undefined;
     plotNumber?: string | undefined;
     basinNumber?: string | undefined;
@@ -36521,8 +36521,8 @@ export class QuotationPaymentTerm implements IQuotationPaymentTerm {
     name?: string | undefined;
     percentage?: number;
     trigger?: QuotationPaymentTrigger;
-    templateStepId?: number | undefined;
-    templateStep?: TemplateStep;
+    quotationScopeStepId?: number | undefined;
+    quotationScopeStep?: QuotationScopeSteps;
     condition?: string | undefined;
     paymentOrder?: number;
 
@@ -36544,8 +36544,8 @@ export class QuotationPaymentTerm implements IQuotationPaymentTerm {
             this.name = _data["name"];
             this.percentage = _data["percentage"];
             this.trigger = _data["trigger"];
-            this.templateStepId = _data["templateStepId"];
-            this.templateStep = _data["templateStep"] ? TemplateStep.fromJS(_data["templateStep"]) : undefined as any;
+            this.quotationScopeStepId = _data["quotationScopeStepId"];
+            this.quotationScopeStep = _data["quotationScopeStep"] ? QuotationScopeSteps.fromJS(_data["quotationScopeStep"]) : undefined as any;
             this.condition = _data["condition"];
             this.paymentOrder = _data["paymentOrder"];
         }
@@ -36567,8 +36567,8 @@ export class QuotationPaymentTerm implements IQuotationPaymentTerm {
         data["name"] = this.name;
         data["percentage"] = this.percentage;
         data["trigger"] = this.trigger;
-        data["templateStepId"] = this.templateStepId;
-        data["templateStep"] = this.templateStep ? this.templateStep.toJSON() : undefined as any;
+        data["quotationScopeStepId"] = this.quotationScopeStepId;
+        data["quotationScopeStep"] = this.quotationScopeStep ? this.quotationScopeStep.toJSON() : undefined as any;
         data["condition"] = this.condition;
         data["paymentOrder"] = this.paymentOrder;
         return data;
@@ -36583,18 +36583,19 @@ export interface IQuotationPaymentTerm {
     name?: string | undefined;
     percentage?: number;
     trigger?: QuotationPaymentTrigger;
-    templateStepId?: number | undefined;
-    templateStep?: TemplateStep;
+    quotationScopeStepId?: number | undefined;
+    quotationScopeStep?: QuotationScopeSteps;
     condition?: string | undefined;
     paymentOrder?: number;
 }
 
 export class QuotationPaymentTermDto implements IQuotationPaymentTermDto {
-    id?: number;
+    id?: number | undefined;
     name?: string | undefined;
     percentage?: number;
     trigger?: QuotationPaymentTrigger;
-    templateStepId?: number | undefined;
+    quotationScopeStepId?: number | undefined;
+    stepKey?: number | undefined;
     condition?: string | undefined;
     paymentOrder?: number;
 
@@ -36613,7 +36614,8 @@ export class QuotationPaymentTermDto implements IQuotationPaymentTermDto {
             this.name = _data["name"];
             this.percentage = _data["percentage"];
             this.trigger = _data["trigger"];
-            this.templateStepId = _data["templateStepId"];
+            this.quotationScopeStepId = _data["quotationScopeStepId"];
+            this.stepKey = _data["stepKey"];
             this.condition = _data["condition"];
             this.paymentOrder = _data["paymentOrder"];
         }
@@ -36632,7 +36634,8 @@ export class QuotationPaymentTermDto implements IQuotationPaymentTermDto {
         data["name"] = this.name;
         data["percentage"] = this.percentage;
         data["trigger"] = this.trigger;
-        data["templateStepId"] = this.templateStepId;
+        data["quotationScopeStepId"] = this.quotationScopeStepId;
+        data["stepKey"] = this.stepKey;
         data["condition"] = this.condition;
         data["paymentOrder"] = this.paymentOrder;
         return data;
@@ -36640,11 +36643,12 @@ export class QuotationPaymentTermDto implements IQuotationPaymentTermDto {
 }
 
 export interface IQuotationPaymentTermDto {
-    id?: number;
+    id?: number | undefined;
     name?: string | undefined;
     percentage?: number;
     trigger?: QuotationPaymentTrigger;
-    templateStepId?: number | undefined;
+    quotationScopeStepId?: number | undefined;
+    stepKey?: number | undefined;
     condition?: string | undefined;
     paymentOrder?: number;
 }
@@ -36837,7 +36841,7 @@ export interface IQuotationScope {
 }
 
 export class QuotationScopeDto implements IQuotationScopeDto {
-    id?: number;
+    id?: number | undefined;
     name?: string | undefined;
     description?: string | undefined;
     steps?: QuotationScopeStepDto[] | undefined;
@@ -36897,7 +36901,7 @@ export class QuotationScopeDto implements IQuotationScopeDto {
 }
 
 export interface IQuotationScopeDto {
-    id?: number;
+    id?: number | undefined;
     name?: string | undefined;
     description?: string | undefined;
     steps?: QuotationScopeStepDto[] | undefined;
@@ -36961,7 +36965,7 @@ export interface IQuotationScopeOfficeDuty {
 }
 
 export class QuotationScopeOfficeDutyDto implements IQuotationScopeOfficeDutyDto {
-    id?: number;
+    id?: number | undefined;
     text?: string | undefined;
     displayOrder?: number;
 
@@ -36999,15 +37003,15 @@ export class QuotationScopeOfficeDutyDto implements IQuotationScopeOfficeDutyDto
 }
 
 export interface IQuotationScopeOfficeDutyDto {
-    id?: number;
+    id?: number | undefined;
     text?: string | undefined;
     displayOrder?: number;
 }
 
 export class QuotationScopeStepDto implements IQuotationScopeStepDto {
-    id?: number;
+    id?: number | undefined;
+    stepKey?: number | undefined;
     name?: string | undefined;
-    templateStepId?: number | undefined;
     displayOrder?: number;
 
     constructor(data?: IQuotationScopeStepDto) {
@@ -37022,8 +37026,8 @@ export class QuotationScopeStepDto implements IQuotationScopeStepDto {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.stepKey = _data["stepKey"];
             this.name = _data["name"];
-            this.templateStepId = _data["templateStepId"];
             this.displayOrder = _data["displayOrder"];
         }
     }
@@ -37038,17 +37042,17 @@ export class QuotationScopeStepDto implements IQuotationScopeStepDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["stepKey"] = this.stepKey;
         data["name"] = this.name;
-        data["templateStepId"] = this.templateStepId;
         data["displayOrder"] = this.displayOrder;
         return data;
     }
 }
 
 export interface IQuotationScopeStepDto {
-    id?: number;
+    id?: number | undefined;
+    stepKey?: number | undefined;
     name?: string | undefined;
-    templateStepId?: number | undefined;
     displayOrder?: number;
 }
 
@@ -37058,8 +37062,6 @@ export class QuotationScopeSteps implements IQuotationScopeSteps {
     name?: string | undefined;
     quotationScopeId?: number;
     quotationScope?: QuotationScope;
-    templateStepId?: number | undefined;
-    templateStep?: TemplateStep;
     displayOrder?: number;
 
     constructor(data?: IQuotationScopeSteps) {
@@ -37078,8 +37080,6 @@ export class QuotationScopeSteps implements IQuotationScopeSteps {
             this.name = _data["name"];
             this.quotationScopeId = _data["quotationScopeId"];
             this.quotationScope = _data["quotationScope"] ? QuotationScope.fromJS(_data["quotationScope"]) : undefined as any;
-            this.templateStepId = _data["templateStepId"];
-            this.templateStep = _data["templateStep"] ? TemplateStep.fromJS(_data["templateStep"]) : undefined as any;
             this.displayOrder = _data["displayOrder"];
         }
     }
@@ -37098,8 +37098,6 @@ export class QuotationScopeSteps implements IQuotationScopeSteps {
         data["name"] = this.name;
         data["quotationScopeId"] = this.quotationScopeId;
         data["quotationScope"] = this.quotationScope ? this.quotationScope.toJSON() : undefined as any;
-        data["templateStepId"] = this.templateStepId;
-        data["templateStep"] = this.templateStep ? this.templateStep.toJSON() : undefined as any;
         data["displayOrder"] = this.displayOrder;
         return data;
     }
@@ -37111,8 +37109,6 @@ export interface IQuotationScopeSteps {
     name?: string | undefined;
     quotationScopeId?: number;
     quotationScope?: QuotationScope;
-    templateStepId?: number | undefined;
-    templateStep?: TemplateStep;
     displayOrder?: number;
 }
 
@@ -37188,7 +37184,7 @@ export interface IQuotationTerm {
 }
 
 export class QuotationTermDto implements IQuotationTermDto {
-    id?: number;
+    id?: number | undefined;
     type?: QuotationTermType;
     text?: string | undefined;
     displayOrder?: number;
@@ -37229,7 +37225,7 @@ export class QuotationTermDto implements IQuotationTermDto {
 }
 
 export interface IQuotationTermDto {
-    id?: number;
+    id?: number | undefined;
     type?: QuotationTermType;
     text?: string | undefined;
     displayOrder?: number;
@@ -40798,70 +40794,6 @@ export interface ITaskType {
     projectScopeStepTasks?: ProjectScopeStepTask[] | undefined;
 }
 
-export class Template implements ITemplate {
-    id?: number;
-    title?: string | undefined;
-    templateSteps?: TemplateStep[] | undefined;
-    templateOfficeDuties?: TemplateOfficeDuty[] | undefined;
-
-    constructor(data?: ITemplate) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.title = _data["title"];
-            if (Array.isArray(_data["templateSteps"])) {
-                this.templateSteps = [] as any;
-                for (let item of _data["templateSteps"])
-                    this.templateSteps!.push(TemplateStep.fromJS(item));
-            }
-            if (Array.isArray(_data["templateOfficeDuties"])) {
-                this.templateOfficeDuties = [] as any;
-                for (let item of _data["templateOfficeDuties"])
-                    this.templateOfficeDuties!.push(TemplateOfficeDuty.fromJS(item));
-            }
-        }
-    }
-
-    static fromJS(data: any): Template {
-        data = typeof data === 'object' ? data : {};
-        let result = new Template();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["title"] = this.title;
-        if (Array.isArray(this.templateSteps)) {
-            data["templateSteps"] = [];
-            for (let item of this.templateSteps)
-                data["templateSteps"].push(item ? item.toJSON() : undefined as any);
-        }
-        if (Array.isArray(this.templateOfficeDuties)) {
-            data["templateOfficeDuties"] = [];
-            for (let item of this.templateOfficeDuties)
-                data["templateOfficeDuties"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
-}
-
-export interface ITemplate {
-    id?: number;
-    title?: string | undefined;
-    templateSteps?: TemplateStep[] | undefined;
-    templateOfficeDuties?: TemplateOfficeDuty[] | undefined;
-}
-
 export class TemplateDto implements ITemplateDto {
     id?: number;
     title?: string | undefined;
@@ -41046,56 +40978,8 @@ export interface ITemplateDtoResponse {
     data?: TemplateDto;
 }
 
-export class TemplateOfficeDuty implements ITemplateOfficeDuty {
-    id?: number;
-    templateId?: number;
-    template?: Template;
-    duty?: string | undefined;
-
-    constructor(data?: ITemplateOfficeDuty) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.templateId = _data["templateId"];
-            this.template = _data["template"] ? Template.fromJS(_data["template"]) : undefined as any;
-            this.duty = _data["duty"];
-        }
-    }
-
-    static fromJS(data: any): TemplateOfficeDuty {
-        data = typeof data === 'object' ? data : {};
-        let result = new TemplateOfficeDuty();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["templateId"] = this.templateId;
-        data["template"] = this.template ? this.template.toJSON() : undefined as any;
-        data["duty"] = this.duty;
-        return data;
-    }
-}
-
-export interface ITemplateOfficeDuty {
-    id?: number;
-    templateId?: number;
-    template?: Template;
-    duty?: string | undefined;
-}
-
 export class TemplateOfficeDutyDto implements ITemplateOfficeDutyDto {
-    id?: number;
+    id?: number | undefined;
     duty?: string | undefined;
 
     constructor(data?: ITemplateOfficeDutyDto) {
@@ -41130,92 +41014,12 @@ export class TemplateOfficeDutyDto implements ITemplateOfficeDutyDto {
 }
 
 export interface ITemplateOfficeDutyDto {
-    id?: number;
+    id?: number | undefined;
     duty?: string | undefined;
 }
 
-export class TemplateStep implements ITemplateStep {
-    id?: number;
-    templateId?: number;
-    displayOrder?: number;
-    template?: Template;
-    name?: string | undefined;
-    type?: TemplateStepType;
-    claimPercentage?: number;
-    allowSubcontractors?: boolean;
-    hasAttachments?: boolean;
-    allowReconciliationFile?: boolean;
-    returnToStepId?: number | undefined;
-    returnToTemplateStep?: TemplateStep;
-
-    constructor(data?: ITemplateStep) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.templateId = _data["templateId"];
-            this.displayOrder = _data["displayOrder"];
-            this.template = _data["template"] ? Template.fromJS(_data["template"]) : undefined as any;
-            this.name = _data["name"];
-            this.type = _data["type"];
-            this.claimPercentage = _data["claimPercentage"];
-            this.allowSubcontractors = _data["allowSubcontractors"];
-            this.hasAttachments = _data["hasAttachments"];
-            this.allowReconciliationFile = _data["allowReconciliationFile"];
-            this.returnToStepId = _data["returnToStepId"];
-            this.returnToTemplateStep = _data["returnToTemplateStep"] ? TemplateStep.fromJS(_data["returnToTemplateStep"]) : undefined as any;
-        }
-    }
-
-    static fromJS(data: any): TemplateStep {
-        data = typeof data === 'object' ? data : {};
-        let result = new TemplateStep();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["templateId"] = this.templateId;
-        data["displayOrder"] = this.displayOrder;
-        data["template"] = this.template ? this.template.toJSON() : undefined as any;
-        data["name"] = this.name;
-        data["type"] = this.type;
-        data["claimPercentage"] = this.claimPercentage;
-        data["allowSubcontractors"] = this.allowSubcontractors;
-        data["hasAttachments"] = this.hasAttachments;
-        data["allowReconciliationFile"] = this.allowReconciliationFile;
-        data["returnToStepId"] = this.returnToStepId;
-        data["returnToTemplateStep"] = this.returnToTemplateStep ? this.returnToTemplateStep.toJSON() : undefined as any;
-        return data;
-    }
-}
-
-export interface ITemplateStep {
-    id?: number;
-    templateId?: number;
-    displayOrder?: number;
-    template?: Template;
-    name?: string | undefined;
-    type?: TemplateStepType;
-    claimPercentage?: number;
-    allowSubcontractors?: boolean;
-    hasAttachments?: boolean;
-    allowReconciliationFile?: boolean;
-    returnToStepId?: number | undefined;
-    returnToTemplateStep?: TemplateStep;
-}
-
 export class TemplateStepDto implements ITemplateStepDto {
-    id?: number;
+    id?: number | undefined;
     displayOrder?: number;
     name?: string | undefined;
     type?: TemplateStepType;
@@ -41271,7 +41075,7 @@ export class TemplateStepDto implements ITemplateStepDto {
 }
 
 export interface ITemplateStepDto {
-    id?: number;
+    id?: number | undefined;
     displayOrder?: number;
     name?: string | undefined;
     type?: TemplateStepType;

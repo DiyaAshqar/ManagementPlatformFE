@@ -2614,13 +2614,21 @@
       "title": "Quotes",
       "subtitle": "The quote is the contract draft itself; it becomes a project once approved",
       "new": "New quote",
-      "searchPlaceholder": "Reference, client or plot…",
+      "searchPlaceholder": "Reference, title or client…",
       "contractType": "Contract type",
       "ref": "Reference",
       "land": "Land",
       "revision": "Revision",
       "openProject": "Open project",
-      "createProject": "Create project"
+      "createProject": "Create project",
+      "quoteTitle": "Title",
+      "quoteDate": "Quotation date",
+      "totalAmount": "Total amount",
+      "dateFrom": "Date from",
+      "dateTo": "Date to",
+      "noMatches": "No quotations match the filters",
+      "empty": "No quotations yet",
+      "listError": "Could not load the quotations."
     },
     "quoteStatus": {
       "draft": "Draft",

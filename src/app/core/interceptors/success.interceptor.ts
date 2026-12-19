@@ -126,6 +126,7 @@ function isSkippedUrl(request: HttpRequest<any>): boolean {
     '/api/Report/project-stages-summary',
     '/api/Report/main-contractor-report',
     '/api/Report/supplier-statement',
+    '/api/Quotations/GetAll',
   ];
 
   // Follow-up calls whose parent request already shows the success toast

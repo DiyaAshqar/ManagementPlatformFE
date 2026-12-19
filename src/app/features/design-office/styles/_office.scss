@@ -235,7 +235,11 @@
   flex-wrap: wrap;
 
   .of-grow { flex: 1; min-width: 200px; }
+  .quote-filter { width: 13rem; }
 }
+
+// Quotations register: keep the row actions on one line.
+.quote-actions { white-space: nowrap; }
 
 .of-field {
   display: flex;

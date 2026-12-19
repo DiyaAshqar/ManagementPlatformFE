@@ -2610,13 +2610,21 @@
       "title": "عروض الأسعار",
       "subtitle": "عرض السعر هو مسودة العقد نفسه، ويتحول لمشروع بعد الاعتماد",
       "new": "عرض سعر جديد",
-      "searchPlaceholder": "المرجع، العميل، رقم القطعة…",
+      "searchPlaceholder": "المرجع، العنوان أو العميل…",
       "contractType": "نوع العقد",
       "ref": "المرجع",
       "land": "الأرض",
       "revision": "المراجعة",
       "openProject": "فتح المشروع",
-      "createProject": "إنشاء المشروع"
+      "createProject": "إنشاء المشروع",
+      "quoteTitle": "العنوان",
+      "quoteDate": "تاريخ العرض",
+      "totalAmount": "المبلغ الإجمالي",
+      "dateFrom": "من تاريخ",
+      "dateTo": "إلى تاريخ",
+      "noMatches": "لا توجد عروض أسعار تطابق الفلاتر",
+      "empty": "لا توجد عروض أسعار بعد",
+      "listError": "تعذّر تحميل عروض الأسعار."
     },
     "quoteStatus": {
       "draft": "مسودة",
