@@ -25,7 +25,7 @@ export const environment = {
     enablePush: true,
     enableAnalytics: true,
     enableBeta: false,
-    // Keep off until POST /api/Template can update a template: today it fails with 500 and deletes the first step.
-    templateUpdate: false
+    // On by request, so the backend update bug stays visible. Set to false to make saved templates read-only again.
+    templateUpdate: true
   }
 };
