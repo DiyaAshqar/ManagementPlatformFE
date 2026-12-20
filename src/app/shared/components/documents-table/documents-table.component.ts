@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil, finalize, forkJoin } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -15,6 +15,10 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputTextModule } from 'primeng/inputtext';
 import { AttachmentType } from '../../../../nswag/api-client';
 import { AttachmentMetaData, AttachmentService } from '../../services/attachment.service';
+
+/** Matches the file input's accept list and the drop zone hint. */
+const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'xls', 'xlsx', 'csv'];
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 export interface UploadedFile {
   name: string;
@@ -55,6 +59,7 @@ export class DocumentsTableComponent implements OnInit, OnDestroy {
 
   private attachmentService = inject(AttachmentService);
   private messageService = inject(MessageService);
+  private translate = inject(TranslateService);
   private confirmationService = inject(ConfirmationService);
   private sanitizer = inject(DomSanitizer);
 
@@ -136,7 +141,25 @@ export class DocumentsTableComponent implements OnInit, OnDestroy {
     if (event.dataTransfer?.files) this.addFiles(Array.from(event.dataTransfer.files));
   }
 
-  private addFiles(files: File[]): void {
+  private addFiles(picked: File[]): void {
+    // The file picker filters by type, but drag and drop does not, so check both here.
+    const files = picked.filter((f) => {
+      const extension = f.name.split('.').pop()?.toLowerCase() ?? '';
+      const reason = !ALLOWED_EXTENSIONS.includes(extension)
+        ? 'documentsTable.rejectedType'
+        : f.size > MAX_FILE_SIZE
+          ? 'documentsTable.rejectedSize'
+          : null;
+      if (reason) {
+        this.messageService.add({
+          severity: 'warn',
+          summary: this.translate.instant('documentsTable.rejectedTitle'),
+          detail: this.translate.instant(reason, { name: f.name }),
+          life: 5000,
+        });
+      }
+      return !reason;
+    });
     const newFiles: UploadedFile[] = files.map((f) => ({
       name: f.name,
       displayName: '',

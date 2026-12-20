@@ -1,0 +1,253 @@
+<div class="of-page">
+  <div class="of-breadcrumb">
+    <a routerLink="/office/quotes">{{ 'office.quotes.title' | translate }}</a>
+    <span class="sep">/</span>
+    <span>{{ quotation()?.referenceNumber || '…' }}</span>
+  </div>
+
+  @if (notFound()) {
+    <div class="of-card of-empty">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <p>{{ 'office.quotationForm.notFound' | translate }}</p>
+      <p-button [label]="'office.quotationForm.backToList' | translate" icon="pi pi-arrow-left" [outlined]="true" routerLink="/office/quotes" />
+    </div>
+  } @else if (loadFailed()) {
+    <div class="of-card">
+      <app-load-error [message]="'office.quotationForm.loadError' | translate" (retry)="load()" />
+    </div>
+  } @else if (quotation()) {
+  @if (quotation(); as q) {
+    <div class="of-header">
+      <div class="of-header-left">
+        <div class="of-header-icon"><i class="pi pi-file" aria-hidden="true"></i></div>
+        <div>
+          <h1 class="of-title quote-title">
+            {{ q.title || q.referenceNumber }}
+            <app-status-badge type="quotationStatus" [value]="q.status" />
+            <span class="quote-revision">{{ 'office.quotes.revision' | translate }} {{ q.revisionNumber ?? 0 }}</span>
+          </h1>
+          <p class="of-subtitle">{{ q.referenceNumber }} · {{ clientName() }}</p>
+        </div>
+      </div>
+      <div class="of-actions">
+        <p-button [label]="'office.quotationDetails.previewPdf' | translate" icon="pi pi-eye" [outlined]="true"
+          [loading]="pdf.isBusy(pdfKey())" (onClick)="openPdf()" />
+        <p-button [label]="'office.quotationDetails.downloadPdf' | translate" icon="pi pi-download" [outlined]="true"
+          [disabled]="pdf.isBusy(pdfKey())" (onClick)="downloadPdf()" />
+        @if (canEdit()) {
+          <p-button [label]="'common.edit' | translate" icon="pi pi-pencil" [outlined]="true" [routerLink]="['/office/quotes', q.id]" />
+        }
+      </div>
+    </div>
+
+    <div class="of-layout">
+      <div class="of-col">
+        <!-- Details -->
+        <section class="of-card" id="quotation-header">
+          <div class="of-card-head"><h3>{{ 'office.quotationForm.header' | translate }}</h3></div>
+          <div class="of-kv">
+            <div><div class="k">{{ 'office.quotes.ref' | translate }}</div><div class="v">{{ q.referenceNumber || '—' }}</div></div>
+            <div><div class="k">{{ 'office.common.client' | translate }}</div><div class="v">{{ clientName() }}</div></div>
+            <div><div class="k">{{ 'office.quotes.quoteDate' | translate }}</div><div class="v">{{ q.quotationDate | businessDate }}</div></div>
+            <div><div class="k">{{ 'office.quotationForm.validUntil' | translate }}</div><div class="v">{{ q.validUntil | businessDate }}</div></div>
+          </div>
+          @if (q.clientResponseNote) {
+            <div class="of-note mt-3" data-note="client"><i class="pi pi-comment" aria-hidden="true"></i>
+              <span><strong>{{ 'office.quotationDetails.clientResponse' | translate }}:</strong> {{ q.clientResponseNote }}</span></div>
+          }
+          @if (q.revisionNotes) {
+            <div class="of-note mt-3" data-note="revision"><i class="pi pi-history" aria-hidden="true"></i>
+              <span><strong>{{ 'office.quotationDetails.revisionNotes' | translate }}:</strong> {{ q.revisionNotes }}</span></div>
+          }
+          @if (q.internalNotes) {
+            <div class="mt-3"><div class="of-small of-muted">{{ 'office.quoteForm.internalNotes' | translate }}</div>
+              <p class="quote-text">{{ q.internalNotes }}</p></div>
+          }
+        </section>
+
+        <!-- Land -->
+        @if (q.landInformation; as land) {
+          <section class="of-card">
+            <div class="of-card-head"><h3>{{ 'office.quotationForm.land' | translate }}</h3></div>
+            <div class="of-kv">
+              <div><div class="k">{{ 'office.quotes.contractType' | translate }}</div><div class="v">{{ land.projectType || '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.plotNo' | translate }}</div><div class="v">{{ land.plotNumber || '—' }}</div></div>
+              <div><div class="k">{{ 'office.quotationForm.basinNumber' | translate }}</div><div class="v">{{ land.basinNumber || '—' }}</div></div>
+              <div><div class="k">{{ 'office.quotationForm.basinName' | translate }}</div><div class="v">{{ land.basinName || '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.lands' | translate }}</div><div class="v">{{ land.landsInformation || '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.subdivision' | translate }}</div><div class="v">{{ land.subdivisionInformation || '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.landArea' | translate }}</div><div class="v of-num">{{ land.landArea ?? '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.buildArea' | translate }}</div><div class="v of-num">{{ land.initialBuildingArea ?? '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.interiorArea' | translate }}</div><div class="v of-num">{{ land.interiorDesignArea ?? '—' }}</div></div>
+              <div><div class="k">{{ 'office.land.finalBuildArea' | translate }}</div><div class="v of-num">{{ land.finalBuildingArea ?? '—' }}</div></div>
+            </div>
+          </section>
+        }
+
+        <!-- Scopes -->
+        <section class="of-card">
+          <div class="of-card-head"><h3>{{ 'office.quotationForm.scopes' | translate }}</h3></div>
+          @for (scope of scopes(); track $index) {
+            <div class="quote-sub-card mb-3">
+              <div class="of-strong">{{ scope.name || '—' }}</div>
+              @if (scope.description) { <p class="quote-text of-muted">{{ scope.description }}</p> }
+              <div class="quote-columns">
+                <div>
+                  <h4 class="quote-list-title">{{ 'office.quotationForm.steps' | translate }}</h4>
+                  <ol class="quote-read-list">@for (step of scope.steps; track $index) { <li>{{ step.name }}</li> } @empty { <li class="of-muted">—</li> }</ol>
+                </div>
+                <div>
+                  <h4 class="quote-list-title">{{ 'office.quotationForm.officeDuties' | translate }}</h4>
+                  <ol class="quote-read-list">@for (duty of scope.officeDuties; track $index) { <li>{{ duty.text }}</li> } @empty { <li class="of-muted">—</li> }</ol>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <p class="of-empty">{{ 'office.common.noData' | translate }}</p>
+          }
+        </section>
+
+        <!-- Financial -->
+        @if (q.financialDetails; as fin) {
+          <section class="of-card">
+            <div class="of-card-head"><h3>{{ 'office.quotationForm.financial' | translate }}</h3></div>
+            <div class="of-kv mb-3">
+              <div><div class="k">{{ 'office.quotationForm.pricingMethod' | translate }}</div><div class="v">{{ fin.pricingMethod | enumLabel: 'quotationPricingMethod' }}</div></div>
+              @if (fin.pricingMethod === 'pricePerSquareMeter') {
+                <div><div class="k">{{ 'office.quotationForm.pricePerSquareMeter' | translate }}</div><div class="v of-num">{{ fin.pricePerSquareMeter | money: currency() }}</div></div>
+                <div><div class="k">{{ 'office.quotationForm.pricedArea' | translate }}</div><div class="v of-num">{{ fin.pricedArea ?? '—' }}</div></div>
+              } @else {
+                <div><div class="k">{{ 'office.quotationForm.fixedExternalDesignFee' | translate }}</div><div class="v of-num">{{ fin.fixedExternalDesignFee | money: currency() }}</div></div>
+              }
+              <div><div class="k">{{ 'office.quotationForm.externalLicensingFee' | translate }}</div><div class="v of-num">{{ fin.externalLicensingFee | money: currency() }}</div></div>
+              <div><div class="k">{{ 'office.quotationForm.interiorDesignFee' | translate }}</div>
+                <div class="v of-num">{{ fin.interiorDesignIncluded ? (fin.interiorDesignFee | money: currency()) : ('office.quotationDetails.notIncluded' | translate) }}</div></div>
+            </div>
+            <div class="of-rows">
+              <div class="row"><span>{{ 'office.quotationForm.subtotal' | translate }}</span><span class="of-num">{{ fin.subtotal | money: currency() }}</span></div>
+              <div class="row"><span>{{ 'office.quotationForm.discount' | translate }}</span><span class="of-num">{{ fin.discountAmount ?? 0 | money: currency() }}</span></div>
+              <div class="row"><span>{{ 'office.quotationForm.tax' | translate }}</span><span class="of-num">{{ fin.taxAmount ?? 0 | money: currency() }}</span></div>
+              <div class="row total"><span>{{ 'office.quotes.totalAmount' | translate }}</span><span class="of-num" data-total="total">{{ fin.totalAmount | money: currency() }}</span></div>
+            </div>
+          </section>
+        }
+
+        <!-- Terms -->
+        <section class="of-card">
+          <div class="of-card-head"><h3>{{ 'office.quotationForm.terms' | translate }}</h3></div>
+          @for (type of [TermType.ClientTerm, TermType.GeneralTerm]; track type) {
+            <h4 class="quote-list-title">{{ 'office.quotationForm.' + type + 's' | translate }}</h4>
+            <ol class="quote-read-list">@for (term of termsOf(type); track $index) { <li>{{ term.text }}</li> } @empty { <li class="of-muted">—</li> }</ol>
+          }
+        </section>
+
+        <!-- Payments -->
+        <section class="of-card">
+          <div class="of-card-head"><h3>{{ 'office.quotationForm.payments' | translate }}</h3></div>
+          <div class="of-rows">
+            @for (payment of payments(); track $index) {
+              <div class="row quote-payment-row">
+                <div>
+                  <div class="of-strong">{{ payment.name }} · {{ payment.percentage }}%</div>
+                  <div class="of-small of-muted">
+                    {{ payment.trigger | enumLabel: 'quotationPaymentTrigger' }}
+                    @if (payment.quotationScopeStepId && stepNames().get(payment.quotationScopeStepId); as step) { · {{ step }} }
+                  </div>
+                  @if (payment.condition) { <div class="of-small of-muted">{{ payment.condition }}</div> }
+                </div>
+                <span class="of-num">{{ paymentAmount(payment.percentage) | money: currency() }}</span>
+              </div>
+            } @empty {
+              <p class="of-empty">{{ 'office.common.noData' | translate }}</p>
+            }
+          </div>
+        </section>
+
+        <!-- Attachments -->
+        <section class="of-card" id="quotation-attachments">
+          <div class="of-card-head"><h3>{{ 'office.quotationDetails.attachments' | translate }}</h3></div>
+          @if (q.id) {
+            <app-documents-table [attachmentType]="attachmentType" [relationshipId]="q.id" [contextLabel]="q.referenceNumber || ''" />
+          }
+        </section>
+      </div>
+
+      <!-- Side: actions and revisions -->
+      <div class="of-col of-sticky">
+        <div class="of-card" id="quotation-actions">
+          <div class="of-card-head"><h3>{{ 'office.quotationDetails.actions' | translate }}</h3></div>
+          <div class="flex flex-column gap-2">
+            @for (status of statusActions(); track status) {
+              <p-button styleClass="w-full" [attr.data-status]="status" [label]="'office.quotationDetails.to.' + status | translate"
+                [icon]="'pi ' + (status === 'approved' ? 'pi-check' : status === 'rejected' ? 'pi-times' : status === 'sent' ? 'pi-send' : status === 'prepared' ? 'pi-file-check' : status === 'expired' ? 'pi-clock' : 'pi-replay')"
+                [severity]="status === 'rejected' ? 'danger' : status === 'approved' ? 'success' : undefined"
+                [outlined]="status !== 'sent' && status !== 'approved'" [disabled]="!!busy()" (onClick)="openStatus(status)" />
+            }
+            @if (canRevise()) {
+              <p-button styleClass="w-full" data-action="revision" icon="pi pi-copy" [label]="'office.quotationDetails.createRevision' | translate"
+                [loading]="busy() === 'revision'" [disabled]="!!busy()" (onClick)="createRevision()" />
+            }
+            @if (canConvert()) {
+              <p-button styleClass="w-full" data-action="convert" icon="pi pi-briefcase" severity="success" [label]="'office.quotationDetails.convert' | translate"
+                [loading]="busy() === 'convert'" [disabled]="!!busy()" (onClick)="convert()" />
+            }
+            @if (!statusActions().length && !canRevise() && !canConvert()) {
+              <p class="of-small of-muted m-0">{{ 'office.quotationDetails.noActions' | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="of-card" id="quotation-revisions">
+          <div class="of-card-head"><h3>{{ 'office.quoteForm.revisions' | translate }}</h3></div>
+          <div class="of-timeline">
+            @for (revision of revisions(); track revision.id) {
+              <div class="ev" [class.now]="revision.id === q.id" [class.done]="revision.id !== q.id">
+                <span class="dot"></span>
+                <div>
+                  <div class="t quote-rev-head">
+                    @if (revision.id === q.id) {
+                      <span>{{ 'office.quotationDetails.revisionNo' | translate: { n: revision.revisionNumber ?? 0 } }}</span>
+                    } @else {
+                      <a class="of-link" [routerLink]="['/office/quotes', revision.id, 'preview']">{{ 'office.quotationDetails.revisionNo' | translate: { n: revision.revisionNumber ?? 0 } }}</a>
+                    }
+                    <app-status-badge type="quotationStatus" [value]="revision.status" />
+                  </div>
+                  <div class="d">{{ (revision.revisionDate ?? revision.quotationDate) | businessDate }}</div>
+                  @if (revision.revisionNotes) { <div class="d">{{ revision.revisionNotes }}</div> }
+                  <div class="quote-rev-pdf">
+                    <p-button icon="pi pi-eye" [text]="true" size="small" [label]="'office.quotationDetails.pdf' | translate"
+                      [loading]="pdf.isBusy(pdfKey(revision.revisionNumber ?? 0))" (onClick)="openPdf(revision.revisionNumber ?? 0)" />
+                    <p-button icon="pi pi-download" [text]="true" size="small" [ariaLabel]="'office.quotationDetails.downloadPdf' | translate"
+                      [disabled]="pdf.isBusy(pdfKey(revision.revisionNumber ?? 0))" (onClick)="downloadPdf(revision.revisionNumber ?? 0)" />
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status dialog -->
+    <p-dialog [visible]="!!pendingStatus()" (visibleChange)="!$event && closeStatus()" [modal]="true" [draggable]="false"
+      [style]="{ width: '30rem', maxWidth: '95vw' }" [header]="pendingStatus() ? ('office.quotationDetails.to.' + pendingStatus() | translate) : ''">
+      <p class="mt-0 mb-3">{{ 'office.quotationDetails.confirm.' + pendingStatus() | translate: { ref: q.referenceNumber } }}</p>
+      <label for="status-note" class="block mb-2 of-small">
+        {{ (isClientResponse() ? 'office.quotationDetails.clientResponse' : 'office.quotationDetails.revisionNotes') | translate }}
+        <span class="of-muted">({{ 'office.quotationDetails.optional' | translate }})</span>
+      </label>
+      <textarea pTextarea id="status-note" rows="3" class="w-full" [(ngModel)]="note"
+        [placeholder]="(isClientResponse() ? 'office.quoteForm.clientNotePh' : 'office.quotationDetails.revisionNotesPh') | translate"></textarea>
+      <ng-template pTemplate="footer">
+        <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="busy() === 'status'" (onClick)="closeStatus()" />
+        <p-button data-action="submit-status" [label]="'office.common.ok' | translate" icon="pi pi-check" [loading]="busy() === 'status'" (onClick)="submitStatus()" />
+      </ng-template>
+    </p-dialog>
+  }
+  } @else {
+    <div class="of-card flex flex-column gap-3" aria-busy="true">
+      <p-skeleton height="2.5rem" width="40%" />
+      @for (row of [1, 2, 3, 4]; track row) { <p-skeleton height="3rem" /> }
+    </div>
+  }
+</div>

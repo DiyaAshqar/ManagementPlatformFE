@@ -54,7 +54,7 @@ export const OFFICE_ROUTES: Routes = [
   },
   {
     path: 'quotes/:id/preview',
-    loadComponent: () => import('./pages/quote-preview/quote-preview.component').then((m) => m.OfficeQuotePreviewComponent),
+    loadComponent: () => import('./pages/quote-details/quote-details.component').then((m) => m.OfficeQuoteDetailsComponent),
   },
   {
     path: 'stage-templates',

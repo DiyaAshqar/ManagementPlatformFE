@@ -1346,6 +1346,9 @@
     }
   },
   "documentsTable": {
+    "rejectedTitle": "File not added",
+    "rejectedType": "\"{{name}}\" is not a supported file type.",
+    "rejectedSize": "\"{{name}}\" is larger than 50 MB.",
     "totalDocuments": "Total Documents",
     "uploadDocument": "Upload Document",
     "noDocuments": "No documents yet",
@@ -3131,6 +3134,40 @@
         "negative": "Amounts cannot be negative.",
         "percentRange": "Between 0 and 100",
         "paymentTotal": "Payment percentages must add up to exactly 100% (now {{sum}}%)."
+      }
+    },
+    "quotationDetails": {
+      "previewPdf": "Preview PDF",
+      "downloadPdf": "Download PDF",
+      "pdf": "PDF",
+      "clientResponse": "Client response",
+      "revisionNotes": "Revision notes",
+      "revisionNotesPh": "What changed in this revision?",
+      "notIncluded": "Not included",
+      "attachments": "Attachments",
+      "actions": "Actions",
+      "noActions": "No actions for this status.",
+      "createRevision": "Create revision",
+      "revisionNo": "Revision {{n}}",
+      "optional": "optional",
+      "convert": "Convert to project",
+      "convertTitle": "Convert to a project?",
+      "convertMessage": "A project will be created from quotation \"{{ref}}\". This cannot be undone.",
+      "to": {
+        "prepared": "Mark as prepared",
+        "expired": "Mark as expired",
+        "sent": "Mark as sent",
+        "approved": "Client approved",
+        "rejected": "Client rejected",
+        "changesRequested": "Client requested changes"
+      },
+      "confirm": {
+        "prepared": "Quotation \"{{ref}}\" will be marked as prepared and ready to send.",
+        "expired": "Quotation \"{{ref}}\" will be marked as expired. You can then create a revision.",
+        "sent": "Quotation \"{{ref}}\" will be marked as sent to the client.",
+        "approved": "Quotation \"{{ref}}\" will be marked as approved. It can then be converted to a project.",
+        "rejected": "Quotation \"{{ref}}\" will be marked as rejected.",
+        "changesRequested": "Quotation \"{{ref}}\" will be marked as needing changes. You can then create a revision."
       }
     }
   },
