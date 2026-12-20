@@ -1,0 +1,196 @@
+<p-dialog [visible]="true" (visibleChange)="!$event && close()" [modal]="true" [draggable]="false"
+  [style]="{ width: '52rem', maxWidth: '96vw' }"
+  [header]="(form().id ? 'office.stageBoard.editTask' : 'office.stageBoard.newTask') | translate">
+  @let f = form();
+  <div class="flex flex-column gap-3" id="task-form">
+    <div class="of-field">
+      <label for="task-title">{{ 'office.stageBoard.title' | translate }} *</label>
+      <input pInputText id="task-title" [ngModel]="f.title" (ngModelChange)="patch({ title: $event })"
+        [class.ng-invalid]="fieldErrors('title').length" [class.ng-dirty]="fieldErrors('title').length" />
+      @for (message of fieldErrors('title'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+    </div>
+    <div class="of-field">
+      <label for="task-description">{{ 'office.stageBoard.description' | translate }}</label>
+      <textarea pTextarea id="task-description" rows="2" [ngModel]="f.description" (ngModelChange)="patch({ description: $event })"></textarea>
+    </div>
+
+    <div class="task-grid">
+      <div class="of-field">
+        <label for="task-assignee">{{ 'office.stageBoard.assignee' | translate }}</label>
+        <p-select inputId="task-assignee" [options]="userOptions()" optionLabel="label" optionValue="value" [filter]="true"
+          [showClear]="true" appendTo="body" styleClass="w-full" [ngModel]="f.assignTo" (ngModelChange)="patch({ assignTo: $event ?? null })" />
+      </div>
+      <div class="of-field">
+        <label for="task-status">{{ 'office.stageBoard.status' | translate }}</label>
+        <p-select inputId="task-status" [options]="statusOptions()" optionLabel="label" optionValue="value" appendTo="body"
+          styleClass="w-full" [ngModel]="f.status" (ngModelChange)="patch({ status: $event })" />
+      </div>
+      <div class="of-field">
+        <label for="task-type">{{ 'office.stageBoard.taskType' | translate }} *</label>
+        <p-select inputId="task-type" [options]="taskTypes()" optionLabel="name" optionValue="id" appendTo="body" styleClass="w-full"
+          [placeholder]="'office.stageBoard.select' | translate" [ngModel]="f.taskTypeId" (ngModelChange)="patch({ taskTypeId: $event })" />
+        @for (message of fieldErrors('tasktypeid'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-engineering">{{ 'office.stageBoard.engineeringType' | translate }} *</label>
+        <p-select inputId="task-engineering" [options]="engineeringOptions()" optionLabel="label" optionValue="value" appendTo="body"
+          styleClass="w-full" [placeholder]="'office.stageBoard.select' | translate" [ngModel]="f.engineeringType"
+          (ngModelChange)="patch({ engineeringType: $event })" />
+        @for (message of fieldErrors('engineeringtype'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-responsibility">{{ 'office.stageBoard.responsibility' | translate }} *</label>
+        <p-select inputId="task-responsibility" [options]="responsibilityOptions()" optionLabel="label" optionValue="value"
+          appendTo="body" styleClass="w-full" [ngModel]="f.responsibility" (ngModelChange)="patch({ responsibility: $event })" />
+        @for (message of fieldErrors('responsibility'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-priority">{{ 'office.stageBoard.priority' | translate }}</label>
+        <p-select inputId="task-priority" [options]="priorityOptions()" optionLabel="label" optionValue="value" appendTo="body"
+          [showClear]="true" styleClass="w-full" [ngModel]="f.priority" (ngModelChange)="patch({ priority: $event ?? null })" />
+      </div>
+      <div class="of-field">
+        <label for="task-start">{{ 'office.stageBoard.startDate' | translate }} *</label>
+        <p-datepicker inputId="task-start" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="f.endDate"
+          [ngModel]="f.startDate" (ngModelChange)="patch({ startDate: $event })" />
+        @for (message of fieldErrors('startdate'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-end">{{ 'office.stageBoard.endDate' | translate }} *</label>
+        <p-datepicker inputId="task-end" dateFormat="dd/mm/yy" [showIcon]="true" [minDate]="f.startDate"
+          [ngModel]="f.endDate" (ngModelChange)="patch({ endDate: $event })" />
+        @for (message of fieldErrors('enddate'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-cost">{{ 'office.stageBoard.cost' | translate }}</label>
+        <p-inputnumber inputId="task-cost" [min]="0" [minFractionDigits]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+          [ngModel]="f.cost" (ngModelChange)="patch({ cost: $event })" />
+        @for (message of fieldErrors('cost'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-points">{{ 'office.stageBoard.points' | translate }}</label>
+        <p-inputnumber inputId="task-points" [min]="0" [useGrouping]="false" inputStyleClass="w-full"
+          [ngModel]="f.taskPoint" (ngModelChange)="patch({ taskPoint: $event })" />
+        @for (message of fieldErrors('taskpoint'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="task-completed">{{ 'office.stageBoard.completedAt' | translate }}</label>
+        <p-datepicker inputId="task-completed" dateFormat="dd/mm/yy" [showIcon]="true"
+          [ngModel]="f.completedAt" (ngModelChange)="patch({ completedAt: $event })" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-tasks -->
+  <section class="subtasks" id="task-subtasks">
+    <div class="subtasks-head">
+      <h4 class="of-strong m-0">{{ 'office.stageBoard.subtasks' | translate }}</h4>
+      @if (subtasks().length) { <span class="of-small of-muted of-num">{{ subtaskCost() | money }}</span> }
+      @if (f.id) {
+        <p-button data-action="add-subtask" icon="pi pi-plus" [text]="true" size="small" [disabled]="!!subForm()"
+          [label]="'office.stageBoard.addSubtask' | translate" (onClick)="newSubtask()" />
+      }
+    </div>
+
+    @if (!f.id) {
+      <p class="of-small of-muted m-0" data-state="save-first">{{ 'office.stageBoard.saveFirst' | translate }}</p>
+    } @else if (subtasksLoading()) {
+      <p-skeleton height="2.5rem" />
+    } @else if (subtasksFailed()) {
+      <p class="of-small m-0">
+        {{ 'office.stageBoard.subtasksError' | translate }}
+        <p-button [label]="'business.retry' | translate" [text]="true" size="small" (onClick)="loadSubtasks()" />
+      </p>
+    } @else {
+      @if (subtasks().length) {
+        <div class="subtask-scroll">
+        <table class="of-table subtask-table">
+          <thead>
+            <tr>
+              <th>{{ 'office.stageBoard.title' | translate }}</th>
+              <th>{{ 'office.stageBoard.dates' | translate }}</th>
+              <th>{{ 'office.stageBoard.status' | translate }}</th>
+              <th class="text-end">{{ 'office.stageBoard.qty' | translate }}</th>
+              <th class="text-end">{{ 'office.stageBoard.cost' | translate }}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sub of subtasks(); track sub.id) {
+              <tr [attr.data-subtask]="sub.id">
+                <td>{{ sub.title }}</td>
+                <td class="of-num">{{ sub.startDate | businessDate }} – {{ sub.endDate | businessDate }}</td>
+                <td>{{ sub.status | enumLabel: 'projectStatusSubTask' }}</td>
+                <td class="of-num text-end">{{ sub.qty ?? '—' }}</td>
+                <td class="of-num text-end">{{ sub.cost | money }}</td>
+                <td class="of-row-actions">
+                  <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="edit-subtask"
+                    [ariaLabel]="'common.edit' | translate" [disabled]="!!subForm()" (onClick)="editSubtask(sub)" />
+                  <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" data-action="delete-subtask"
+                    [ariaLabel]="'common.delete' | translate" (onClick)="deleteSubtask(sub)" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        </div>
+      } @else if (!subForm()) {
+        <p class="of-small of-muted m-0" data-state="no-subtasks">{{ 'office.stageBoard.noSubtasks' | translate }}</p>
+      }
+
+      @if (subForm(); as s) {
+        <div class="subtask-form" id="subtask-form">
+          <div class="of-field span-2">
+            <label for="sub-title">{{ 'office.stageBoard.title' | translate }} *</label>
+            <input pInputText id="sub-title" [ngModel]="s.title" (ngModelChange)="patchSub({ title: $event })"
+              [class.ng-invalid]="subFieldErrors('title').length" [class.ng-dirty]="subFieldErrors('title').length" />
+            @for (message of subFieldErrors('title'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+          <div class="of-field">
+            <label for="sub-start">{{ 'office.stageBoard.startDate' | translate }} *</label>
+            <p-datepicker inputId="sub-start" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="s.endDate"
+              [ngModel]="s.startDate" (ngModelChange)="patchSub({ startDate: $event })" />
+            @for (message of subFieldErrors('startdate'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+          <div class="of-field">
+            <label for="sub-end">{{ 'office.stageBoard.endDate' | translate }}</label>
+            <p-datepicker inputId="sub-end" dateFormat="dd/mm/yy" [showIcon]="true" [minDate]="s.startDate"
+              [ngModel]="s.endDate" (ngModelChange)="patchSub({ endDate: $event })" />
+            @for (message of subFieldErrors('enddate'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+          <div class="of-field">
+            <label for="sub-status">{{ 'office.stageBoard.status' | translate }}</label>
+            <p-select inputId="sub-status" [options]="subStatusOptions()" optionLabel="label" optionValue="value" appendTo="body"
+              styleClass="w-full" [ngModel]="s.status" (ngModelChange)="patchSub({ status: $event })" />
+          </div>
+          <div class="of-field">
+            <label for="sub-qty">{{ 'office.stageBoard.qty' | translate }}</label>
+            <p-inputnumber inputId="sub-qty" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+              [ngModel]="s.qty" (ngModelChange)="patchSub({ qty: $event })" />
+            @for (message of subFieldErrors('qty'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+          <div class="of-field">
+            <label for="sub-cost">{{ 'office.stageBoard.cost' | translate }}</label>
+            <p-inputnumber inputId="sub-cost" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+              [ngModel]="s.cost" (ngModelChange)="patchSub({ cost: $event })" />
+            @for (message of subFieldErrors('cost'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+          <div class="subtask-actions span-2">
+            <p-button [label]="'office.common.cancel' | translate" [text]="true" size="small" [disabled]="subSaving()" (onClick)="cancelSub()" />
+            <p-button data-action="save-subtask" [label]="'common.save' | translate" icon="pi pi-check" size="small"
+              [loading]="subSaving()" (onClick)="saveSubtask()" />
+          </div>
+        </div>
+      }
+    }
+  </section>
+
+  <ng-template pTemplate="footer">
+    @if (form().id) {
+      <p-button data-action="delete-task" class="me-auto" [label]="'common.delete' | translate" icon="pi pi-trash" severity="danger"
+        [text]="true" [loading]="deleting()" (onClick)="remove()" />
+    }
+    <p-button [label]="'office.common.close' | translate" [text]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button data-action="save-task" [label]="'common.save' | translate" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+  </ng-template>
+</p-dialog>

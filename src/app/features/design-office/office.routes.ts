@@ -36,7 +36,7 @@ export const OFFICE_ROUTES: Routes = [
   },
   {
     path: 'projects/:id/stages/:stageId',
-    loadComponent: () => import('./pages/stage-detail/stage-detail.component').then((m) => m.OfficeStageDetailComponent),
+    loadComponent: () => import('./pages/stage-board/stage-board.component').then((m) => m.OfficeStageBoardComponent),
   },
   {
     path: 'quotes',

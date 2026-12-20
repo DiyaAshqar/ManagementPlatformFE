@@ -2228,6 +2228,68 @@
     "unlockAccept": "نعم، فك القفل"
   },
   "office": {
+    "stageBoard": {
+      "notFound": "لم يتم العثور على هذه المرحلة.",
+      "backToProject": "العودة إلى المشروع",
+      "loadError": "تعذر تحميل المرحلة.",
+      "scope": "النطاق",
+      "taskCount": "المهام",
+      "totalCost": "إجمالي تكلفة المهام",
+      "addTask": "إضافة مهمة",
+      "newTask": "مهمة جديدة",
+      "editTask": "تعديل المهمة",
+      "quickAdd": "إضافة سريعة لمهمة…",
+      "emptyColumn": "لا توجد مهام هنا",
+      "allAssignees": "كل المسؤولين",
+      "assignee": "المسؤول",
+      "movePrev": "نقل إلى العمود السابق",
+      "moveNext": "نقل إلى العمود التالي",
+      "select": "اختر",
+      "columns": {
+        "notStarted": "للتنفيذ",
+        "inProgress": "قيد التنفيذ",
+        "completed": "منجزة"
+      },
+      "priorities": {
+        "1": "منخفضة",
+        "2": "متوسطة",
+        "3": "عالية"
+      },
+      "title": "العنوان",
+      "description": "الوصف",
+      "status": "الحالة",
+      "taskType": "نوع المهمة",
+      "engineeringType": "نوع الهندسة",
+      "responsibility": "المسؤولية",
+      "priority": "الأولوية",
+      "startDate": "تاريخ البداية",
+      "endDate": "تاريخ النهاية",
+      "dates": "التواريخ",
+      "cost": "التكلفة",
+      "points": "نقاط المهمة",
+      "completedAt": "تاريخ الإنجاز",
+      "qty": "الكمية",
+      "subtasks": "المهام الفرعية",
+      "addSubtask": "إضافة مهمة فرعية",
+      "noSubtasks": "لا توجد مهام فرعية بعد",
+      "saveFirst": "احفظ المهمة أولاً لإضافة مهام فرعية.",
+      "subtasksError": "تعذر تحميل المهام الفرعية.",
+      "deleteTaskTitle": "حذف المهمة",
+      "deleteTaskMessage": "حذف المهمة \"{{name}}\"؟ سيتم حذف مهامها الفرعية ({{count}}) أيضاً. لا يمكن التراجع عن ذلك.",
+      "errors": {
+        "title": "أدخل العنوان.",
+        "taskType": "اختر نوع المهمة.",
+        "engineeringType": "اختر نوع الهندسة.",
+        "responsibility": "اختر الجهة المسؤولة.",
+        "startDate": "اختر تاريخ البداية.",
+        "endDate": "اختر تاريخ النهاية.",
+        "dateOrder": "لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.",
+        "cost": "يجب أن تكون التكلفة أكبر من 0.",
+        "subCost": "لا يمكن أن تكون التكلفة سالبة.",
+        "qty": "لا يمكن أن تكون الكمية سالبة.",
+        "points": "أدخل رقماً صحيحاً من 0 فأعلى."
+      }
+    },
     "projectScopes": {
       "addScope": "إضافة نطاق",
       "editScope": "تعديل النطاق",
@@ -3280,6 +3342,10 @@
         "notStarted": "لم تبدأ",
         "inProgress": "قيد التنفيذ",
         "completed": "مكتملة"
+      },
+      "projectStatusSubTask": {
+        "completed": "مكتملة",
+        "inProgress": "قيد التنفيذ"
       },
       "claimStatus": {
         "scheduled": "مجدولة",

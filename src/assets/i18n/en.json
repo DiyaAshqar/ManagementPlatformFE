@@ -2232,6 +2232,68 @@
     "unlockAccept": "Yes, Unlock"
   },
   "office": {
+    "stageBoard": {
+      "notFound": "This stage was not found.",
+      "backToProject": "Back to project",
+      "loadError": "Could not load the stage.",
+      "scope": "Scope",
+      "taskCount": "Tasks",
+      "totalCost": "Total cost of tasks",
+      "addTask": "Add task",
+      "newTask": "New task",
+      "editTask": "Edit task",
+      "quickAdd": "Quick add a task…",
+      "emptyColumn": "No tasks here",
+      "allAssignees": "All assignees",
+      "assignee": "Assignee",
+      "movePrev": "Move to previous column",
+      "moveNext": "Move to next column",
+      "select": "Select",
+      "columns": {
+        "notStarted": "To do",
+        "inProgress": "In progress",
+        "completed": "Done"
+      },
+      "priorities": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High"
+      },
+      "title": "Title",
+      "description": "Description",
+      "status": "Status",
+      "taskType": "Task type",
+      "engineeringType": "Engineering type",
+      "responsibility": "Responsibility",
+      "priority": "Priority",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "dates": "Dates",
+      "cost": "Cost",
+      "points": "Task points",
+      "completedAt": "Completed on",
+      "qty": "Quantity",
+      "subtasks": "Sub-tasks",
+      "addSubtask": "Add sub-task",
+      "noSubtasks": "No sub-tasks yet",
+      "saveFirst": "Save the task first to add sub-tasks.",
+      "subtasksError": "Could not load the sub-tasks.",
+      "deleteTaskTitle": "Delete task",
+      "deleteTaskMessage": "Delete task \"{{name}}\"? Its {{count}} sub-task(s) will be removed too. This cannot be undone.",
+      "errors": {
+        "title": "Enter a title.",
+        "taskType": "Choose the task type.",
+        "engineeringType": "Choose the engineering type.",
+        "responsibility": "Choose who is responsible.",
+        "startDate": "Choose the start date.",
+        "endDate": "Choose the end date.",
+        "dateOrder": "The end date cannot be before the start date.",
+        "cost": "The cost must be more than 0.",
+        "subCost": "The cost cannot be negative.",
+        "qty": "The quantity cannot be negative.",
+        "points": "Enter a whole number from 0."
+      }
+    },
     "projectScopes": {
       "addScope": "Add scope",
       "editScope": "Edit scope",
@@ -3284,6 +3346,10 @@
         "notStarted": "Not started",
         "inProgress": "In progress",
         "completed": "Completed"
+      },
+      "projectStatusSubTask": {
+        "completed": "Completed",
+        "inProgress": "In progress"
       },
       "claimStatus": {
         "scheduled": "Scheduled",

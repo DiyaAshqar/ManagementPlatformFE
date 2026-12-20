@@ -1,0 +1,51 @@
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.875rem 1rem;
+}
+
+.subtasks {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+.subtasks-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  p-button { margin-inline-start: auto; }
+}
+
+.subtask-scroll { overflow-x: auto; margin-bottom: 0.75rem; }
+
+.subtask-table {
+  min-width: 32rem;
+  width: 100%;
+  margin: 0;
+
+  th { text-align: start; }
+  th.text-end { text-align: end; }
+}
+
+.subtask-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  padding: 0.875rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius, 8px);
+  background: var(--surface-ground);
+
+  .span-2 { grid-column: 1 / -1; }
+
+  @media (max-width: 575px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.subtask-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+.me-auto { margin-inline-end: auto; }
+
+.field-error { color: var(--control-button-danger-text); }

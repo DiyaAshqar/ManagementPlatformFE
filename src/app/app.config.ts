@@ -9,7 +9,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
 
 import { environment } from '../environments/environment';
-import { AdvancesClient, AgreementClient, AttachmentClient, AuthClient, LookupClient, ProjectClient, ReportClient, TaskClient, SubTaskClient, ConstructorClient, SupplierClient, ExpenseClient, CurrencyClient, MaterialClient, MaterialCategoryClient, MaterialSubCategoryClient, UsersClient, FeaturesClient, PermissionsClient, RolesClient, ProjectWirClient, WirChecklistItemClient, ProjectStageClient, ClientsClient, QuotationsClient, ClaimsClient, TemplateClient, ProjectScopesClient, ProjectScopeStepsClient, API_BASE_URL } from '../nswag/api-client';
+import { AdvancesClient, AgreementClient, AttachmentClient, AuthClient, LookupClient, ProjectClient, ReportClient, TaskClient, SubTaskClient, ConstructorClient, SupplierClient, ExpenseClient, CurrencyClient, MaterialClient, MaterialCategoryClient, MaterialSubCategoryClient, UsersClient, FeaturesClient, PermissionsClient, RolesClient, ProjectWirClient, WirChecklistItemClient, ProjectStageClient, ClientsClient, QuotationsClient, ClaimsClient, TemplateClient, ProjectScopesClient, ProjectScopeStepsClient, ProjectScopeStepTasksClient, ProjectScopeStepSubTasksClient, API_BASE_URL } from '../nswag/api-client';
 import { routes } from './app.routes';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { ErrorInterceptor } from './core/interceptors/error.interceptor';
@@ -67,6 +67,8 @@ export const appConfig: ApplicationConfig = {
     TemplateClient,
     ProjectScopesClient,
     ProjectScopeStepsClient,
+    ProjectScopeStepTasksClient,
+    ProjectScopeStepSubTasksClient,
     {
       provide: API_BASE_URL, useFactory: () => environment.nSwagUrl
     },

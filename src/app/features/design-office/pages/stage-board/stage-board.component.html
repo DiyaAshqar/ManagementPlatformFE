@@ -1,0 +1,125 @@
+<div class="of-page">
+  <div class="of-breadcrumb">
+    <a routerLink="/office/projects">{{ 'office.projects.title' | translate }}</a>
+    <span class="sep">/</span>
+    <a [routerLink]="['/office/projects', projectId()]">{{ project()?.title || project()?.projectNumber || '#' + projectId() }}</a>
+    <span class="sep">/</span>
+    <span>{{ stage()?.name || '…' }}</span>
+  </div>
+
+  @if (notFound()) {
+    <div class="of-card of-empty" data-state="not-found">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <p>{{ 'office.stageBoard.notFound' | translate }}</p>
+      <p-button [label]="'office.stageBoard.backToProject' | translate" icon="pi pi-arrow-left" [outlined]="true"
+        [routerLink]="['/office/projects', projectId()]" />
+    </div>
+  } @else if (loadFailed()) {
+    <div class="of-card">
+      <app-load-error [message]="'office.stageBoard.loadError' | translate" (retry)="load()" />
+    </div>
+  } @else {
+    <div class="of-header">
+      <div class="of-header-left">
+        <div class="of-header-icon"><i class="pi pi-flag" aria-hidden="true"></i></div>
+        <div>
+          @if (stage(); as s) {
+            <h1 class="of-title stage-title">
+              {{ s.name }}
+              <app-status-badge type="projectScopeStepStatus" [value]="s.status" />
+            </h1>
+            <p class="of-subtitle" data-field="scope">{{ scopeName() }}</p>
+          } @else {
+            <p-skeleton width="14rem" height="1.75rem" />
+          }
+        </div>
+      </div>
+      <div class="of-actions">
+        <p-button data-action="add-task" icon="pi pi-plus" [label]="'office.stageBoard.addTask' | translate"
+          [disabled]="loading()" (onClick)="openNew()" />
+      </div>
+    </div>
+
+    <div class="of-card" id="stage-header">
+      <div class="of-kv">
+        <div><div class="k">{{ 'office.stageBoard.scope' | translate }}</div><div class="v">{{ scopeName() || '—' }}</div></div>
+        <div><div class="k">{{ 'office.projectScopes.dateFrom' | translate }}</div><div class="v">{{ stage()?.dateFrom | businessDate }}</div></div>
+        <div><div class="k">{{ 'office.projectScopes.dateTo' | translate }}</div><div class="v">{{ stage()?.dateTo | businessDate }}</div></div>
+        <div><div class="k">{{ 'office.stageBoard.taskCount' | translate }}</div><div class="v of-num">{{ tasks().length }}</div></div>
+        <div>
+          <div class="k">{{ 'office.stageBoard.totalCost' | translate }}</div>
+          <div class="v of-num of-strong" data-field="total-cost">{{ total() | money }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="of-toolbar board-toolbar">
+      <p-select class="of-filter" data-filter="assignee" [options]="assigneeOptions()" optionLabel="label" optionValue="value"
+        [showClear]="true" [placeholder]="'office.stageBoard.allAssignees' | translate"
+        [ariaLabel]="'office.stageBoard.assignee' | translate" [ngModel]="assignee()" (ngModelChange)="assignee.set($event ?? null)" />
+    </div>
+
+    <div class="board" cdkDropListGroup>
+      @for (column of columns; track column.status) {
+        <section class="column" [attr.data-column]="column.status" cdkDropList [cdkDropListData]="column.status"
+          (cdkDropListDropped)="drop($event)" [attr.aria-label]="column.labelKey | translate">
+          <header class="column-head">
+            <i [class]="column.icon" aria-hidden="true"></i>
+            <h3>{{ column.labelKey | translate }}</h3>
+            <span class="count of-num">{{ board()[column.status].length || 0 }}</span>
+          </header>
+
+          @if (loading()) {
+            @for (row of [1, 2]; track row) { <p-skeleton height="6rem" styleClass="mb-2" /> }
+          } @else {
+            @for (task of board()[column.status]; track task.id) {
+              <article class="task-card" cdkDrag [cdkDragData]="task" [cdkDragDisabled]="moving().has(task.id!)"
+                [attr.data-task]="task.id" [class.saving]="moving().has(task.id!)">
+                <div class="card-top">
+                  <button type="button" class="card-title of-link" (click)="openTask(task)">{{ task.title }}</button>
+                  @if (task.assignTo) {
+                    <span class="avatar" [pTooltip]="userName(task.assignTo)" [attr.aria-label]="userName(task.assignTo)">{{ initial(task.assignTo) }}</span>
+                  }
+                </div>
+                <div class="card-tags">
+                  @if (task.priority) {
+                    <span class="chip" [attr.data-priority]="task.priority">{{ 'office.stageBoard.priorities.' + task.priority | translate }}</span>
+                  }
+                  @if (task.responsibility) { <span class="chip muted">{{ task.responsibility | enumLabel: 'responsibility' }}</span> }
+                  @if (taskTypeName(task.taskTypeId)) { <span class="chip muted">{{ taskTypeName(task.taskTypeId) }}</span> }
+                </div>
+                <div class="card-meta of-small of-muted">
+                  <span class="of-num">{{ task.startDate | businessDate }} – {{ task.endDate | businessDate }}</span>
+                  <span class="of-num of-strong" data-field="cost">{{ task.cost | money }}</span>
+                </div>
+                <div class="card-move">
+                  <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" size="small" severity="secondary" styleClass="flip-rtl"
+                    data-action="move-prev" [disabled]="!previous(task) || moving().has(task.id!)"
+                    [ariaLabel]="'office.stageBoard.movePrev' | translate" (onClick)="move(task, previous(task))" />
+                  <p-button icon="pi pi-arrow-right" [text]="true" [rounded]="true" size="small" severity="secondary" styleClass="flip-rtl"
+                    data-action="move-next" [disabled]="!next(task) || moving().has(task.id!)"
+                    [ariaLabel]="'office.stageBoard.moveNext' | translate" (onClick)="move(task, next(task))" />
+                </div>
+              </article>
+            } @empty {
+              <p class="column-empty of-small of-muted" data-state="empty-column">{{ 'office.stageBoard.emptyColumn' | translate }}</p>
+            }
+
+            <form class="quick-add" (ngSubmit)="quickAdd(column.status)">
+              <input pInputText name="quick-{{ column.status }}" [placeholder]="'office.stageBoard.quickAdd' | translate"
+                [attr.aria-label]="'office.stageBoard.quickAdd' | translate"
+                [ngModel]="quickTitles()[column.status] ?? ''" (ngModelChange)="setQuickTitle(column.status, $event)" />
+              <p-button type="submit" icon="pi pi-plus" [text]="true" [rounded]="true" size="small"
+                [ariaLabel]="'office.stageBoard.addTask' | translate" />
+            </form>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>
+
+@if (editing(); as input) {
+  <app-stage-task-dialog [input]="input" [stageId]="stageId()" [users]="users()" [taskTypes]="taskTypes()"
+    (saved)="onSaved($event)" (deleted)="onDeleted($event)" (closed)="editing.set(null)" />
+}
