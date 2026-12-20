@@ -15,5 +15,6 @@ describe('formatBusinessDate', () => {
   it('shows a dash for missing or invalid values', () => {
     expect(formatBusinessDate(null, 'date', 'en')).toBe('—');
     expect(formatBusinessDate('nonsense', 'dateTime', 'en')).toBe('—');
+    expect(formatBusinessDate(new Date('0001-01-01T00:00:00'), 'date', 'en')).toBe('—');
   });
 });

@@ -6,6 +6,8 @@ export type BusinessDateKind = 'date' | 'dateTime';
 
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: '2-digit' };
 const TIME_FORMAT: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+/** Earlier dates are placeholders, not real dates. */
+const NO_DATE_BEFORE = Date.UTC(1900, 0, 1);
 
 /**
  * 'date' is for DateOnly fields: a calendar day that must not shift with the time zone.
@@ -16,7 +18,8 @@ const TIME_FORMAT: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-di
 export function formatBusinessDate(value: Date | string | null | undefined, kind: BusinessDateKind, language: string): string {
   if (!value) return '—';
   const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
+  // .NET sends DateTime.MinValue (0001-01-01) for a date that was never set.
+  if (Number.isNaN(date.getTime()) || date.getTime() < NO_DATE_BEFORE) return '—';
 
   const locale = language === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
   if (kind === 'dateTime') return new Intl.DateTimeFormat(locale, { ...DATE_FORMAT, ...TIME_FORMAT }).format(date);

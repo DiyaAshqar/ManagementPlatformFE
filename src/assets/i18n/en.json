@@ -2232,6 +2232,42 @@
     "unlockAccept": "Yes, Unlock"
   },
   "office": {
+    "projectDetails": {
+      "notFound": "Project not found",
+      "backToList": "Back to projects",
+      "loadError": "Could not load the project.",
+      "type": "Project type",
+      "budget": "Budget",
+      "quotation": "Source quotation",
+      "overview": "Overview",
+      "scopes": "Scopes & stages",
+      "claims": "Claims",
+      "receipts": "Receipts",
+      "noLand": "No land information.",
+      "team": "Project team",
+      "pickUsers": "Choose users to add",
+      "addMembers": "Add",
+      "removeMember": "Remove {{name}} from the team",
+      "noTeam": "No one is on the team yet.",
+      "teamError": "Could not load the team.",
+      "noScopes": "This project has no scopes yet.",
+      "comingSoon": "This section is coming soon."
+    },
+    "projectList": {
+      "subtitle": "Consultation projects, with the scope and step each one is on",
+      "projectTitle": "Project title",
+      "searchPlaceholder": "Search by project title…",
+      "scopeName": "Scope name",
+      "scopePlaceholder": "e.g. Design",
+      "stepStatus": "Step status",
+      "number": "Project number",
+      "currentStep": "Current scope / step",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "empty": "No consultation projects yet. Approved quotations become projects when converted.",
+      "noMatches": "No projects match these filters.",
+      "listError": "Could not load the projects."
+    },
     "stageTemplates": {
       "title": "Stage templates",
       "subtitle": "Reusable stages for quotations, payment terms and project scopes.",
@@ -3181,6 +3217,12 @@
       "deleteMessage": "Delete \"{{name}}\"? This cannot be undone."
     },
     "enums": {
+      "projectStatus": {
+        "toDO": "To do",
+        "inProgress": "In progress",
+        "review": "In review",
+        "completed": "Completed"
+      },
       "quotationStatus": {
         "draft": "Draft",
         "prepared": "Prepared",

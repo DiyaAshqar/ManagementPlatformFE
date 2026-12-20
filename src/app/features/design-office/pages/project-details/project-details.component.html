@@ -1,0 +1,174 @@
+<div class="of-page">
+  <div class="of-breadcrumb">
+    <a routerLink="/office/projects">{{ 'office.projects.title' | translate }}</a>
+    <span class="sep">/</span>
+    <span>{{ project()?.title || project()?.projectNumber || '…' }}</span>
+  </div>
+
+  @if (notFound()) {
+    <div class="of-card of-empty" data-state="not-found">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <p>{{ 'office.projectDetails.notFound' | translate }}</p>
+      <p-button [label]="'office.projectDetails.backToList' | translate" icon="pi pi-arrow-left" [outlined]="true" routerLink="/office/projects" />
+    </div>
+  } @else if (loadFailed()) {
+    <div class="of-card">
+      <app-load-error [message]="'office.projectDetails.loadError' | translate" (retry)="load()" />
+    </div>
+  } @else if (project()) {
+  @if (project(); as p) {
+    <div class="of-header">
+      <div class="of-header-left">
+        <div class="of-header-icon"><i class="pi pi-building" aria-hidden="true"></i></div>
+        <div>
+          <h1 class="of-title project-title">
+            {{ p.title || p.projectNumber }}
+            <app-status-badge type="projectStatus" [value]="p.status" />
+          </h1>
+          <p class="of-subtitle">{{ p.projectNumber || '#' + p.id }} · {{ clientName() }}</p>
+        </div>
+      </div>
+      <div class="of-actions">
+        <p-button data-action="delete" [label]="'common.delete' | translate" icon="pi pi-trash" severity="danger" [outlined]="true"
+          [loading]="deleting()" (onClick)="remove()" />
+      </div>
+    </div>
+
+    <div class="of-card" id="project-header">
+      <div class="of-kv">
+        <div><div class="k">{{ 'office.projectList.number' | translate }}</div><div class="v">{{ p.projectNumber || '—' }}</div></div>
+        <div><div class="k">{{ 'office.common.client' | translate }}</div><div class="v" data-field="client">{{ clientName() }}</div></div>
+        <div><div class="k">{{ 'office.projectDetails.type' | translate }}</div><div class="v">{{ p.projectType | enumLabel: 'projectType' }}</div></div>
+        <div><div class="k">{{ 'office.projects.status' | translate }}</div><div class="v"><app-status-badge type="projectStatus" [value]="p.status" /></div></div>
+        <div><div class="k">{{ 'office.projectList.startDate' | translate }}</div><div class="v">{{ p.startDate | businessDate }}</div></div>
+        <div><div class="k">{{ 'office.projectList.endDate' | translate }}</div><div class="v">{{ p.endDate | businessDate }}</div></div>
+        <div><div class="k">{{ 'office.projectDetails.budget' | translate }}</div><div class="v of-num">{{ p.budget | money }}</div></div>
+        <div><div class="k">{{ 'office.projects.contractValue' | translate }}</div><div class="v of-num">{{ p.contractValue | money }}</div></div>
+        <div><div class="k">{{ 'office.projects.received' | translate }}</div><div class="v of-num">{{ p.receivedAmount | money }}</div></div>
+        <div>
+          <div class="k">{{ 'office.projectDetails.quotation' | translate }}</div>
+          <div class="v">
+            @if (p.quotationId) {
+              <a class="of-link" data-field="quotation" [routerLink]="['/office/quotes', p.quotationId, 'preview']">{{ p.quotation?.referenceNumber || '#' + p.quotationId }}</a>
+            } @else { — }
+          </div>
+        </div>
+        <div>
+          <div class="k">{{ 'office.projectList.currentStep' | translate }}</div>
+          <div class="v">
+            @if (position(); as pos) {
+              {{ pos.scope?.name ? pos.scope?.name + ' · ' : '' }}{{ pos.step.name }}
+              <app-status-badge type="projectScopeStepStatus" [value]="pos.step.status" />
+            } @else { — }
+          </div>
+        </div>
+      </div>
+      @if (p.description) { <p class="project-text">{{ p.description }}</p> }
+    </div>
+
+    <p-tabs [(value)]="tab">
+      <p-tablist>
+        <p-tab value="overview">{{ 'office.projectDetails.overview' | translate }}</p-tab>
+        <p-tab value="scopes">{{ 'office.projectDetails.scopes' | translate }}</p-tab>
+        <p-tab value="claims">{{ 'office.projectDetails.claims' | translate }}</p-tab>
+        <p-tab value="receipts">{{ 'office.projectDetails.receipts' | translate }}</p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel value="overview">
+          <div class="of-layout">
+            <div class="of-col">
+              <div class="of-card">
+                <div class="of-card-head"><h3>{{ 'office.quotationForm.land' | translate }}</h3></div>
+                @if (p.landInformation; as land) {
+                  <div class="of-kv">
+                    <div><div class="k">{{ 'office.quotes.contractType' | translate }}</div><div class="v">{{ land.projectType || '—' }}</div></div>
+                    <div><div class="k">{{ 'office.land.plotNo' | translate }}</div><div class="v">{{ land.plotNumber || '—' }}</div></div>
+                    <div><div class="k">{{ 'office.quotationForm.basinNumber' | translate }}</div><div class="v">{{ land.basinNumber || '—' }}</div></div>
+                    <div><div class="k">{{ 'office.quotationForm.basinName' | translate }}</div><div class="v">{{ land.basinName || '—' }}</div></div>
+                    <div><div class="k">{{ 'office.land.landArea' | translate }}</div><div class="v of-num">{{ land.landArea ?? '—' }}</div></div>
+                    <div><div class="k">{{ 'office.land.finalBuildArea' | translate }}</div><div class="v of-num">{{ land.finalBuildingArea ?? '—' }}</div></div>
+                  </div>
+                } @else {
+                  <p class="of-small of-muted m-0">{{ 'office.projectDetails.noLand' | translate }}</p>
+                }
+              </div>
+            </div>
+
+            <div class="of-col">
+              <div class="of-card" id="project-team">
+                <div class="of-card-head"><h3>{{ 'office.projectDetails.team' | translate }}</h3></div>
+                <div class="project-team-add">
+                  <p-multiselect inputId="team-add" [options]="userOptions()" optionLabel="label" optionValue="value" [filter]="true"
+                    [(ngModel)]="toAdd" [disabled]="teamBusy() || teamLoading()" display="chip"
+                    [placeholder]="'office.projectDetails.pickUsers' | translate" styleClass="w-full" />
+                  <p-button data-action="add-members" icon="pi pi-user-plus" [label]="'office.projectDetails.addMembers' | translate"
+                    [disabled]="!toAdd.length || teamBusy()" [loading]="teamBusy()" (onClick)="addMembers()" />
+                </div>
+
+                @if (teamLoading()) {
+                  @for (row of [1, 2]; track row) { <p-skeleton height="2.75rem" styleClass="mb-2" /> }
+                } @else if (teamFailed()) {
+                  <app-load-error [message]="'office.projectDetails.teamError' | translate" (retry)="loadTeam()" />
+                } @else if (!team().length) {
+                  <p class="of-small of-muted m-0" data-state="no-team">{{ 'office.projectDetails.noTeam' | translate }}</p>
+                } @else {
+                  <ul class="project-team">
+                    @for (member of team(); track member.userId) {
+                      <li [attr.data-user]="member.userId">
+                        <span class="project-avatar" aria-hidden="true">{{ initials(member) }}</span>
+                        <div class="project-member">
+                          <div class="of-strong">{{ memberName(member) }}</div>
+                          <div class="of-small of-muted">{{ member.roles?.join(' · ') || member.email || '' }}</div>
+                        </div>
+                        <p-button icon="pi pi-times" [text]="true" [rounded]="true" size="small" severity="danger"
+                          [ariaLabel]="'office.projectDetails.removeMember' | translate: { name: memberName(member) }"
+                          [disabled]="teamBusy()" (onClick)="removeMember(member)" />
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="scopes">
+          <div class="of-card">
+            @for (scope of scopes(); track scope.id) {
+              <div class="project-scope">
+                <h4 class="of-strong m-0">{{ scope.name }}</h4>
+                @if (scope.description) { <p class="of-small of-muted m-0">{{ scope.description }}</p> }
+                <ol class="project-steps">
+                  @for (step of scope.steps; track step.id) {
+                    <li>
+                      <span>{{ step.name }}</span>
+                      @if (hasDates(step)) {
+                        <span class="of-small of-muted of-num" data-field="step-dates">{{ step.dateFrom | businessDate }} – {{ step.dateTo | businessDate }}</span>
+                      }
+                      <app-status-badge type="projectScopeStepStatus" [value]="step.status" />
+                    </li>
+                  }
+                </ol>
+              </div>
+            } @empty {
+              <p class="of-small of-muted m-0">{{ 'office.projectDetails.noScopes' | translate }}</p>
+            }
+          </div>
+        </p-tabpanel>
+
+        <p-tabpanel value="claims">
+          <div class="of-card of-empty"><i class="pi pi-clock" aria-hidden="true"></i><p>{{ 'office.projectDetails.comingSoon' | translate }}</p></div>
+        </p-tabpanel>
+        <p-tabpanel value="receipts">
+          <div class="of-card of-empty"><i class="pi pi-clock" aria-hidden="true"></i><p>{{ 'office.projectDetails.comingSoon' | translate }}</p></div>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  }
+  } @else {
+    <div class="of-card flex flex-column gap-3" aria-busy="true">
+      <p-skeleton height="2.5rem" width="40%" />
+      @for (row of [1, 2, 3, 4]; track row) { <p-skeleton height="3rem" /> }
+    </div>
+  }
+</div>

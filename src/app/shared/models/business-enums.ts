@@ -4,6 +4,7 @@ import {
   ClaimType,
   EngineeringType,
   ProjectScopeStepStatus,
+  ProjectStatus,
   ProjectType,
   QuotationPaymentTrigger,
   QuotationPricingMethod,
@@ -25,6 +26,7 @@ export const BUSINESS_ENUMS = {
   templateStepType: Object.values(TemplateStepType),
   projectType: Object.values(ProjectType),
   projectScopeStepStatus: Object.values(ProjectScopeStepStatus),
+  projectStatus: Object.values(ProjectStatus),
   claimStatus: Object.values(ClaimStatus),
   claimType: Object.values(ClaimType),
   claimAdjustmentType: Object.values(ClaimAdjustmentType),
@@ -42,7 +44,7 @@ export function businessEnumLabelKey(name: BusinessEnumName, value: string): str
 }
 
 export type StatusTone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'muted';
-export type StatusEnumName = 'quotationStatus' | 'claimStatus' | 'projectScopeStepStatus';
+export type StatusEnumName = 'quotationStatus' | 'claimStatus' | 'projectScopeStepStatus' | 'projectStatus';
 
 /** Typed per enum, so a status added by the backend fails the build until it gets a colour. */
 export const STATUS_TONES: { readonly [N in StatusEnumName]: Readonly<Record<BusinessEnumValue<N>, StatusTone>> } = {
@@ -68,6 +70,12 @@ export const STATUS_TONES: { readonly [N in StatusEnumName]: Readonly<Record<Bus
   projectScopeStepStatus: {
     notStarted: 'neutral',
     inProgress: 'info',
+    completed: 'success',
+  },
+  projectStatus: {
+    toDO: 'neutral',
+    inProgress: 'info',
+    review: 'warning',
     completed: 'success',
   },
 };

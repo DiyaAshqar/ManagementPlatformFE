@@ -1,0 +1,116 @@
+<div class="of-page">
+  <div class="of-header">
+    <div class="of-header-left">
+      <div class="of-header-icon"><i class="pi pi-building" aria-hidden="true"></i></div>
+      <div>
+        <h1 class="of-title">{{ 'office.projects.title' | translate }}</h1>
+        <p class="of-subtitle">{{ 'office.projectList.subtitle' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="of-card">
+    <div class="of-toolbar">
+      <div class="of-field of-grow">
+        <label for="project-search">{{ 'office.projectList.projectTitle' | translate }}</label>
+        <p-iconfield>
+          <p-inputicon styleClass="pi pi-search" />
+          <input pInputText id="project-search" type="search" class="w-full" [ngModel]="titleText()" (ngModelChange)="onTitle($event)"
+            [placeholder]="'office.projectList.searchPlaceholder' | translate" />
+        </p-iconfield>
+      </div>
+      <div class="of-field of-filter">
+        <label for="project-client">{{ 'office.common.client' | translate }}</label>
+        <p-select inputId="project-client" [options]="clientOptions()" optionLabel="label" optionValue="value" [showClear]="true"
+          [filter]="true" [ngModel]="filters().clientId" (ngModelChange)="setClient($event)"
+          [placeholder]="'office.common.all' | translate" styleClass="w-full" />
+      </div>
+      <div class="of-field of-filter">
+        <label for="project-scope">{{ 'office.projectList.scopeName' | translate }}</label>
+        <input pInputText id="project-scope" type="search" class="w-full" [ngModel]="scopeText()" (ngModelChange)="onScope($event)"
+          [placeholder]="'office.projectList.scopePlaceholder' | translate" />
+      </div>
+      <div class="of-field of-filter">
+        <label for="project-step-status">{{ 'office.projectList.stepStatus' | translate }}</label>
+        <p-select inputId="project-step-status" [options]="stepStatusOptions()" optionLabel="label" optionValue="value" [showClear]="true"
+          [ngModel]="filters().stepStatus" (ngModelChange)="setStepStatus($event)"
+          [placeholder]="'office.common.all' | translate" styleClass="w-full" />
+      </div>
+      <div class="of-field of-filter">
+        <label for="project-status">{{ 'office.projects.status' | translate }}</label>
+        <p-select inputId="project-status" [options]="statusOptions()" optionLabel="label" optionValue="value" [showClear]="true"
+          [ngModel]="filters().status" (ngModelChange)="setStatus($event)"
+          [placeholder]="'office.common.all' | translate" styleClass="w-full" />
+      </div>
+      @if (hasFilters()) {
+        <div class="of-field">
+          <p-button [label]="'common.clearFilters' | translate" icon="pi pi-filter-slash" [text]="true" (onClick)="clearFilters()" />
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="of-card flush">
+    @if (failed() && !loaded()) {
+      <app-load-error [message]="'office.projectList.listError' | translate" [retrying]="loading()" (retry)="retry()" />
+    } @else {
+      <p-table [value]="rows()" styleClass="of-table" [lazy]="true" [paginator]="true" [loading]="loading()"
+        [first]="(filters().page - 1) * filters().size" [rows]="filters().size" [totalRecords]="totalRecords()"
+        [rowsPerPageOptions]="pageSizes" (onLazyLoad)="changePage($event)">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'office.projectList.number' | translate }}</th>
+            <th>{{ 'office.projectList.projectTitle' | translate }}</th>
+            <th>{{ 'office.common.client' | translate }}</th>
+            <th>{{ 'office.projectList.currentStep' | translate }}</th>
+            <th>{{ 'office.projectList.stepStatus' | translate }}</th>
+            <th>{{ 'office.projects.status' | translate }}</th>
+            <th>{{ 'office.projectList.startDate' | translate }}</th>
+            <th>{{ 'office.projectList.endDate' | translate }}</th>
+            <th>{{ 'common.actions' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td class="of-num"><a class="of-link" [routerLink]="['/office/projects', row.project.id]">{{ row.project.projectNumber || '#' + row.project.id }}</a></td>
+            <td>{{ row.project.title || '—' }}</td>
+            <td>{{ clientName(row.project) }}</td>
+            <td data-cell="step">
+              @if (row.position; as position) {
+                <div class="of-small of-muted">{{ position.scope?.name || '—' }}</div>
+                <div>{{ position.step.name || '—' }}</div>
+              } @else {
+                —
+              }
+            </td>
+            <td>
+              @if (row.position) { <app-status-badge type="projectScopeStepStatus" [value]="row.position.step.status" /> } @else { — }
+            </td>
+            <td><app-status-badge type="projectStatus" [value]="row.project.status" /></td>
+            <td class="of-num">{{ row.project.startDate | businessDate }}</td>
+            <td class="of-num">{{ row.project.endDate | businessDate }}</td>
+            <td class="of-row-actions">
+              <p-button icon="pi pi-eye" [text]="true" [rounded]="true" size="small" severity="secondary"
+                [ariaLabel]="'common.view' | translate" [routerLink]="['/office/projects', row.project.id]" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="9">
+              <div class="of-empty">
+                <i class="pi pi-inbox" aria-hidden="true"></i>
+                @if (hasFilters()) {
+                  <p>{{ 'office.projectList.noMatches' | translate }}</p>
+                  <p-button [label]="'common.clearFilters' | translate" icon="pi pi-filter-slash" [outlined]="true" (onClick)="clearFilters()" />
+                } @else {
+                  <p>{{ 'office.projectList.empty' | translate }}</p>
+                }
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+</div>

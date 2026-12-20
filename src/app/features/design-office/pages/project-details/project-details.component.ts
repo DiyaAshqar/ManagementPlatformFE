@@ -1,0 +1,190 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ButtonModule } from 'primeng/button';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TabsModule } from 'primeng/tabs';
+import { finalize } from 'rxjs';
+
+import { GetProjectDto, ProjectScopeStepDto, ProjectUserDto } from '../../../../../nswag/api-client';
+import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
+import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
+import { BusinessDatePipe, formatBusinessDate } from '../../../../shared/pipes/business-date.pipe';
+import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
+import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
+import { ApiResponseError } from '../../../../shared/utils/api-response.util';
+import { OfficeProjectApiService, currentPosition } from '../../services/office-project-api.service';
+
+export type ProjectTab = 'overview' | 'scopes' | 'claims' | 'receipts';
+
+const byOrder = (a: { displayOrder?: number }, b: { displayOrder?: number }) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
+
+/** Consultation project details (ICON-48): header, team and delete. Scopes, claims and receipts come in later tasks. */
+@Component({
+  selector: 'app-office-project-details',
+  standalone: true,
+  imports: [
+    FormsModule, RouterLink, TranslatePipe, ButtonModule, MultiSelectModule, SkeletonModule, TabsModule,
+    LoadErrorComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
+  ],
+  templateUrl: './project-details.component.html',
+  styleUrl: './project-details.component.scss',
+})
+export class OfficeProjectDetailsComponent {
+  private readonly api = inject(OfficeProjectApiService);
+  private readonly lookups = inject(LookupService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private routeId = 0;
+
+  protected readonly project = signal<GetProjectDto | null>(null);
+  protected readonly loadFailed = signal(false);
+  protected readonly notFound = signal(false);
+  protected readonly deleting = signal(false);
+  protected tab: string | number = 'overview' satisfies ProjectTab;
+
+  protected readonly team = signal<ProjectUserDto[]>([]);
+  protected readonly teamLoading = signal(true);
+  protected readonly teamFailed = signal(false);
+  /** Team changes run one at a time so a rollback never undoes another change. */
+  protected readonly teamBusy = signal(false);
+  protected toAdd: number[] = [];
+
+  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
+  private readonly users = rxResource({ loader: () => this.lookups.users() });
+
+  protected readonly clientName = computed(() => {
+    const project = this.project();
+    const id = project?.clientId;
+    const client = (this.clients.value() ?? []).find((item) => item.id === id);
+    return project?.clinet?.trim() || client?.contactPerson?.trim() || (id ? `#${id}` : '—');
+  });
+
+  protected readonly position = computed(() => {
+    const project = this.project();
+    return project ? currentPosition(project) : null;
+  });
+
+  protected readonly scopes = computed(() => (this.project()?.projectScopes ?? []).map((scope) => ({
+    ...scope,
+    steps: [...(scope.steps ?? [])].sort(byOrder),
+  })));
+
+  /** Active users who are not on the team yet. */
+  protected readonly userOptions = computed(() => {
+    const onTeam = new Set(this.team().map((member) => member.userId));
+    return (this.users.value() ?? [])
+      .filter((user) => user.id != null && user.isActive !== false && !onTeam.has(user.id))
+      .map((user) => ({ label: user.fullName?.trim() || user.email || `#${user.id}`, value: user.id! }));
+  });
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.routeId = Number(params.get('id'));
+      this.project.set(null);
+      this.team.set([]);
+      this.toAdd = [];
+      this.tab = 'overview';
+      this.load();
+    });
+  }
+
+  protected load(): void {
+    this.loadFailed.set(false);
+    this.notFound.set(false);
+    if (!Number.isInteger(this.routeId) || this.routeId <= 0) {
+      this.notFound.set(true);
+      return;
+    }
+    const id = this.routeId;
+    this.api.get(id).subscribe({
+      next: (project) => {
+        if (id !== this.routeId) return;
+        this.project.set(project);
+        this.loadTeam();
+      },
+      // The backend answers an unknown id with `succeeded: false`.
+      error: (error) => {
+        if (id !== this.routeId) return;
+        if (error instanceof ApiResponseError) this.notFound.set(true);
+        else this.loadFailed.set(true);
+      },
+    });
+  }
+
+  protected loadTeam(): void {
+    const id = this.routeId;
+    this.teamLoading.set(true);
+    this.teamFailed.set(false);
+    this.api.users(id).pipe(finalize(() => this.teamLoading.set(false))).subscribe({
+      next: (team) => { if (id === this.routeId) this.team.set(team); },
+      error: () => { if (id === this.routeId) this.teamFailed.set(true); },
+    });
+  }
+
+  /** Shows the new members at once and puts the team back if the server refuses. */
+  protected addMembers(): void {
+    const ids = this.toAdd;
+    if (!ids.length || this.teamBusy()) return;
+    const before = this.team();
+    const users = new Map((this.users.value() ?? []).map((user) => [user.id, user]));
+    this.team.set([...before, ...ids.map((userId) => new ProjectUserDto({
+      userId,
+      projectId: this.routeId,
+      fullName: users.get(userId)?.fullName,
+      email: users.get(userId)?.email,
+      roles: users.get(userId)?.roles,
+    }))]);
+    this.toAdd = [];
+    this.teamBusy.set(true);
+    this.api.assign(this.routeId, ids).pipe(finalize(() => this.teamBusy.set(false))).subscribe({
+      next: (team) => this.team.set(team),
+      // The interceptor shows the error.
+      error: () => {
+        this.team.set(before);
+        this.toAdd = ids;
+      },
+    });
+  }
+
+  /** Steps get dates once planned; until then the backend sends 0001-01-01. */
+  protected hasDates(step: ProjectScopeStepDto): boolean {
+    return [step.dateFrom, step.dateTo].some((date) => formatBusinessDate(date, 'date', 'en') !== '—');
+  }
+
+  protected removeMember(member: ProjectUserDto): void {
+    if (member.userId == null || this.teamBusy()) return;
+    const before = this.team();
+    this.team.set(before.filter((item) => item.userId !== member.userId));
+    this.teamBusy.set(true);
+    this.api.unassign(this.routeId, [member.userId]).pipe(finalize(() => this.teamBusy.set(false))).subscribe({
+      next: (team) => this.team.set(team),
+      error: () => this.team.set(before),
+    });
+  }
+
+  protected memberName(member: ProjectUserDto): string {
+    return member.fullName?.trim() || member.email || `#${member.userId}`;
+  }
+
+  protected initials(member: ProjectUserDto): string {
+    return this.memberName(member).split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+  }
+
+  protected async remove(): Promise<void> {
+    const project = this.project();
+    if (!project?.id || this.deleting()) return;
+    if (!(await this.confirm.delete(project.title || project.projectNumber || `#${project.id}`))) return;
+    this.deleting.set(true);
+    this.api.delete(project.id).pipe(finalize(() => this.deleting.set(false))).subscribe({
+      next: () => this.router.navigate(['/office/projects']),
+      error: () => undefined,
+    });
+  }
+}

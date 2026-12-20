@@ -8,7 +8,7 @@ export const OFFICE_ROUTES: Routes = [
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
     path: 'projects',
-    loadComponent: () => import('./pages/project-list/project-list.component').then((m) => m.OfficeProjectListComponent),
+    loadComponent: () => import('./pages/projects/projects.component').then((m) => m.OfficeProjectsComponent),
   },
   {
     path: 'projects/new',
@@ -16,7 +16,7 @@ export const OFFICE_ROUTES: Routes = [
   },
   {
     path: 'projects/:id',
-    loadComponent: () => import('./pages/project-detail/project-detail.component').then((m) => m.OfficeProjectDetailComponent),
+    loadComponent: () => import('./pages/project-details/project-details.component').then((m) => m.OfficeProjectDetailsComponent),
   },
   {
     path: 'projects/:id/edit',

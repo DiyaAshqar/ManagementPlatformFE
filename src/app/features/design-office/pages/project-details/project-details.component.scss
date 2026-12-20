@@ -1,0 +1,87 @@
+.project-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.project-text {
+  margin: 1rem 0 0;
+  white-space: pre-line;
+}
+
+p-tabs {
+  display: block;
+}
+
+.project-team-add {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  p-multiselect {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.project-team {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--border-radius, 8px);
+  }
+}
+
+.project-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary-color) 15%, transparent);
+  color: var(--primary-color);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.project-member {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-scope + .project-scope {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+.project-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding-inline-start: 1.25rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    > span:first-child { flex: 1; min-width: 10rem; }
+  }
+}
