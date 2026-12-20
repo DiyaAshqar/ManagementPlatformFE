@@ -2228,6 +2228,31 @@
     "unlockAccept": "نعم، فك القفل"
   },
   "office": {
+    "projectScopes": {
+      "addScope": "إضافة نطاق",
+      "editScope": "تعديل النطاق",
+      "addStep": "إضافة مرحلة",
+      "editStep": "تعديل المرحلة",
+      "name": "اسم النطاق",
+      "description": "الوصف",
+      "stepName": "اسم المرحلة",
+      "dateFrom": "من تاريخ",
+      "dateTo": "إلى تاريخ",
+      "order": "الترتيب",
+      "current": "الحالية",
+      "noScopes": "لا توجد نطاقات بعد",
+      "noSteps": "لا توجد مراحل في هذا النطاق",
+      "loadError": "تعذر تحميل النطاقات.",
+      "deleteScopeTitle": "حذف النطاق",
+      "deleteScopeMessage": "حذف النطاق \"{{name}}\"؟ سيتم حذف مراحله ({{count}}) أيضاً. لا يمكن التراجع عن ذلك.",
+      "errors": {
+        "name": "أدخل الاسم.",
+        "dateFrom": "اختر تاريخ البداية.",
+        "dateTo": "اختر تاريخ النهاية.",
+        "dateOrder": "لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.",
+        "order": "أدخل رقماً صحيحاً من 1 فأعلى."
+      }
+    },
     "projectDetails": {
       "notFound": "المشروع غير موجود",
       "backToList": "العودة إلى المشاريع",

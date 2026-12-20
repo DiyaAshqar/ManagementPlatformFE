@@ -1,0 +1,85 @@
+:host { display: block; }
+
+.scope + .scope {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--surface-border);
+}
+
+.scope-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.scope-title { min-width: 0; }
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 11rem auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--border-radius, 8px);
+
+    // The line that joins one step to the next.
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(0.75rem + 1rem - 1px);
+      top: calc(50% + 1rem);
+      height: calc(100% - 2rem);
+      border-inline-start: 2px solid var(--surface-border);
+    }
+
+    &.current {
+      background: color-mix(in srgb, var(--primary-color) 8%, transparent);
+      outline: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
+    }
+
+    @media (max-width: 767px) {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      .step-status, .of-row-actions { grid-column: 2; }
+    }
+  }
+}
+
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--surface-border);
+  border-radius: 50%;
+  background: var(--surface-card);
+  font-size: 0.8125rem;
+  font-weight: 700;
+
+  .current & { border-color: var(--primary-color); color: var(--primary-color); }
+  .done & { border-color: var(--status-success); background: var(--status-success); color: #fff; }
+}
+
+.step-main { min-width: 0; }
+
+.current-tag {
+  margin-inline-start: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary-color) 15%, transparent);
+  color: var(--primary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.field-error { color: var(--control-button-danger-text); }

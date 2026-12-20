@@ -9,28 +9,27 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TabsModule } from 'primeng/tabs';
 import { finalize } from 'rxjs';
 
-import { GetProjectDto, ProjectScopeStepDto, ProjectUserDto } from '../../../../../nswag/api-client';
+import { GetProjectDto, ProjectScopeDto, ProjectUserDto } from '../../../../../nswag/api-client';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
-import { BusinessDatePipe, formatBusinessDate } from '../../../../shared/pipes/business-date.pipe';
+import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
+import { ProjectScopesComponent } from '../../components/project-scopes/project-scopes.component';
 import { OfficeProjectApiService, currentPosition } from '../../services/office-project-api.service';
 
 export type ProjectTab = 'overview' | 'scopes' | 'claims' | 'receipts';
 
-const byOrder = (a: { displayOrder?: number }, b: { displayOrder?: number }) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
-
-/** Consultation project details (ICON-48): header, team and delete. Scopes, claims and receipts come in later tasks. */
+/** Consultation project details (ICON-48): header, team and delete; scopes and stages (ICON-49). Claims and receipts come in later tasks. */
 @Component({
   selector: 'app-office-project-details',
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslatePipe, ButtonModule, MultiSelectModule, SkeletonModule, TabsModule,
-    LoadErrorComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
+    LoadErrorComponent, ProjectScopesComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './project-details.component.html',
   styleUrl: './project-details.component.scss',
@@ -48,6 +47,8 @@ export class OfficeProjectDetailsComponent {
   protected readonly notFound = signal(false);
   protected readonly deleting = signal(false);
   protected tab: string | number = 'overview' satisfies ProjectTab;
+  /** The scopes tab loads its data once it is first opened, then stays loaded. */
+  protected scopesOpened = false;
 
   protected readonly team = signal<ProjectUserDto[]>([]);
   protected readonly teamLoading = signal(true);
@@ -71,11 +72,6 @@ export class OfficeProjectDetailsComponent {
     return project ? currentPosition(project) : null;
   });
 
-  protected readonly scopes = computed(() => (this.project()?.projectScopes ?? []).map((scope) => ({
-    ...scope,
-    steps: [...(scope.steps ?? [])].sort(byOrder),
-  })));
-
   /** Active users who are not on the team yet. */
   protected readonly userOptions = computed(() => {
     const onTeam = new Set(this.team().map((member) => member.userId));
@@ -91,6 +87,7 @@ export class OfficeProjectDetailsComponent {
       this.team.set([]);
       this.toAdd = [];
       this.tab = 'overview';
+      this.scopesOpened = false;
       this.load();
     });
   }
@@ -116,6 +113,13 @@ export class OfficeProjectDetailsComponent {
         else this.loadFailed.set(true);
       },
     });
+  }
+
+  /** The scopes tab changed the scopes: the header follows the current step. */
+  protected onScopes(scopes: ProjectScopeDto[]): void {
+    this.scopesOpened = true;
+    const project = this.project();
+    if (project) this.project.set(new GetProjectDto({ ...project, projectScopes: scopes, currentStep: undefined }));
   }
 
   protected loadTeam(): void {
@@ -151,11 +155,6 @@ export class OfficeProjectDetailsComponent {
         this.toAdd = ids;
       },
     });
-  }
-
-  /** Steps get dates once planned; until then the backend sends 0001-01-01. */
-  protected hasDates(step: ProjectScopeStepDto): boolean {
-    return [step.dateFrom, step.dateTo].some((date) => formatBusinessDate(date, 'date', 'en') !== '—');
   }
 
   protected removeMember(member: ProjectUserDto): void {

@@ -133,27 +133,9 @@
         </p-tabpanel>
 
         <p-tabpanel value="scopes">
-          <div class="of-card">
-            @for (scope of scopes(); track scope.id) {
-              <div class="project-scope">
-                <h4 class="of-strong m-0">{{ scope.name }}</h4>
-                @if (scope.description) { <p class="of-small of-muted m-0">{{ scope.description }}</p> }
-                <ol class="project-steps">
-                  @for (step of scope.steps; track step.id) {
-                    <li>
-                      <span>{{ step.name }}</span>
-                      @if (hasDates(step)) {
-                        <span class="of-small of-muted of-num" data-field="step-dates">{{ step.dateFrom | businessDate }} – {{ step.dateTo | businessDate }}</span>
-                      }
-                      <app-status-badge type="projectScopeStepStatus" [value]="step.status" />
-                    </li>
-                  }
-                </ol>
-              </div>
-            } @empty {
-              <p class="of-small of-muted m-0">{{ 'office.projectDetails.noScopes' | translate }}</p>
-            }
-          </div>
+          @if (tab === 'scopes' || scopesOpened) {
+            <app-project-scopes [projectId]="p.id!" (scopesChange)="onScopes($event)" />
+          }
         </p-tabpanel>
 
         <p-tabpanel value="claims">

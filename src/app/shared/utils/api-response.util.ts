@@ -58,3 +58,24 @@ function readData<T>(response: ApiEnvelope<T>): NonNullable<T> {
   }
   return response.data;
 }
+
+/**
+ * Validation messages from a failed request, by field: `{ name: ['...'], dateto: ['...'] }`.
+ * Field names are lower-cased and cut at the first dot or bracket, so `Steps[0].Name` is `steps`.
+ */
+export function readFieldErrors(error: unknown): Record<string, string[]> {
+  const candidate = error as { response?: unknown; errors?: unknown } | null;
+  let body: unknown = candidate;
+  if (typeof candidate?.response === 'string') {
+    try { body = JSON.parse(candidate.response); } catch { body = null; }
+  }
+  const errors = (body as { errors?: unknown } | null)?.errors;
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) return {};
+  const result: Record<string, string[]> = {};
+  for (const [path, messages] of Object.entries(errors as Record<string, unknown>)) {
+    const field = path.replace(/^\$\./, '').split(/[.[]/)[0].toLowerCase();
+    const list = (Array.isArray(messages) ? messages : [messages]).filter((message): message is string => typeof message === 'string');
+    if (list.length) result[field] = [...(result[field] ?? []), ...list];
+  }
+  return result;
+}

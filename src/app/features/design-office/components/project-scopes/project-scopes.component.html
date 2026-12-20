@@ -1,0 +1,139 @@
+<div class="of-card" id="project-scopes">
+  <div class="of-card-head">
+    <h3>{{ 'office.projectDetails.scopes' | translate }}</h3>
+    <p-button data-action="add-scope" icon="pi pi-plus" size="small" [label]="'office.projectScopes.addScope' | translate"
+      [disabled]="loading() || failed()" (onClick)="newScope()" />
+  </div>
+
+  @if (loading()) {
+    @for (row of [1, 2]; track row) { <p-skeleton height="5rem" styleClass="mb-2" /> }
+  } @else if (failed()) {
+    <app-load-error [message]="'office.projectScopes.loadError' | translate" (retry)="load()" />
+  } @else {
+    @for (scope of scopes(); track scope.id) {
+      <section class="scope" [attr.data-scope]="scope.id">
+        <div class="scope-head">
+          <div class="scope-title">
+            <h4 class="of-strong m-0">{{ scope.name }}</h4>
+            @if (scope.description) { <p class="of-small of-muted m-0">{{ scope.description }}</p> }
+          </div>
+          <div class="of-row-actions">
+            <p-button icon="pi pi-plus" [text]="true" size="small" data-action="add-step"
+              [label]="'office.projectScopes.addStep' | translate" (onClick)="newStep(scope)" />
+            <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="edit-scope"
+              [ariaLabel]="'common.edit' | translate" (onClick)="editScope(scope)" />
+            <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" data-action="delete-scope"
+              [ariaLabel]="'common.delete' | translate" (onClick)="deleteScope(scope)" />
+          </div>
+        </div>
+
+        @if (scope.steps?.length) {
+          <ol class="stepper">
+            @for (step of scope.steps; track step.id) {
+              <li [attr.data-step]="step.id" [attr.data-status]="step.status" [class.current]="step.id === currentStepId(scope)"
+                [class.done]="step.status === 'completed'">
+                <span class="dot" aria-hidden="true">
+                  @if (step.status === 'completed') { <i class="pi pi-check"></i> } @else { {{ step.displayOrder }} }
+                </span>
+                <div class="step-main">
+                  <a class="of-link of-strong" [routerLink]="['/office/projects', projectId(), 'stages', step.id]">{{ step.name }}</a>
+                  @if (step.id === currentStepId(scope)) { <span class="current-tag">{{ 'office.projectScopes.current' | translate }}</span> }
+                  <div class="of-small of-muted of-num">{{ step.dateFrom | businessDate }} – {{ step.dateTo | businessDate }}</div>
+                </div>
+                <p-select class="step-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+                  [ngModel]="step.status" (ngModelChange)="changeStatus(step, $event)" [disabled]="savingStatus().has(step.id!)"
+                  [ariaLabel]="'office.projectList.stepStatus' | translate" styleClass="w-full" />
+                <div class="of-row-actions">
+                  <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="edit-step"
+                    [ariaLabel]="'common.edit' | translate" (onClick)="editStep(step)" />
+                  <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" data-action="delete-step"
+                    [ariaLabel]="'common.delete' | translate" (onClick)="deleteStep(step)" />
+                </div>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="of-small of-muted m-0" data-state="no-steps">{{ 'office.projectScopes.noSteps' | translate }}</p>
+        }
+      </section>
+    } @empty {
+      <div class="of-empty" data-state="no-scopes">
+        <i class="pi pi-sitemap" aria-hidden="true"></i>
+        <p>{{ 'office.projectScopes.noScopes' | translate }}</p>
+      </div>
+    }
+  }
+</div>
+
+<!-- Scope dialog -->
+<p-dialog [visible]="!!scopeForm()" (visibleChange)="!$event && closeScope()" [modal]="true" [draggable]="false"
+  [style]="{ width: '30rem', maxWidth: '95vw' }"
+  [header]="(scopeForm()?.id ? 'office.projectScopes.editScope' : 'office.projectScopes.addScope') | translate">
+  @if (scopeForm(); as form) {
+    <div class="flex flex-column gap-3">
+      <div class="of-field">
+        <label for="scope-name">{{ 'office.projectScopes.name' | translate }} *</label>
+        <input pInputText id="scope-name" [ngModel]="form.name" (ngModelChange)="patchScope({ name: $event })"
+          [class.ng-invalid]="fieldErrors('name').length" [class.ng-dirty]="fieldErrors('name').length" />
+        @for (message of fieldErrors('name'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="scope-description">{{ 'office.projectScopes.description' | translate }}</label>
+        <textarea pTextarea id="scope-description" rows="3" [ngModel]="form.description"
+          (ngModelChange)="patchScope({ description: $event })"></textarea>
+        @for (message of fieldErrors('description'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="closeScope()" />
+    <p-button data-action="save-scope" [label]="'common.save' | translate" icon="pi pi-check" [loading]="saving()" (onClick)="saveScope()" />
+  </ng-template>
+</p-dialog>
+
+<!-- Step dialog -->
+<p-dialog [visible]="!!stepForm()" (visibleChange)="!$event && closeStep()" [modal]="true" [draggable]="false"
+  [style]="{ width: '34rem', maxWidth: '95vw' }"
+  [header]="(stepForm()?.id ? 'office.projectScopes.editStep' : 'office.projectScopes.addStep') | translate">
+  @if (stepForm(); as form) {
+    <p class="of-small of-muted mt-0 mb-3">{{ stepScopeName() }}</p>
+    <div class="flex flex-column gap-3">
+      <div class="of-field">
+        <label for="step-name">{{ 'office.projectScopes.stepName' | translate }} *</label>
+        <input pInputText id="step-name" [ngModel]="form.name" (ngModelChange)="patchStep({ name: $event })"
+          [class.ng-invalid]="fieldErrors('name').length" [class.ng-dirty]="fieldErrors('name').length" />
+        @for (message of fieldErrors('name'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+      </div>
+      <div class="of-form-grid">
+        <div class="of-field">
+          <label for="step-from">{{ 'office.projectScopes.dateFrom' | translate }} *</label>
+          <p-datepicker inputId="step-from" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="form.dateTo"
+            [ngModel]="form.dateFrom" (ngModelChange)="patchStep({ dateFrom: $event })" />
+          @for (message of fieldErrors('datefrom'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </div>
+        <div class="of-field">
+          <label for="step-to">{{ 'office.projectScopes.dateTo' | translate }} *</label>
+          <p-datepicker inputId="step-to" dateFormat="dd/mm/yy" [showIcon]="true" [minDate]="form.dateFrom"
+            [ngModel]="form.dateTo" (ngModelChange)="patchStep({ dateTo: $event })" />
+          @for (message of fieldErrors('dateto'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </div>
+        <div class="of-field">
+          <label for="step-status">{{ 'office.projectList.stepStatus' | translate }}</label>
+          <p-select inputId="step-status" [options]="statusOptions()" optionLabel="label" optionValue="value" appendTo="body"
+            [ngModel]="form.status" (ngModelChange)="patchStep({ status: $event })" styleClass="w-full" />
+          @for (message of fieldErrors('status'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </div>
+        <div class="of-field">
+          <label for="step-order">{{ 'office.projectScopes.order' | translate }} *</label>
+          <p-inputnumber inputId="step-order" [min]="1" [useGrouping]="false" inputStyleClass="w-full"
+            [ngModel]="form.displayOrder" (ngModelChange)="patchStep({ displayOrder: $event })" />
+          @for (message of fieldErrors('displayorder'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </div>
+      </div>
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="closeStep()" />
+    <p-button data-action="save-step" [label]="'common.save' | translate" icon="pi pi-check" [loading]="saving()" (onClick)="saveStep()" />
+  </ng-template>
+</p-dialog>

@@ -2232,6 +2232,31 @@
     "unlockAccept": "Yes, Unlock"
   },
   "office": {
+    "projectScopes": {
+      "addScope": "Add scope",
+      "editScope": "Edit scope",
+      "addStep": "Add stage",
+      "editStep": "Edit stage",
+      "name": "Scope name",
+      "description": "Description",
+      "stepName": "Stage name",
+      "dateFrom": "Date from",
+      "dateTo": "Date to",
+      "order": "Order",
+      "current": "Current",
+      "noScopes": "No scopes yet",
+      "noSteps": "No stages in this scope",
+      "loadError": "Could not load the scopes.",
+      "deleteScopeTitle": "Delete scope",
+      "deleteScopeMessage": "Delete scope \"{{name}}\"? Its {{count}} stage(s) will be removed too. This cannot be undone.",
+      "errors": {
+        "name": "Enter a name.",
+        "dateFrom": "Choose the start date.",
+        "dateTo": "Choose the end date.",
+        "dateOrder": "The end date cannot be before the start date.",
+        "order": "Enter a whole number from 1."
+      }
+    },
     "projectDetails": {
       "notFound": "Project not found",
       "backToList": "Back to projects",
