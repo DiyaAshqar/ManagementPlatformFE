@@ -20,6 +20,9 @@ interface DetailsInternals {
   saveDueDate(): void;
   dueDate(): Date | null | undefined;
   downloadPdf(): void;
+  recordPayment(): void;
+  onPaymentSaved(): void;
+  payment(): unknown;
 }
 
 describe('claim adjustment rules', () => {
@@ -49,7 +52,7 @@ describe('OfficeClaimDetailsComponent', () => {
   const field = (name: string) => el().querySelector(`[data-field="${name}"]`)?.textContent?.trim();
 
   const claim = (amount = 2155) => ClaimDetailsDto.fromJS({
-    id: 3, number: 'CL-0003', status: 'scheduled', type: 'scheduledPayment', projectId: 8, projectTitle: 'Villa',
+    id: 3, number: 'CL-0003', status: 'scheduled', type: 'scheduledPayment', projectId: 8, clientId: 1, projectTitle: 'Villa',
     projectScopeStepId: 5, projectScopeStepName: 'Permit', amount, paidAmount: 0, remainingAmount: amount, dueDate: '2026-12-30T00:00:00Z',
     adjustments: [{ id: 1, type: 'discount', amount: 100, note: 'TEST' }, { id: 2, type: 'areaDifference', amount: -5, note: 'x' }],
     timeline: [{ event: 'claimCreated', date: '2026-12-19T10:00:00Z' }, { event: 'somethingNew', date: '2026-12-20T10:00:00Z' }],
@@ -126,6 +129,16 @@ describe('OfficeClaimDetailsComponent', () => {
     page().saveDueDate();
     expect(api.updateDueDate.calls.mostRecent().args[1].getDate()).toBe(31);
     expect(page().dueDate()).toBeUndefined();
+  });
+
+  it('records a payment filled from the claim, then reads the claim again', () => {
+    open();
+    page().recordPayment();
+    expect(page().payment()).toEqual({ clientId: 1, projectId: 8, claimId: 3, amount: 2155 });
+    const calls = api.get.calls.count();
+    page().onPaymentSaved();
+    expect(page().payment()).toBeNull();
+    expect(api.get.calls.count()).toBe(calls + 1);
   });
 
   it('downloads the PDF under the claim number', () => {

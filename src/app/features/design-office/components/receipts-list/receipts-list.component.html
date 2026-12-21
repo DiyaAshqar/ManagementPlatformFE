@@ -1,0 +1,137 @@
+<div class="receipts-list" id="receipts-list">
+  <div class="of-card">
+    <div class="of-toolbar">
+      <div class="of-field of-filter">
+        <label for="receipt-client-filter">{{ 'office.common.client' | translate }}</label>
+        <p-select inputId="receipt-client-filter" data-filter="client" [options]="clientOptions()" optionLabel="label" optionValue="value"
+          [showClear]="true" [filter]="true" [placeholder]="'office.common.all' | translate" styleClass="w-full"
+          [ngModel]="clientFilter()" (ngModelChange)="setClient($event ?? null)" />
+      </div>
+      @if (!projectId()) {
+        <div class="of-field of-filter">
+          <label for="receipt-project-filter">{{ 'office.claims.project' | translate }}</label>
+          <p-select inputId="receipt-project-filter" data-filter="project" [options]="projectOptions()" optionLabel="label" optionValue="value"
+            [showClear]="true" [filter]="true" [placeholder]="'office.common.all' | translate" styleClass="w-full"
+            [ngModel]="projectFilter()" (ngModelChange)="setProject($event ?? null)" />
+        </div>
+      }
+      @if (hasFilters()) {
+        <div class="of-field">
+          <p-button [label]="'common.clearFilters' | translate" icon="pi pi-filter-slash" [text]="true" (onClick)="clearFilters()" />
+        </div>
+      }
+      <div class="of-field ms-auto receipts-total">
+        @if (loaded()) {
+          <span class="of-small of-muted">{{ 'office.receipts.totalReceived' | translate: { count: receipts().length } }}</span>
+          <strong class="of-num" data-field="total">{{ total() | money }}</strong>
+        }
+      </div>
+      <div class="of-field">
+        <p-button data-action="new-receipt" icon="pi pi-plus" [label]="'office.receipts.new' | translate" (onClick)="newReceipt()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="of-card flush">
+    @if (failed() && !loaded()) {
+      <app-load-error [message]="'office.receipts.listError' | translate" [retrying]="loading()" (retry)="retry()" />
+    } @else {
+      <p-table [value]="receipts()" styleClass="of-table" [loading]="loading()" [paginator]="receipts().length > 20" [rows]="20">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'office.common.date' | translate }}</th>
+            <th>{{ 'office.common.client' | translate }}</th>
+            @if (!projectId()) { <th>{{ 'office.claims.project' | translate }}</th> }
+            <th>{{ 'office.receipts.claim' | translate }}</th>
+            <th class="text-end">{{ 'office.claims.amount' | translate }}</th>
+            <th>{{ 'office.receipts.method' | translate }}</th>
+            <th>{{ 'office.receipts.reference' | translate }}</th>
+            <th>{{ 'office.common.notes' | translate }}</th>
+            <th class="text-end" [attr.aria-label]="'office.receipts.actions' | translate"></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-receipt>
+          <tr [attr.data-receipt]="receipt.id">
+            <td class="of-num">{{ receipt.date | businessDate }}</td>
+            <td>{{ receipt.clientName || '—' }}</td>
+            @if (!projectId()) {
+              <td><a class="of-link" [routerLink]="['/office/projects', receipt.projectId]">{{ receipt.projectName || '#' + receipt.projectId }}</a></td>
+            }
+            <td data-field="claim">
+              @if (linkedClaimId(receipt); as claimId) {
+                <a class="of-link of-num" [routerLink]="['/office/claims', claimId]">{{ claimNumber(receipt) }}</a>
+              } @else {
+                <span class="of-muted of-small">{{ 'office.receipts.onAccountShort' | translate }}</span>
+              }
+            </td>
+            <td class="of-num text-end" data-field="amount">{{ receipt.amount | money }}</td>
+            <td>{{ receipt.paymentMethodName || '—' }}</td>
+            <td>{{ receipt.paymentReference || '—' }}</td>
+            <td class="receipt-notes">{{ receipt.notes || '—' }}</td>
+            <td class="text-end of-actions-cell">
+              <p-button data-action="view" icon="pi pi-eye" [text]="true" [rounded]="true"
+                [ariaLabel]="'office.receipts.view' | translate" [pTooltip]="'office.receipts.view' | translate" (onClick)="viewing.set(receipt)" />
+              <p-button data-action="delete" icon="pi pi-trash" severity="danger" [text]="true" [rounded]="true"
+                [ariaLabel]="'common.delete' | translate" [pTooltip]="'common.delete' | translate"
+                [loading]="deletingId() === receipt.id" [disabled]="!!deletingId()" (onClick)="remove(receipt)" />
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="projectId() ? 8 : 9">
+              <div class="of-empty" data-state="empty">
+                <i class="pi pi-wallet" aria-hidden="true"></i>
+                <p>{{ (hasFilters() ? 'office.receipts.noMatches' : 'office.receipts.empty') | translate }}</p>
+                @if (hasFilters()) {
+                  <p-button [label]="'common.clearFilters' | translate" icon="pi pi-filter-slash" [outlined]="true" (onClick)="clearFilters()" />
+                } @else {
+                  <p-button [label]="'office.receipts.new' | translate" icon="pi pi-plus" [outlined]="true" (onClick)="newReceipt()" />
+                }
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+</div>
+
+<!-- Receipt details -->
+<p-dialog [visible]="!!viewing()" (visibleChange)="!$event && viewing.set(null)" [modal]="true" [draggable]="false"
+  [style]="{ width: '32rem', maxWidth: '95vw' }" [header]="'office.receipts.details' | translate">
+  @if (viewing(); as r) {
+    <div class="of-kv receipt-details" id="receipt-details">
+      <div><div class="k">{{ 'office.common.date' | translate }}</div><div class="v of-num">{{ r.date | businessDate }}</div></div>
+      <div><div class="k">{{ 'office.claims.amount' | translate }}</div><div class="v of-num of-strong">{{ r.amount | money }}</div></div>
+      <div><div class="k">{{ 'office.common.client' | translate }}</div><div class="v">{{ r.clientName || '—' }}</div></div>
+      <div>
+        <div class="k">{{ 'office.claims.project' | translate }}</div>
+        <div class="v"><a class="of-link" [routerLink]="['/office/projects', r.projectId]" (click)="viewing.set(null)">{{ r.projectName || '#' + r.projectId }}</a></div>
+      </div>
+      <div>
+        <div class="k">{{ 'office.receipts.claim' | translate }}</div>
+        <div class="v">
+          @if (linkedClaimId(r); as claimId) {
+            <a class="of-link" [routerLink]="['/office/claims', claimId]" (click)="viewing.set(null)">{{ claimNumber(r) }}</a>
+          } @else { {{ 'office.receipts.onAccountShort' | translate }} }
+        </div>
+      </div>
+      <div><div class="k">{{ 'office.receipts.method' | translate }}</div><div class="v">{{ r.paymentMethodName || '—' }}</div></div>
+      <div><div class="k">{{ 'office.receipts.chequeNo' | translate }}</div><div class="v">{{ r.paymentReference || '—' }}</div></div>
+      <div><div class="k">{{ 'office.receipts.chequeDue' | translate }}</div><div class="v of-num">{{ r.dueDate | businessDate }}</div></div>
+      <div class="span-all"><div class="k">{{ 'office.common.notes' | translate }}</div><div class="v">{{ r.notes || '—' }}</div></div>
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    @if (viewing(); as r) {
+      <p-button data-action="delete-from-details" [label]="'common.delete' | translate" icon="pi pi-trash" severity="danger" [outlined]="true"
+        [loading]="deletingId() === r.id" (onClick)="remove(r)" />
+    }
+    <p-button [label]="'office.common.close' | translate" [text]="true" (onClick)="viewing.set(null)" />
+  </ng-template>
+</p-dialog>
+
+@if (creating()) {
+  <app-receipt-form-dialog [prefill]="prefill()" (saved)="onSaved()" (closed)="creating.set(false)" />
+}

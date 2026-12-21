@@ -1,0 +1,17 @@
+.receipts-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+}
+
+.receipt-notes {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.of-actions-cell { white-space: nowrap; }
+
+.receipt-details .span-all { grid-column: 1 / -1; }

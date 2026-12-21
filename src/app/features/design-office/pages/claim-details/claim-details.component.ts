@@ -26,6 +26,7 @@ import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { PdfService } from '../../../../shared/services/pdf.service';
 import { ApiResponseError, readErrorMessage, readFieldErrors } from '../../../../shared/utils/api-response.util';
 import { toLocalDay } from '../../pages/quote-form/quotation-draft';
+import { ReceiptFormDialogComponent, ReceiptPrefill } from '../../components/receipt-form-dialog/receipt-form-dialog.component';
 import { ClaimApiService } from '../../services/claim-api.service';
 
 export interface AdjustmentForm {
@@ -66,7 +67,7 @@ const CLOSED: readonly ClaimStatus[] = [ClaimStatus.Paid, ClaimStatus.Cancelled]
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslatePipe, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, SelectModule,
-    SkeletonModule, TextareaModule, LoadErrorComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
+    SkeletonModule, TextareaModule, LoadErrorComponent, ReceiptFormDialogComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './claim-details.component.html',
   styleUrl: './claim-details.component.scss',
@@ -88,6 +89,8 @@ export class OfficeClaimDetailsComponent {
   protected readonly errors = signal<FieldErrors>({});
   protected readonly message = signal<string | null>(null);
   protected readonly saving = signal(false);
+  /** "Record payment": the receipt form, filled from the claim. */
+  protected readonly payment = signal<ReceiptPrefill | null>(null);
 
   protected readonly closed = computed(() => CLOSED.includes(this.claim()?.status as ClaimStatus));
   protected readonly remainingAmount = computed(() => {
@@ -138,6 +141,20 @@ export class OfficeClaimDetailsComponent {
   protected downloadPdf(): void {
     const claim = this.claim();
     if (claim?.id) this.pdf.download(`claim-${claim.id}`, this.api.pdf(claim.id), claim.number || `claim-${claim.id}`);
+  }
+
+  // ─── Receipt ───────────────────────────────────────────────────────
+
+  protected recordPayment(): void {
+    const claim = this.claim();
+    if (!claim) return;
+    this.payment.set({ clientId: claim.clientId, projectId: claim.projectId, claimId: claim.id, amount: this.remainingAmount() || null });
+  }
+
+  protected onPaymentSaved(): void {
+    this.payment.set(null);
+    // The paid amount and the status are worked out by the server.
+    this.load();
   }
 
   // ─── Adjustment ──────────────────────────────────────────────────────

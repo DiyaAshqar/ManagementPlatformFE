@@ -35,6 +35,8 @@
             [loading]="pdf.isBusy('claim-' + c.id)" (onClick)="downloadPdf()" />
           <p-button data-action="due-date" [label]="'office.claimDetails.changeDueDate' | translate" icon="pi pi-calendar" [outlined]="true"
             [disabled]="closed() || saving() || loading()" (onClick)="openDueDate()" />
+          <p-button data-action="record-payment" [label]="'office.receipts.recordPayment' | translate" icon="pi pi-wallet" [outlined]="true"
+            [disabled]="closed() || saving() || loading()" (onClick)="recordPayment()" />
           <p-button data-action="add-adjustment" [label]="'office.claimDetails.addAdjustment' | translate" icon="pi pi-plus"
             [disabled]="closed() || saving() || loading()" (onClick)="openAdjustment()" />
         </div>
@@ -153,6 +155,10 @@
     }
   }
 </div>
+
+@if (payment(); as prefill) {
+  <app-receipt-form-dialog [prefill]="prefill" (saved)="onPaymentSaved()" (closed)="payment.set(null)" />
+}
 
 <!-- Add adjustment -->
 <p-dialog [visible]="!!adjustment()" (visibleChange)="!$event && !saving() && adjustment.set(null)" [modal]="true" [draggable]="false"

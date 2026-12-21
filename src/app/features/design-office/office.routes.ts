@@ -78,7 +78,7 @@ export const OFFICE_ROUTES: Routes = [
   },
   {
     path: 'receipts',
-    loadComponent: () => import('./pages/receipts/receipts.component').then((m) => m.OfficeReceiptsComponent),
+    loadComponent: () => import('./pages/receipts-page/receipts-page.component').then((m) => m.OfficeReceiptsPageComponent),
   },
   {
     path: 'expenses',

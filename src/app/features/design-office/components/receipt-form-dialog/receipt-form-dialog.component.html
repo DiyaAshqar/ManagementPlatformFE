@@ -1,0 +1,89 @@
+<p-dialog [visible]="true" (visibleChange)="!$event && close()" [modal]="true" [draggable]="false"
+  [style]="{ width: '38rem', maxWidth: '95vw' }" [header]="'office.receipts.new' | translate">
+  @let f = form();
+  <div class="receipt-form" id="receipt-form">
+    @if (message(); as text) {
+      <p class="of-note of-danger m-0 span-2" data-state="server-error" role="alert">{{ text }}</p>
+    }
+
+    <div class="of-field">
+      <label for="receipt-client">{{ 'office.common.client' | translate }} *</label>
+      <p-select inputId="receipt-client" [options]="clientOptions()" optionLabel="label" optionValue="value" [filter]="true"
+        appendTo="body" styleClass="w-full" [placeholder]="'office.stageBoard.select' | translate"
+        [ngModel]="f.clientId" (ngModelChange)="patch({ clientId: $event })" />
+      @for (m of fieldErrors('clientid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    <div class="of-field">
+      <label for="receipt-project">{{ 'office.claims.project' | translate }} *</label>
+      <p-select inputId="receipt-project" [options]="projectOptions()" optionLabel="label" optionValue="value" [filter]="true"
+        appendTo="body" styleClass="w-full" [placeholder]="'office.stageBoard.select' | translate"
+        [ngModel]="f.projectId" (ngModelChange)="patch({ projectId: $event })" />
+      @for (m of fieldErrors('projectid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    <div class="of-field span-2">
+      <label for="receipt-claim">{{ 'office.receipts.linkedClaim' | translate }}</label>
+      <p-select inputId="receipt-claim" [options]="claimOptions()" optionLabel="label" optionValue="value" [showClear]="true"
+        appendTo="body" styleClass="w-full" [disabled]="!f.projectId"
+        [placeholder]="(loadingClaims() ? 'office.claims.loading' : 'office.receipts.onAccount') | translate"
+        [ngModel]="f.claimId" (ngModelChange)="patch({ claimId: $event ?? null })" />
+      @if (selectedClaim()) {
+        @let rest = selectedRemaining() | money;
+        <small class="of-muted" data-field="claim-remaining">{{ 'office.receipts.restHint' | translate: { rest } }}</small>
+      } @else if (f.projectId && !loadingClaims() && !claimOptions().length) {
+        <small class="of-muted" data-state="no-open-claims">{{ 'office.receipts.noOpenClaims' | translate }}</small>
+      }
+    </div>
+
+    <div class="of-field">
+      <label for="receipt-amount">{{ 'office.claims.amount' | translate }} *</label>
+      <p-inputnumber inputId="receipt-amount" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+        [ngModel]="f.amount" (ngModelChange)="patch({ amount: $event })" />
+      @for (m of fieldErrors('amount'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    <div class="of-field">
+      <label for="receipt-date">{{ 'office.common.date' | translate }} *</label>
+      <p-datepicker inputId="receipt-date" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body"
+        [ngModel]="f.date" (ngModelChange)="patch({ date: $event })" />
+      @for (m of fieldErrors('date'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    @if (overpaid()) {
+      <p class="of-note warn m-0 span-2" data-state="overpaid" role="status">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ 'office.receipts.overpaid' | translate }}</span>
+      </p>
+    }
+
+    <div class="of-field">
+      <label for="receipt-method">{{ 'office.receipts.method' | translate }} *</label>
+      <p-select inputId="receipt-method" [options]="methodOptions()" optionLabel="label" optionValue="value" appendTo="body"
+        styleClass="w-full" [placeholder]="'office.stageBoard.select' | translate"
+        [ngModel]="f.paymentMethodId" (ngModelChange)="patch({ paymentMethodId: $event })" />
+      @for (m of fieldErrors('paymentmethodid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    <div class="of-field">
+      <label for="receipt-reference">{{ 'office.receipts.chequeNo' | translate }}</label>
+      <input pInputText id="receipt-reference" maxlength="100" [ngModel]="f.paymentReference" (ngModelChange)="patch({ paymentReference: $event })" />
+    </div>
+
+    <div class="of-field">
+      <label for="receipt-due">{{ 'office.receipts.chequeDue' | translate }}</label>
+      <p-datepicker inputId="receipt-due" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body"
+        [ngModel]="f.dueDate" (ngModelChange)="patch({ dueDate: $event })" />
+    </div>
+
+    <div class="of-field span-2">
+      <label for="receipt-notes">{{ 'office.common.notes' | translate }}</label>
+      <textarea pTextarea id="receipt-notes" rows="2" maxlength="500" [ngModel]="f.notes" (ngModelChange)="patch({ notes: $event })"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button data-action="save-receipt" [label]="'common.save' | translate" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+  </ng-template>
+</p-dialog>

@@ -2426,11 +2426,6 @@
       "deleteTitle": "Delete this record?",
       "deleteMsg": "\"{{name}}\" will be deleted."
     },
-    "demo": {
-      "reset": "Reset demo data",
-      "resetTitle": "Reset demo data?",
-      "resetMsg": "All changes you made in the Engineering Office module will be discarded and the sample data reloaded."
-    },
     "projects": {
       "title": "Projects",
       "subtitle": "All running projects with their scopes and the current stage of each",
@@ -2490,11 +2485,6 @@
       "address": "Address",
       "representative": "Represented by",
       "repNationalId": "Representative national ID"
-    },
-    "settings": {
-      "company": "Company",
-      "registrationNo": "Registration no.",
-      "signatory": "Authorized signatory"
     },
     "projectForm": {
       "editTitle": "Edit project",
@@ -2665,35 +2655,6 @@
       "recertifyFeesStep": "Paid re-certification fees",
       "allDone": "All stages done"
     },
-    "stageStatus": {
-      "notStarted": "Not started",
-      "active": "In progress",
-      "onHold": "On hold",
-      "completed": "Completed"
-    },
-    "stageTypes": {
-      "design": "Design",
-      "license": "License / authority",
-      "execution": "Execution"
-    },
-    "subStatus": {
-      "active": "Working",
-      "delivered": "Delivered"
-    },
-    "returnStage": {
-      "title": "Return the project to an earlier stage",
-      "current": "Current stage",
-      "target": "Return to (as allowed in the Stages Builder)",
-      "opensRecertify": "Opens a re-certification file",
-      "resubmit": "Resubmit to this authority",
-      "noTargets": "This stage has no allowed return targets. Configure them in the Stages Builder.",
-      "reason": "Reason",
-      "details": "Details",
-      "attachLetter": "Attach the notes letter",
-      "recertifyNote": "A re-certification file opens automatically at the Syndicate stage — not a new license item.",
-      "effectNote": "The current stage goes on hold and the reason is logged on both stages. Linked claims are not affected.",
-      "confirm": "Confirm return"
-    },
     "returnReasons": {
       "authorityNotes": "Notes from the authority",
       "clientChange": "Client-requested change",
@@ -2717,12 +2678,6 @@
       "open": "Open file",
       "openBtn": "Open re-certification file"
     },
-    "recertifySources": {
-      "civilDefense": "Civil Defense",
-      "municipality": "Amman Municipality / municipality",
-      "clientChange": "Client-requested change",
-      "syndicateNotes": "Syndicate's own notes"
-    },
     "disciplines": {
       "architectural": "Architectural",
       "structural": "Structural",
@@ -2731,11 +2686,6 @@
     },
     "templates": {
       "stagesCount": "{{n}} stages"
-    },
-    "fieldTypes": {
-      "text": "Text",
-      "date": "Date",
-      "number": "Number"
     },
     "quotes": {
       "title": "Quotes",
@@ -2855,16 +2805,6 @@
       "diffScopes": "Scopes {{from}} → {{to}}",
       "diffPayments": "Payment percentages changed"
     },
-    "ordinals": {
-      "1": "First",
-      "2": "Second",
-      "3": "Third",
-      "4": "Fourth",
-      "5": "Fifth",
-      "6": "Sixth",
-      "7": "Seventh",
-      "8": "Eighth"
-    },
     "claims": {
       "title": "Claims",
       "subtitle": "Claims are created from the contract payment schedule and become due when their linked stage finishes",
@@ -2931,19 +2871,6 @@
       "changeOrder": "Change order",
       "addendum": "Contract addendum (extra service)"
     },
-    "createClaim": {
-      "title": "Create claim",
-      "fromSchedule": "From the contract schedule",
-      "fromScheduleSub": "The payment tied to this stage",
-      "extra": "Additional claim",
-      "extraSub": "Addendum, change order, client-charged fees",
-      "calc": "Contract value × share",
-      "areaAdjustment": "Final area adjustment (optional)",
-      "type": "Claim type",
-      "attachDrawings": "Attach the certified drawings to the claim",
-      "sendNow": "Send to the client right after saving",
-      "create": "Create claim"
-    },
     "claimDetail": {
       "title": "Claim {{no}}",
       "print": "Print / PDF",
@@ -2973,11 +2900,6 @@
       "cancelMsg": "{{no}} will be cancelled and removed from receivables.",
       "otherPayments": "Other project payments",
       "this": "This one"
-    },
-    "adjKinds": {
-      "areaDiff": "Final area difference",
-      "changeOrder": "Change order / addendum",
-      "discount": "Discount"
     },
     "claimEvents": {
       "created": "Created as scheduled",
@@ -3016,7 +2938,28 @@
       "attachImage": "Attach a photo",
       "saveAndPrint": "Save & print voucher",
       "voucher": "Receipt voucher",
-      "receivedFrom": "Received from"
+      "receivedFrom": "Received from",
+      "claim": "Claim",
+      "reference": "Reference",
+      "actions": "Actions",
+      "view": "View receipt",
+      "details": "Receipt details",
+      "onAccountShort": "On account",
+      "noOpenClaims": "This project has no open claims. The payment will be on account.",
+      "overpaid": "The amount is more than the claim still needs. You can still save it.",
+      "totalReceived": "{{count}} receipt(s) received",
+      "listError": "Could not load the receipts.",
+      "empty": "No receipts recorded yet",
+      "noMatches": "No receipts match these filters",
+      "receiptName": "the receipt of {{amount}} from {{client}}",
+      "recordPayment": "Record payment",
+      "errors": {
+        "client": "Choose the client.",
+        "project": "Choose the project.",
+        "amount": "Enter an amount more than 0.",
+        "date": "Choose the date.",
+        "method": "Choose the payment method."
+      }
     },
     "methods": {
       "cash": "Cash",
@@ -3354,7 +3297,8 @@
         "claimOverdue": "Became overdue",
         "receiptCreated": "Receipt recorded",
         "claimPaid": "Paid in full",
-        "claimCancelled": "Claim cancelled"
+        "claimCancelled": "Claim cancelled",
+        "receiptRecorded": "Payment received"
       },
       "errors": {
         "type": "Choose the adjustment type.",
