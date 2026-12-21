@@ -1,0 +1,61 @@
+<p-dialog [visible]="true" (visibleChange)="!$event && close()" [modal]="true" [draggable]="false"
+  [style]="{ width: '34rem', maxWidth: '95vw' }" [header]="'office.claims.createClaim' | translate">
+  @let f = form();
+  <div class="flex flex-column gap-3" id="claim-form">
+    @if (message(); as text) {
+      <p class="of-note of-danger m-0" data-state="server-error" role="alert">{{ text }}</p>
+    }
+
+    @if (!projectId()) {
+      <div class="of-field">
+        <label for="claim-project">{{ 'office.claims.project' | translate }} *</label>
+        <p-select inputId="claim-project" [options]="projectOptions()" optionLabel="label" optionValue="value" [filter]="true"
+          appendTo="body" styleClass="w-full" [placeholder]="'office.stageBoard.select' | translate"
+          [ngModel]="f.projectId" (ngModelChange)="patch({ projectId: $event })" />
+        @for (m of fieldErrors('projectid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+    }
+
+    <div class="of-field">
+      <label for="claim-type">{{ 'office.claims.type' | translate }} *</label>
+      <p-select inputId="claim-type" [options]="typeOptions()" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"
+        [ngModel]="f.type" (ngModelChange)="patch({ type: $event })" />
+    </div>
+
+    @if (scheduled()) {
+      <div class="of-field">
+        <label for="claim-term">{{ 'office.claims.paymentTerm' | translate }} *</label>
+        <p-select inputId="claim-term" [options]="termOptions()" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"
+          [placeholder]="(loadingProject() ? 'office.claims.loading' : 'office.stageBoard.select') | translate" [disabled]="!f.projectId" [ngModel]="f.paymentTermId" (ngModelChange)="patch({ paymentTermId: $event })" />
+        @if (project() && !loadingProject() && !termOptions().length) { <small class="of-muted" data-state="no-terms">{{ 'office.claims.noTerms' | translate }}</small> }
+        @for (m of fieldErrors('quotationpaymenttermid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="claim-stage">{{ 'office.claims.stage' | translate }} *</label>
+        <p-select inputId="claim-stage" [options]="stepOptions()" optionLabel="label" optionValue="value" appendTo="body" styleClass="w-full"
+          [placeholder]="(loadingProject() ? 'office.claims.loading' : 'office.stageBoard.select') | translate" [disabled]="!f.projectId" [ngModel]="f.stepId" (ngModelChange)="patch({ stepId: $event })" />
+        @if (project() && !loadingProject() && !stepOptions().length) { <small class="of-muted" data-state="no-stages">{{ 'office.claims.noStages' | translate }}</small> }
+        @for (m of fieldErrors('projectscopestepid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+    } @else {
+      <div class="of-field">
+        <label for="claim-amount">{{ 'office.claims.amount' | translate }} *</label>
+        <p-inputnumber inputId="claim-amount" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+          [ngModel]="f.amount" (ngModelChange)="patch({ amount: $event })" />
+        @for (m of fieldErrors('amount'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+    }
+
+    <div class="of-field">
+      <label for="claim-due">{{ 'office.claims.dueDate' | translate }} *</label>
+      <p-datepicker inputId="claim-due" dateFormat="dd/mm/yy" [showIcon]="true" [ngModel]="f.dueDate" (ngModelChange)="patch({ dueDate: $event })" />
+      @for (m of fieldErrors('duedate'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button data-action="save-claim" [label]="'office.claims.createClaim' | translate" icon="pi pi-check" [loading]="saving()"
+      (onClick)="save()" />
+  </ng-template>
+</p-dialog>

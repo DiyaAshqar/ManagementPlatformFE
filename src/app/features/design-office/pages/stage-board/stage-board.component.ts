@@ -2,7 +2,7 @@ import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -12,6 +12,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { forkJoin } from 'rxjs';
 
 import {
+  ClaimDto,
   GetProjectDto,
   LookupType,
   ProjectScopeStepDto,
@@ -25,6 +26,7 @@ import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
+import { CreateClaimDialogComponent } from '../../components/create-claim-dialog/create-claim-dialog.component';
 import { StageTaskDialogComponent, TaskDialogInput } from '../../components/stage-task-dialog/stage-task-dialog.component';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
 import { StageTaskApiService } from '../../services/stage-task-api.service';
@@ -36,7 +38,7 @@ import { BOARD_COLUMNS, BoardColumn, groupTasks, moveCommand, neighbourStatus, t
   standalone: true,
   imports: [
     DragDropModule, FormsModule, RouterLink, TranslatePipe, ButtonModule, InputTextModule, SelectModule, SkeletonModule,
-    TooltipModule, LoadErrorComponent, StatusBadgeComponent, StageTaskDialogComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
+    TooltipModule, CreateClaimDialogComponent, LoadErrorComponent, StatusBadgeComponent, StageTaskDialogComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './stage-board.component.html',
   styleUrl: './stage-board.component.scss',
@@ -62,6 +64,8 @@ export class OfficeStageBoardComponent {
   protected readonly assignee = signal<number | null>(null);
   protected readonly quickTitles = signal<Partial<Record<string, string>>>({});
   protected readonly editing = signal<TaskDialogInput | null>(null);
+  protected readonly creatingClaim = signal(false);
+  private readonly router = inject(Router);
 
   private readonly usersResource = rxResource({ loader: () => this.lookups.users() });
   private readonly taskTypesResource = rxResource({ loader: () => this.lookups.get([LookupType.TaskType]) });
@@ -187,6 +191,11 @@ export class OfficeStageBoardComponent {
   protected onDeleted(taskId: number): void {
     this.tasks.set(this.tasks().filter((task) => task.id !== taskId));
     this.editing.set(null);
+  }
+
+  protected onClaimCreated(claim: ClaimDto): void {
+    this.creatingClaim.set(false);
+    this.router.navigate(['/office/claims', claim.id]);
   }
 
   private replace(task: ProjectScopeStepTaskDto): void {

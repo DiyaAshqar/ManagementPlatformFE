@@ -79,3 +79,16 @@ export function readFieldErrors(error: unknown): Record<string, string[]> {
   }
   return result;
 }
+
+/** The backend's own message for a failed request (`{ succeeded: false, message }`), if it sent one. */
+export function readErrorMessage(error: unknown): string | null {
+  if (error instanceof ApiResponseError) return error.message || null;
+  const response = (error as { response?: unknown } | null)?.response;
+  if (typeof response !== 'string') return null;
+  try {
+    const message = (JSON.parse(response) as { message?: unknown } | null)?.message;
+    return typeof message === 'string' && message.trim() ? message : null;
+  } catch {
+    return null;
+  }
+}

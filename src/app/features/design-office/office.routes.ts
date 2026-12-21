@@ -70,11 +70,11 @@ export const OFFICE_ROUTES: Routes = [
   },
   {
     path: 'claims',
-    loadComponent: () => import('./pages/claim-list/claim-list.component').then((m) => m.OfficeClaimListComponent),
+    loadComponent: () => import('./pages/claims/claims.component').then((m) => m.OfficeClaimsComponent),
   },
   {
     path: 'claims/:id',
-    loadComponent: () => import('./pages/claim-detail/claim-detail.component').then((m) => m.OfficeClaimDetailComponent),
+    loadComponent: () => import('./pages/claim-details/claim-details.component').then((m) => m.OfficeClaimDetailsComponent),
   },
   {
     path: 'receipts',

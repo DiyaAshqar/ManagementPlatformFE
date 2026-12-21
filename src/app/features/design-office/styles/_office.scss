@@ -393,6 +393,12 @@
 
   i { margin-top: 0.15rem; }
 
+  &.of-danger {
+    background: color-mix(in srgb, var(--red-500) 12%, transparent);
+    color: var(--control-button-danger-text);
+    border-color: color-mix(in srgb, var(--red-500) 40%, transparent);
+  }
+
   &.warn {
     background: color-mix(in srgb, var(--warning-color) 12%, transparent);
     color: var(--text-color);
@@ -716,3 +722,6 @@
 }
 
 .of-table .p-datatable-tbody > tr > td > a.of-link:first-child { white-space: nowrap; }
+
+/* Field message under a form control (office dialogs). */
+.of-field .field-error { color: var(--control-button-danger-text); }

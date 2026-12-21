@@ -35,6 +35,8 @@
         </div>
       </div>
       <div class="of-actions">
+        <p-button data-action="create-claim" icon="pi pi-wallet" [outlined]="true" [label]="'office.stageBoard.createClaim' | translate"
+          [disabled]="loading() || !stage()" (onClick)="creatingClaim.set(true)" />
         <p-button data-action="add-task" icon="pi pi-plus" [label]="'office.stageBoard.addTask' | translate"
           [disabled]="loading()" (onClick)="openNew()" />
       </div>
@@ -118,6 +120,10 @@
     </div>
   }
 </div>
+
+@if (creatingClaim()) {
+  <app-create-claim-dialog [projectId]="projectId()" [stageId]="stageId()" (created)="onClaimCreated($event)" (closed)="creatingClaim.set(false)" />
+}
 
 @if (editing(); as input) {
   <app-stage-task-dialog [input]="input" [stageId]="stageId()" [users]="users()" [taskTypes]="taskTypes()"

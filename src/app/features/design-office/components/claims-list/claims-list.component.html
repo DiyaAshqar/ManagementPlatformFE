@@ -1,0 +1,116 @@
+<div class="claims-list" id="claims-list">
+  <div class="of-stats mb-3" id="claim-summary">
+    @for (card of cards; track card.key) {
+      <div [class]="'of-stat ' + card.tone" [attr.data-summary]="card.key">
+        <div>
+          <div class="of-stat-label">{{ card.labelKey | translate }}</div>
+          @if (loading() && !loaded()) {
+            <p-skeleton width="5rem" height="1.5rem" styleClass="mt-1" />
+          } @else {
+            <div class="of-stat-value of-num" data-field="amount">{{ summary()?.[card.key]?.totalAmount | money }}</div>
+            <div class="of-stat-sub" data-field="count">{{ 'office.claims.claimCount' | translate: { count: summary()?.[card.key]?.count ?? 0 } }}</div>
+          }
+        </div>
+        <div class="of-stat-icon"><i [class]="card.icon" aria-hidden="true"></i></div>
+      </div>
+    }
+  </div>
+
+  <div class="of-card">
+    <div class="of-toolbar">
+      <div class="of-field of-filter">
+        <label for="claim-status-filter">{{ 'office.claims.status' | translate }}</label>
+        <p-select inputId="claim-status-filter" data-filter="status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+          [showClear]="true" [placeholder]="'office.common.all' | translate" styleClass="w-full"
+          [ngModel]="filters().status" (ngModelChange)="setFilter({ status: $event ?? null })" />
+      </div>
+      @if (!projectId()) {
+        <div class="of-field of-filter">
+          <label for="claim-project-filter">{{ 'office.claims.project' | translate }}</label>
+          <p-select inputId="claim-project-filter" data-filter="project" [options]="projectOptions()" optionLabel="label" optionValue="value"
+            [showClear]="true" [filter]="true" [placeholder]="'office.common.all' | translate" styleClass="w-full"
+            [ngModel]="filters().projectId" (ngModelChange)="setFilter({ projectId: $event ?? null })" />
+        </div>
+      }
+      <div class="of-field of-filter">
+        <label for="claim-due-from">{{ 'office.claims.dueFrom' | translate }}</label>
+        <p-datepicker inputId="claim-due-from" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="filters().dueTo"
+          [ngModel]="filters().dueFrom" (ngModelChange)="setFilter({ dueFrom: $event ?? null })" />
+      </div>
+      <div class="of-field of-filter">
+        <label for="claim-due-to">{{ 'office.claims.dueTo' | translate }}</label>
+        <p-datepicker inputId="claim-due-to" dateFormat="dd/mm/yy" [showIcon]="true" [minDate]="filters().dueFrom"
+          [ngModel]="filters().dueTo" (ngModelChange)="setFilter({ dueTo: $event ?? null })" />
+      </div>
+      @if (hasFilters()) {
+        <div class="of-field">
+          <p-button [label]="'common.clearFilters' | translate" icon="pi pi-filter-slash" [text]="true" (onClick)="clearFilters()" />
+        </div>
+      }
+      <div class="of-field ms-auto">
+        <p-button data-action="create-claim" icon="pi pi-plus" [label]="'office.claims.createClaim' | translate" (onClick)="creating.set(true)" />
+      </div>
+    </div>
+  </div>
+
+  <div class="of-card flush">
+    @if (failed() && !loaded()) {
+      <app-load-error [message]="'office.claims.listError' | translate" [retrying]="loading()" (retry)="retry()" />
+    } @else {
+      <p-table [value]="claims()" styleClass="of-table" [lazy]="true" [paginator]="true" [loading]="loading()"
+        [first]="(filters().page - 1) * filters().size" [rows]="filters().size" [totalRecords]="totalRecords()"
+        [rowsPerPageOptions]="pageSizes" (onLazyLoad)="changePage($event)">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'office.claims.number' | translate }}</th>
+            @if (!projectId()) { <th>{{ 'office.claims.project' | translate }}</th> }
+            <th>{{ 'office.common.client' | translate }}</th>
+            <th>{{ 'office.claims.type' | translate }}</th>
+            <th class="text-end">{{ 'office.claims.percentage' | translate }}</th>
+            <th class="text-end">{{ 'office.claims.amount' | translate }}</th>
+            <th class="text-end">{{ 'office.claims.paid' | translate }}</th>
+            <th class="text-end">{{ 'office.claims.remaining' | translate }}</th>
+            <th>{{ 'office.claims.dueDate' | translate }}</th>
+            <th>{{ 'office.claims.status' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-claim>
+          <tr [attr.data-claim]="claim.id">
+            <td class="of-num"><a class="of-link" [routerLink]="['/office/claims', claim.id]">{{ claim.number || '#' + claim.id }}</a></td>
+            @if (!projectId()) {
+              <td><a class="of-link" [routerLink]="['/office/projects', claim.projectId]">{{ projectName(claim) }}</a></td>
+            }
+            <td>{{ clientName(claim) }}</td>
+            <td>{{ claim.type | enumLabel: 'claimType' }}</td>
+            <td class="of-num text-end">{{ claim.percentage ? claim.percentage + '%' : '—' }}</td>
+            <td class="of-num text-end" data-field="amount">{{ claim.amount | money }}</td>
+            <td class="of-num text-end">{{ claim.paidAmount | money }}</td>
+            <td class="of-num text-end" data-field="remaining">{{ remaining(claim) | money }}</td>
+            <td class="of-num" data-field="due-date">{{ claim.dueDate | businessDate }}</td>
+            <td><app-status-badge type="claimStatus" [value]="claim.status" /></td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="projectId() ? 9 : 10">
+              <div class="of-empty" data-state="empty">
+                <i class="pi pi-inbox" aria-hidden="true"></i>
+                @if (hasFilters()) {
+                  <p>{{ 'office.claims.noMatches' | translate }}</p>
+                  <p-button [label]="'common.clearFilters' | translate" icon="pi pi-filter-slash" [outlined]="true" (onClick)="clearFilters()" />
+                } @else {
+                  <p>{{ 'office.claims.empty' | translate }}</p>
+                  <p-button [label]="'office.claims.createClaim' | translate" icon="pi pi-plus" [outlined]="true" (onClick)="creating.set(true)" />
+                }
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+</div>
+
+@if (creating()) {
+  <app-create-claim-dialog [projectId]="projectId()" (created)="onCreated($event)" (closed)="creating.set(false)" />
+}

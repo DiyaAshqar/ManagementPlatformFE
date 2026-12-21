@@ -18,18 +18,19 @@ import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
+import { ClaimsListComponent } from '../../components/claims-list/claims-list.component';
 import { ProjectScopesComponent } from '../../components/project-scopes/project-scopes.component';
 import { OfficeProjectApiService, currentPosition } from '../../services/office-project-api.service';
 
 export type ProjectTab = 'overview' | 'scopes' | 'claims' | 'receipts';
 
-/** Consultation project details (ICON-48): header, team and delete; scopes and stages (ICON-49). Claims and receipts come in later tasks. */
+/** Consultation project details (ICON-48): header, team and delete; scopes and stages (ICON-49); claims (ICON-51). Receipts come in a later task. */
 @Component({
   selector: 'app-office-project-details',
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslatePipe, ButtonModule, MultiSelectModule, SkeletonModule, TabsModule,
-    LoadErrorComponent, ProjectScopesComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
+    LoadErrorComponent, ClaimsListComponent, ProjectScopesComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './project-details.component.html',
   styleUrl: './project-details.component.scss',

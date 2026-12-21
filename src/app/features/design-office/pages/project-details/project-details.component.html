@@ -139,7 +139,9 @@
         </p-tabpanel>
 
         <p-tabpanel value="claims">
-          <div class="of-card of-empty"><i class="pi pi-clock" aria-hidden="true"></i><p>{{ 'office.projectDetails.comingSoon' | translate }}</p></div>
+          @if (tab === 'claims') {
+            <app-claims-list [projectId]="p.id!" />
+          }
         </p-tabpanel>
         <p-tabpanel value="receipts">
           <div class="of-card of-empty"><i class="pi pi-clock" aria-hidden="true"></i><p>{{ 'office.projectDetails.comingSoon' | translate }}</p></div>

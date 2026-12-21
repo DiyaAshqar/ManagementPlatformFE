@@ -1,0 +1,204 @@
+<div class="of-page">
+  <div class="of-breadcrumb">
+    <a routerLink="/office/claims">{{ 'office.claims.title' | translate }}</a>
+    <span class="sep">/</span>
+    <span>{{ claim()?.number || '…' }}</span>
+  </div>
+
+  @if (notFound()) {
+    <div class="of-card of-empty" data-state="not-found">
+      <i class="pi pi-search" aria-hidden="true"></i>
+      <p>{{ 'office.claimDetails.notFound' | translate }}</p>
+      <p-button [label]="'office.claimDetails.backToList' | translate" icon="pi pi-arrow-left" [outlined]="true" routerLink="/office/claims" />
+    </div>
+  } @else if (loadFailed() && !claim()) {
+    <div class="of-card">
+      <app-load-error [message]="'office.claimDetails.loadError' | translate" (retry)="load()" />
+    </div>
+  } @else if (!claim()) {
+    <div class="of-card"><p-skeleton height="8rem" /></div>
+  } @else {
+    @if (claim(); as c) {
+      <div class="of-header">
+        <div class="of-header-left">
+          <div class="of-header-icon"><i class="pi pi-file-edit" aria-hidden="true"></i></div>
+          <div>
+            <h1 class="of-title claim-title">
+              {{ c.number || '#' + c.id }}
+              <app-status-badge type="claimStatus" [value]="c.status" />
+            </h1>
+            <p class="of-subtitle">{{ c.projectTitle || c.projectNumber }} · {{ c.clientName || '—' }}</p>
+          </div>
+        </div>
+        <div class="of-actions">
+          <p-button data-action="pdf" [label]="'office.claimDetails.downloadPdf' | translate" icon="pi pi-download" [outlined]="true"
+            [loading]="pdf.isBusy('claim-' + c.id)" (onClick)="downloadPdf()" />
+          <p-button data-action="due-date" [label]="'office.claimDetails.changeDueDate' | translate" icon="pi pi-calendar" [outlined]="true"
+            [disabled]="closed() || saving() || loading()" (onClick)="openDueDate()" />
+          <p-button data-action="add-adjustment" [label]="'office.claimDetails.addAdjustment' | translate" icon="pi pi-plus"
+            [disabled]="closed() || saving() || loading()" (onClick)="openAdjustment()" />
+        </div>
+      </div>
+
+      <div class="of-card" id="claim-header">
+        <div class="of-kv">
+          <div>
+            <div class="k">{{ 'office.claims.project' | translate }}</div>
+            <div class="v"><a class="of-link" [routerLink]="['/office/projects', c.projectId]">{{ c.projectTitle || c.projectNumber || '#' + c.projectId }}</a></div>
+          </div>
+          <div><div class="k">{{ 'office.common.client' | translate }}</div><div class="v">{{ c.clientName || '—' }}</div></div>
+          <div><div class="k">{{ 'office.claimDetails.contactPerson' | translate }}</div><div class="v">{{ c.clientContactPerson || '—' }}</div></div>
+          <div><div class="k">{{ 'office.claims.type' | translate }}</div><div class="v">{{ c.type | enumLabel: 'claimType' }}</div></div>
+          <div><div class="k">{{ 'office.claims.paymentTerm' | translate }}</div><div class="v" data-field="term">{{ c.contractBasis?.paymentTermName || '—' }}</div></div>
+          <div>
+            <div class="k">{{ 'office.claims.stage' | translate }}</div>
+            <div class="v" data-field="stage">
+              @if (c.projectScopeStepId) {
+                <a class="of-link" [routerLink]="['/office/projects', c.projectId, 'stages', c.projectScopeStepId]">{{ c.projectScopeStepName || '#' + c.projectScopeStepId }}</a>
+              } @else { — }
+            </div>
+          </div>
+          <div>
+            <div class="k">{{ 'office.projectDetails.quotation' | translate }}</div>
+            <div class="v">
+              @if (c.contractBasis?.quotationId) {
+                <a class="of-link" [routerLink]="['/office/quotes', c.contractBasis?.quotationId, 'preview']">{{ c.contractBasis?.quotationReferenceNumber || '#' + c.contractBasis?.quotationId }}</a>
+              } @else { — }
+            </div>
+          </div>
+          <div><div class="k">{{ 'office.claims.percentage' | translate }}</div><div class="v of-num">{{ c.percentage ? c.percentage + '%' : '—' }}</div></div>
+          <div><div class="k">{{ 'office.claimDetails.baseAmount' | translate }}</div><div class="v of-num">{{ c.baseAmount | money }}</div></div>
+          <div><div class="k">{{ 'office.claims.amount' | translate }}</div><div class="v of-num of-strong" data-field="amount">{{ c.amount | money }}</div></div>
+          <div><div class="k">{{ 'office.claims.paid' | translate }}</div><div class="v of-num">{{ c.paidAmount | money }}</div></div>
+          <div><div class="k">{{ 'office.claims.remaining' | translate }}</div><div class="v of-num" data-field="remaining">{{ remainingAmount() | money }}</div></div>
+          <div><div class="k">{{ 'office.claims.dueDate' | translate }}</div><div class="v of-num" data-field="due-date">{{ c.dueDate | businessDate }}</div></div>
+          <div><div class="k">{{ 'office.claimDetails.sentAt' | translate }}</div><div class="v of-num">{{ c.sentAt | businessDate }}</div></div>
+        </div>
+      </div>
+
+      <div class="of-card flush" id="claim-adjustments">
+        <div class="of-card-head">
+          <h3>{{ 'office.claimDetails.adjustments' | translate }}</h3>
+          @if (c.adjustments?.length) {
+            <span class="of-small of-muted of-num">{{ 'office.claimDetails.adjustmentsTotal' | translate }}: {{ adjustmentsTotal() | money }}</span>
+          }
+        </div>
+        @if (c.adjustments?.length) {
+          <div class="claim-table-wrap"><table class="claim-table">
+            <thead>
+              <tr>
+                <th>{{ 'office.claimDetails.adjustmentType' | translate }}</th>
+                <th class="text-end">{{ 'office.claims.amount' | translate }}</th>
+                <th>{{ 'office.claimDetails.note' | translate }}</th>
+                <th>{{ 'office.claimDetails.date' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of c.adjustments; track item.id) {
+                <tr [attr.data-adjustment]="item.id">
+                  <td>{{ item.type | enumLabel: 'claimAdjustmentType' }}</td>
+                  <td class="of-num text-end" [class.of-danger]="adjustmentEffect(item.type, item.amount) < 0">{{ adjustmentEffect(item.type, item.amount) | money }}</td>
+                  <td>{{ item.note || '—' }}</td>
+                  <td class="of-num">{{ item.createdDate | businessDate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        } @else {
+          <p class="of-small of-muted claim-empty" data-state="no-adjustments">{{ 'office.claimDetails.noAdjustments' | translate }}</p>
+        }
+      </div>
+
+      <div class="of-card flush" id="claim-receipts">
+        <div class="of-card-head"><h3>{{ 'office.claimDetails.receipts' | translate }}</h3></div>
+        @if (c.receipts?.length) {
+          <div class="claim-table-wrap"><table class="claim-table">
+            <thead>
+              <tr>
+                <th>{{ 'office.claimDetails.date' | translate }}</th>
+                <th class="text-end">{{ 'office.claims.amount' | translate }}</th>
+                <th>{{ 'office.claimDetails.paymentMethod' | translate }}</th>
+                <th>{{ 'office.claimDetails.reference' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (receipt of c.receipts; track receipt.id) {
+                <tr>
+                  <td class="of-num">{{ receipt.date | businessDate }}</td>
+                  <td class="of-num text-end">{{ receipt.amount | money }}</td>
+                  <td>{{ receipt.paymentMethodName || '—' }}</td>
+                  <td>{{ receipt.paymentReference || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        } @else {
+          <p class="of-small of-muted claim-empty">{{ 'office.claimDetails.noReceipts' | translate }}</p>
+        }
+      </div>
+
+      <div class="of-card" id="claim-timeline">
+        <div class="of-card-head"><h3>{{ 'office.claimDetails.timeline' | translate }}</h3></div>
+        <ul class="claim-timeline">
+          @for (event of timeline(); track $index) {
+            <li class="flex justify-content-between gap-3">
+              <span>{{ eventLabel(event.event) }}</span>
+              <span class="of-small of-muted of-num">{{ event.date | businessDate }}</span>
+            </li>
+          } @empty {
+            <li class="of-small of-muted">—</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</div>
+
+<!-- Add adjustment -->
+<p-dialog [visible]="!!adjustment()" (visibleChange)="!$event && !saving() && adjustment.set(null)" [modal]="true" [draggable]="false"
+  [style]="{ width: '30rem', maxWidth: '95vw' }" [header]="'office.claimDetails.addAdjustment' | translate">
+  @if (adjustment(); as a) {
+    <div class="flex flex-column gap-3" id="adjustment-form">
+      @if (message(); as text) { <p class="of-note of-danger m-0" role="alert">{{ text }}</p> }
+      <div class="of-field">
+        <label for="adjustment-type">{{ 'office.claimDetails.adjustmentType' | translate }} *</label>
+        <p-select inputId="adjustment-type" [options]="adjustmentTypes()" optionLabel="label" optionValue="value" appendTo="body"
+          styleClass="w-full" [placeholder]="'office.stageBoard.select' | translate" [ngModel]="a.type" (ngModelChange)="patchAdjustment({ type: $event })" />
+        @for (m of fieldErrors('type'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="adjustment-amount">{{ 'office.claims.amount' | translate }} *</label>
+        <p-inputnumber inputId="adjustment-amount" [maxFractionDigits]="3" inputStyleClass="w-full"
+          [min]="a.type === 'discount' ? 0 : undefined" [ngModel]="a.amount" (ngModelChange)="patchAdjustment({ amount: $event })" />
+        <small class="of-muted">{{ (a.type === 'discount' ? 'office.claimDetails.discountHint' : 'office.claimDetails.amountHint') | translate }}</small>
+        @for (m of fieldErrors('amount'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="adjustment-note">{{ 'office.claimDetails.note' | translate }} *</label>
+        <textarea pTextarea id="adjustment-note" rows="3" [ngModel]="a.note" (ngModelChange)="patchAdjustment({ note: $event })"></textarea>
+        @for (m of fieldErrors('note'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="adjustment.set(null)" />
+    <p-button data-action="save-adjustment" [label]="'common.save' | translate" icon="pi pi-check" [loading]="saving()" (onClick)="saveAdjustment()" />
+  </ng-template>
+</p-dialog>
+
+<!-- Due date -->
+<p-dialog [visible]="dueDate() !== undefined" (visibleChange)="!$event && closeDueDate()" [modal]="true" [draggable]="false"
+  [style]="{ width: '24rem', maxWidth: '95vw' }" [header]="'office.claimDetails.changeDueDate' | translate">
+  <div class="flex flex-column gap-3" id="due-date-form">
+    @if (message(); as text) { <p class="of-note of-danger m-0" role="alert">{{ text }}</p> }
+    <div class="of-field">
+      <label for="claim-new-due">{{ 'office.claims.dueDate' | translate }} *</label>
+      <p-datepicker inputId="claim-new-due" dateFormat="dd/mm/yy" [showIcon]="true" [ngModel]="dueDate()" (ngModelChange)="setDueDate($event)" />
+      @for (m of fieldErrors('duedate'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="closeDueDate()" />
+    <p-button data-action="save-due-date" [label]="'common.save' | translate" icon="pi pi-check" [loading]="saving()" (onClick)="saveDueDate()" />
+  </ng-template>
+</p-dialog>

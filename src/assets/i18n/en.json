@@ -2292,7 +2292,8 @@
         "subCost": "The cost cannot be negative.",
         "qty": "The quantity cannot be negative.",
         "points": "Enter a whole number from 0."
-      }
+      },
+      "createClaim": "Create claim"
     },
     "projectScopes": {
       "addScope": "Add scope",
@@ -2876,7 +2877,34 @@
       "dueFrom": "Due from",
       "claim": "Claim",
       "projectClient": "Project / client",
-      "paymentLinked": "Payment & linked to"
+      "paymentLinked": "Payment & linked to",
+      "createClaim": "Create claim",
+      "project": "Project",
+      "type": "Type",
+      "status": "Status",
+      "number": "Claim no.",
+      "percentage": "Percentage",
+      "amount": "Amount",
+      "paid": "Paid",
+      "remaining": "Remaining",
+      "dueDate": "Due date",
+      "dueTo": "Due to",
+      "paymentTerm": "Payment term",
+      "stage": "Stage",
+      "claimCount": "{{count}} claim(s)",
+      "empty": "No claims yet",
+      "noMatches": "No claims match these filters",
+      "listError": "Could not load the claims.",
+      "loading": "Loading…",
+      "noTerms": "The project quotation has no payment terms",
+      "noStages": "The project has no stages",
+      "errors": {
+        "project": "Choose the project.",
+        "paymentTerm": "Choose the payment term.",
+        "stage": "Choose the stage.",
+        "amount": "Enter an amount more than 0.",
+        "dueDate": "Choose the due date."
+      }
     },
     "claimStatus": {
       "scheduled": "Scheduled",
@@ -3291,6 +3319,48 @@
         "approved": "Quotation \"{{ref}}\" will be marked as approved. It can then be converted to a project.",
         "rejected": "Quotation \"{{ref}}\" will be marked as rejected.",
         "changesRequested": "Quotation \"{{ref}}\" will be marked as needing changes. You can then create a revision."
+      }
+    },
+    "claimDetails": {
+      "notFound": "This claim was not found.",
+      "backToList": "Back to claims",
+      "loadError": "Could not load the claim.",
+      "downloadPdf": "Download PDF",
+      "changeDueDate": "Change due date",
+      "addAdjustment": "Add adjustment",
+      "contactPerson": "Contact person",
+      "baseAmount": "Base amount",
+      "sentAt": "Sent on",
+      "adjustments": "Adjustments",
+      "adjustmentsTotal": "Net effect",
+      "adjustmentType": "Adjustment type",
+      "note": "Note",
+      "date": "Date",
+      "noAdjustments": "No adjustments yet",
+      "receipts": "Receipts",
+      "noReceipts": "No receipts yet",
+      "paymentMethod": "Payment method",
+      "reference": "Reference",
+      "timeline": "Timeline",
+      "discountHint": "The discount is taken off the claim amount.",
+      "amountHint": "Added to the claim amount; use a negative number to reduce it.",
+      "events": {
+        "claimCreated": "Claim created",
+        "adjustmentCreated": "Adjustment added",
+        "dueDateChanged": "Due date changed",
+        "dueDateUpdated": "Due date changed",
+        "claimSent": "Sent to the client",
+        "claimDue": "Became due",
+        "claimOverdue": "Became overdue",
+        "receiptCreated": "Receipt recorded",
+        "claimPaid": "Paid in full",
+        "claimCancelled": "Claim cancelled"
+      },
+      "errors": {
+        "type": "Choose the adjustment type.",
+        "amount": "Enter an amount other than 0.",
+        "discount": "Enter the discount as a positive amount.",
+        "note": "Enter a note."
       }
     }
   },
