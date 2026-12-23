@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import {
   FormBuilder,
@@ -8,31 +8,14 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ButtonModule } from 'primeng/button';
-import { CheckboxModule } from 'primeng/checkbox';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
-import { MessageModule } from 'primeng/message';
-import { PasswordModule } from 'primeng/password';
-
+import { InvalidCredentialsError } from '../../../../core/auth/models/auth.models';
 import { AuthService } from '../../../../core/auth/services/auth.service';
+import { ApiException } from '../../../../../nswag/api-client';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    TranslateModule,
-    ButtonModule,
-    InputTextModule,
-    PasswordModule,
-    CheckboxModule,
-    MessageModule,
-    IconFieldModule,
-    InputIconModule,
-  ],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, TranslateModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
@@ -44,11 +27,16 @@ export class LoginComponent {
 
   /** True while a login request is in flight. */
   readonly loading = signal(false);
-  /** Backend/credential error to surface to the user. */
+  /** Field errors only show once the user has tried to submit. */
+  readonly submitted = signal(false);
+  readonly passwordVisible = signal(false);
+  /** The backend refused the username/password pair, so both fields are marked. */
+  readonly wrongCredentials = signal(false);
+  /** Translation key, or the backend's own message (the translate pipe leaves that as is). */
   readonly errorMessage = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
-    username: ['', [Validators.required]],
+    username: ['', [Validators.required, Validators.pattern(/\S/)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     rememberMe: [false],
   });
@@ -61,11 +49,28 @@ export class LoginComponent {
     return this.form.controls.password;
   }
 
-  onSubmit(): void {
+  usernameInvalid(): boolean {
+    return this.wrongCredentials() || (this.submitted() && this.username.invalid);
+  }
+
+  passwordInvalid(): boolean {
+    return this.wrongCredentials() || (this.submitted() && this.password.invalid);
+  }
+
+  clearError(): void {
     this.errorMessage.set(null);
+    this.wrongCredentials.set(false);
+  }
+
+  onSubmit(): void {
+    if (this.loading()) {
+      return;
+    }
+
+    this.clearError();
+    this.submitted.set(true);
 
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
       return;
     }
 
@@ -79,11 +84,22 @@ export class LoginComponent {
       },
       error: (error: unknown) => {
         this.loading.set(false);
-        this.errorMessage.set(
-          error instanceof Error ? error.message : 'Login failed. Please try again.'
-        );
+        this.showError(error);
       },
     });
+  }
+
+  private showError(error: unknown): void {
+    if (error instanceof InvalidCredentialsError) {
+      this.wrongCredentials.set(true);
+      this.errorMessage.set('auth.errors.invalidCredentials');
+      return;
+    }
+
+    // An ApiException here means no usable answer (server down, no network);
+    // its message is generic English text, so show a translated one instead.
+    const refused = error instanceof Error && !(error instanceof ApiException);
+    this.errorMessage.set(refused ? error.message : 'auth.errors.loginFailed');
   }
 
   private resolveReturnUrl(): string {

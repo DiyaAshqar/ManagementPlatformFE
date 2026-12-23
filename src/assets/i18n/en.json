@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Construction",
+    "title": "Construction Project Management",
     "welcome": "Welcome"
   },
   "auth": {
@@ -12,13 +12,20 @@
     "forgotPassword": "Forgot Password?",
     "rememberMe": "Remember Me",
     "signInSubtitle": "Sign in to your account",
-    "usernamePlaceholder": "Enter your email or username",
+    "usernamePlaceholder": "name@company.com",
     "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loggingIn": "Logging in…",
+    "otherLanguage": "العربية",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme",
     "errors": {
-      "usernameRequired": "Email or username is required",
-      "passwordRequired": "Password is required",
-      "passwordMinLength": "Password must be at least 6 characters",
-      "invalidCredentials": "Invalid email or password"
+      "usernameRequired": "Enter your email or username.",
+      "passwordRequired": "Enter your password.",
+      "passwordMinLength": "Password must be at least 6 characters.",
+      "invalidCredentials": "Incorrect username or password. Check them and try again.",
+      "loginFailed": "Could not log in. Check your connection and try again."
     }
   },
   "common": {

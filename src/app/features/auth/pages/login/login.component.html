@@ -1,93 +1,117 @@
 <div class="login-card">
-  <div class="auth-card">
-    <div class="auth-brand">
-      <div class="auth-logo">
-        <img src="assets/logo/icon.svg" alt="" />
-      </div>
-      <h1>{{ 'app.title' | translate }}</h1>
-      <p class="auth-subtitle">{{ 'auth.signInSubtitle' | translate }}</p>
+  <header class="login-header">
+    <img src="assets/logo/icon-mark.png" alt="" width="92" height="68" />
+    <h1>{{ 'app.title' | translate }}</h1>
+    <p>{{ 'auth.signInSubtitle' | translate }}</p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div role="alert">
+      @if (errorMessage(); as message) {
+        <p class="login-alert">
+          <ng-container [ngTemplateOutlet]="errorIcon" [ngTemplateOutletContext]="{ size: 18 }" />
+          <span>{{ message | translate }}</span>
+        </p>
+      }
     </div>
 
-    @if (errorMessage()) {
-      <p-message
-        severity="error"
-        [text]="errorMessage()!"
-        styleClass="w-full mb-3 login-error">
-      </p-message>
-    }
+    <div class="login-field">
+      <label for="username">{{ 'auth.username' | translate }}</label>
+      <div class="login-box" [class.invalid]="usernameInvalid()">
+        <svg class="line-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6" />
+        </svg>
+        <input
+          id="username"
+          type="text"
+          dir="ltr"
+          formControlName="username"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          [placeholder]="'auth.usernamePlaceholder' | translate"
+          [readonly]="loading()"
+          [attr.aria-invalid]="usernameInvalid()"
+          [attr.aria-describedby]="submitted() && username.invalid ? 'username-error' : null"
+          (input)="clearError()" />
+      </div>
+      @if (submitted() && username.invalid) {
+        <p class="login-field-error" id="username-error">
+          <ng-container [ngTemplateOutlet]="errorIcon" [ngTemplateOutletContext]="{ size: 16 }" />
+          <span>{{ 'auth.errors.usernameRequired' | translate }}</span>
+        </p>
+      }
+    </div>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
-      <div class="field">
-        <label for="username">{{ 'auth.username' | translate }}</label>
-        <p-iconfield>
-          <p-inputicon styleClass="pi pi-envelope" />
-          <input
-            pInputText
-            id="username"
-            type="text"
-            formControlName="username"
-            class="w-full"
-            autocomplete="username"
-            [placeholder]="'auth.usernamePlaceholder' | translate" />
-        </p-iconfield>
-        @if (username.invalid && username.touched) {
-          <small class="p-error block mt-1">
-            @if (username.errors?.['required']) {
-              {{ 'auth.errors.usernameRequired' | translate }}
+    <div>
+      <label for="password">{{ 'auth.password' | translate }}</label>
+      <div class="login-box" [class.invalid]="passwordInvalid()">
+        <svg class="line-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+          <rect x="5" y="11" width="14" height="9.5" rx="2" />
+          <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+        </svg>
+        <input
+          id="password"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          [placeholder]="'auth.passwordPlaceholder' | translate"
+          [readonly]="loading()"
+          [attr.aria-invalid]="passwordInvalid()"
+          [attr.aria-describedby]="submitted() && password.invalid ? 'password-error' : null"
+          (input)="clearError()" />
+        <button
+          class="login-eye"
+          type="button"
+          [attr.aria-label]="(passwordVisible() ? 'auth.hidePassword' : 'auth.showPassword') | translate"
+          (click)="passwordVisible.set(!passwordVisible())">
+          <svg class="line-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            @if (passwordVisible()) {
+              <path d="M9.8 5.8A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4M6.3 7.3A16.5 16.5 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.3 9.3 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2M4 4l16 16" />
+            } @else {
+              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+              <circle cx="12" cy="12" r="3" />
             }
-          </small>
-        }
+          </svg>
+        </button>
       </div>
+      @if (submitted() && password.invalid) {
+        <p class="login-field-error" id="password-error">
+          <ng-container [ngTemplateOutlet]="errorIcon" [ngTemplateOutletContext]="{ size: 16 }" />
+          <span>
+            {{ (password.hasError('required') ? 'auth.errors.passwordRequired' : 'auth.errors.passwordMinLength') | translate }}
+          </span>
+        </p>
+      }
+    </div>
 
-      <div class="field">
-        <label for="password">{{ 'auth.password' | translate }}</label>
-        <p-iconfield>
-          <p-inputicon styleClass="pi pi-lock" />
-          <p-password
-            inputId="password"
-            formControlName="password"
-            [toggleMask]="true"
-            [feedback]="false"
-            autocomplete="current-password"
-            [placeholder]="'auth.passwordPlaceholder' | translate"
-            styleClass="w-full"
-            [inputStyleClass]="'w-full'">
-          </p-password>
-        </p-iconfield>
-        @if (password.invalid && password.touched) {
-          <small class="p-error block mt-1">
-            @if (password.errors?.['required']) {
-              {{ 'auth.errors.passwordRequired' | translate }}
-            } @else if (password.errors?.['minlength']) {
-              {{ 'auth.errors.passwordMinLength' | translate }}
-            }
-          </small>
-        }
-      </div>
+    <div class="login-options">
+      <label class="login-check">
+        <input type="checkbox" formControlName="rememberMe" />
+        <span>{{ 'auth.rememberMe' | translate }}</span>
+      </label>
+      <!-- The backend has no password-reset endpoint yet, so the link goes nowhere. -->
+      <a href="#" (click)="$event.preventDefault()">{{ 'auth.forgotPassword' | translate }}</a>
+    </div>
 
-      <div class="flex align-items-center justify-content-between mb-4">
-        <div class="field-checkbox m-0">
-          <p-checkbox
-            formControlName="rememberMe"
-            [binary]="true"
-            inputId="rememberMe">
-          </p-checkbox>
-          <label for="rememberMe" class="ml-2">{{ 'auth.rememberMe' | translate }}</label>
-        </div>
-        <a href="#" class="text-sm forgot-link">{{ 'auth.forgotPassword' | translate }}</a>
-      </div>
-
-      <p-button
-        type="submit"
-        [label]="'auth.login' | translate"
-        icon="pi pi-arrow-right"
-        iconPos="right"
-        styleClass="w-full auth-submit"
-        size="large"
-        [loading]="loading()"
-        [disabled]="loading()">
-      </p-button>
-    </form>
-
-  </div>
+    <button class="login-submit" type="submit" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        <svg class="login-spinner" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" opacity=".3" />
+          <path d="M12 3a9 9 0 0 1 9 9" />
+        </svg>
+        <span>{{ 'auth.loggingIn' | translate }}</span>
+      } @else {
+        <span>{{ 'auth.login' | translate }}</span>
+      }
+    </button>
+  </form>
 </div>
+
+<ng-template #errorIcon let-size="size">
+  <svg class="login-error-icon" aria-hidden="true" [attr.width]="size" [attr.height]="size" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 7v6M12 16.8v.2" />
+  </svg>
+</ng-template>

@@ -1,0 +1,40 @@
+<div class="auth-layout">
+  <div class="auth-grid">
+    <main class="auth-side">
+      <div class="auth-tools">
+        <button
+          class="auth-tool"
+          type="button"
+          [attr.lang]="languageService.isRTL() ? 'en' : 'ar'"
+          (click)="languageService.toggleLanguage()">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z" />
+          </svg>
+          <span>{{ 'auth.otherLanguage' | translate }}</span>
+        </button>
+
+        <button
+          class="auth-tool"
+          type="button"
+          [attr.aria-label]="(dark() ? 'auth.switchToLight' : 'auth.switchToDark') | translate"
+          (click)="themeService.toggleTheme()">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            @if (dark()) {
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+            } @else {
+              <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5a8.5 8.5 0 1 0 10.5 10.5Z" />
+            }
+          </svg>
+        </button>
+      </div>
+
+      <router-outlet />
+    </main>
+
+    <div class="auth-art" aria-hidden="true">
+      <img src="assets/images/auth-construction.svg" alt="" />
+    </div>
+  </div>
+</div>

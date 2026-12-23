@@ -25,6 +25,9 @@ export interface LoginRequest {
   rememberMe?: boolean;
 }
 
+/** Login was refused because the username/password pair is wrong. */
+export class InvalidCredentialsError extends Error {}
+
 /** Payload to exchange a refresh token for a new access token. */
 export interface RefreshTokenRequest {
   accessToken: string;

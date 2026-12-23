@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { tap, switchMap } from 'rxjs/operators';
 import { from, of } from 'rxjs';
 import { MessageService } from 'primeng/api';
+import { showsErrorsInPage } from './error.interceptor';
 
 export const SuccessInterceptor: HttpInterceptorFn = (req, next) => {
   const messageService = inject(MessageService);
@@ -76,7 +77,7 @@ function handleFailedResponse(
   messageService: MessageService
 ): void {
   // Skip if explicitly requested
-  if (request.headers.has('X-Skip-Error-Toast')) {
+  if (request.headers.has('X-Skip-Error-Toast') || showsErrorsInPage(request.url)) {
     return;
   }
 

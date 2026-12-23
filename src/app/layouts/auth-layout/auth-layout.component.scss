@@ -1,0 +1,154 @@
+// The breakpoints are container queries on `.auth-layout`; the routed page's
+// own `@container` rules resolve against it too.
+.auth-layout {
+  container-type: inline-size;
+  min-height: 100vh;
+  background: var(--surface-ground);
+  color: var(--text-color);
+  color-scheme: light;
+  line-height: 1.5;
+}
+
+:host-context(.dark-theme) .auth-layout {
+  color-scheme: dark;
+}
+
+.auth-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(480px, 44%) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.auth-side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 32px;
+  box-sizing: border-box;
+}
+
+.auth-art {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--brand-950) 0%, var(--brand-primary) 45%, var(--brand-accent) 100%);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+}
+
+:host-context([dir='rtl']) .auth-art img {
+  transform: scaleX(-1);
+}
+
+.auth-tools {
+  position: absolute;
+  top: 24px;
+  inset-inline-start: 24px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+}
+
+.auth-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--menu-item-active-background);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Tablet: the artwork becomes a banner and the card overlaps its lower edge.
+@container (max-width: 959px) {
+  .auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 320px 1fr;
+  }
+
+  .auth-art {
+    grid-row: 1;
+    background: linear-gradient(160deg, var(--brand-950) 0%, var(--brand-primary) 100%);
+
+    img {
+      inset: auto;
+      top: 0;
+      inset-inline-end: -64px;
+      width: auto;
+      height: 600px;
+      max-width: none;
+    }
+  }
+
+  .auth-side {
+    position: static;
+    grid-row: 2;
+    align-items: flex-start;
+    padding: 0 24px 48px;
+  }
+
+  .auth-tool {
+    color: var(--color-white);
+
+    &:hover {
+      background: rgb(255 255 255 / 0.14);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-white);
+    }
+  }
+}
+
+@container (max-width: 479px) {
+  .auth-grid {
+    grid-template-rows: 200px 1fr;
+  }
+
+  .auth-art img {
+    height: 420px;
+    inset-inline-end: -84px;
+  }
+
+  .auth-side {
+    padding: 0 16px 32px;
+  }
+
+  .auth-tools {
+    top: 12px;
+    inset-inline-start: 8px;
+  }
+}

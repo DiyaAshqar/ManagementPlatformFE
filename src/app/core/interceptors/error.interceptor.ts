@@ -22,6 +22,11 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
   );
 };
 
+/** The login page shows its own errors inside the form, so a toast would repeat them. */
+export function showsErrorsInPage(url: string): boolean {
+  return /\/auth\/login(\?|$)/i.test(url);
+}
+
 function parseBody(text: string): { message?: string } | null {
   try { return JSON.parse(text); } catch { return null; }
 }
@@ -64,7 +69,7 @@ function handleError(
   }
 
   // Show error toast (skip if explicitly requested)
-  if (!req.headers.has('X-Skip-Error-Toast')) {
+  if (!req.headers.has('X-Skip-Error-Toast') && !showsErrorsInPage(req.url)) {
     messageService.add({
       severity: 'error',
       summary: 'Error',

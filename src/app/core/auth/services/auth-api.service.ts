@@ -17,6 +17,7 @@ import {
   ApiResponse,
   AuthUser,
   ChangePasswordRequest,
+  InvalidCredentialsError,
   LoginRequest,
   LoginResult,
   RefreshTokenRequest,
@@ -34,7 +35,7 @@ export class AuthApiService {
     private readonly jwt: JwtService
   ) {}
 
-  /** Authenticate with email/username + password. */
+  /** Authenticate with email/username + password. Errors with {@link InvalidCredentialsError} on a `401`. */
   login(request: LoginRequest): Observable<ApiResponse<LoginResult>> {
     return this.authClient
       // The generated backend contract names this identifier `email`, but it
@@ -42,7 +43,11 @@ export class AuthApiService {
       .login(new LoginCommand({ email: request.username, password: request.password }))
       .pipe(
         map((response) => this.toLoginApiResponse(response)),
-        catchError((error) => this.recoverError<LoginResult>(error))
+        catchError((error) =>
+          error instanceof ApiException && error.status === 401
+            ? throwError(() => new InvalidCredentialsError(error.message))
+            : this.recoverError<LoginResult>(error)
+        )
       );
   }
 

@@ -1,124 +1,310 @@
+:host {
+  --login-ring: var(--brand-200);
+  --login-link-hover: var(--brand-800);
+  --login-submit: var(--brand-primary);
+  --login-submit-hover: var(--brand-700);
+  --login-submit-active: var(--brand-800);
+
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  font-size: 14px;
+}
+
+:host-context(.dark-theme) {
+  --login-ring: var(--brand-800);
+  --login-link-hover: var(--brand-300);
+  --login-submit: var(--brand-400);
+  --login-submit-hover: var(--brand-300);
+  --login-submit-active: var(--brand-200);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 .login-card {
-  width: 100%;
-}
-
-.auth-card {
-  width: 100%;
+  position: relative;
+  z-index: 1;
+  padding: 40px;
   background: var(--surface-card);
-  border-radius: 20px;
-  padding: 2.5rem 2.25rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
   box-shadow:
-    0 20px 50px -12px rgba(0, 30, 80, 0.35),
-    0 0 0 1px rgba(255, 255, 255, 0.06);
-  animation: auth-card-in 0.4s ease-out;
+    0 1px 2px color-mix(in srgb, var(--brand-950) 5%, transparent),
+    0 16px 40px -16px color-mix(in srgb, var(--brand-950) 16%, transparent);
 }
 
-@keyframes auth-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.auth-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.auth-logo {
-  width: 56px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-  margin-bottom: 1rem;
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--brand-600) 100%);
-  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent-color) 55%, transparent);
+.login-header {
+  margin-bottom: 28px;
 
   img {
-    width: 32px;
-    height: 32px;
-    filter: brightness(0) invert(1);
+    display: block;
+  }
+
+  h1 {
+    margin: 20px 0 0;
+    font-size: 24px;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--text-color-secondary);
   }
 }
 
-.auth-brand h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-color);
-  margin: 0 0 0.35rem;
-}
-
-.auth-subtitle {
-  color: var(--text-color-secondary);
-  font-size: 0.9rem;
-  margin: 0;
-}
-
-.field {
-  margin-bottom: 1.5rem;
+form {
+  display: flex;
+  flex-direction: column;
 }
 
 label {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
   font-weight: 500;
-  font-size: 0.875rem;
-  color: var(--text-color);
 }
 
-p-iconfield {
-  display: block;
+.line-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-// p-password renders its <input> inside its own wrapper, so the iconfield's
-// `:not(:first-child)` padding rule never matches it — pad it manually.
-// p-password is also an inline-flex host, which paints its flex-item input
-// above the icon field's absolutely-positioned icon — lift the icon above it.
-:host ::ng-deep .field p-iconfield .p-password-input {
-  padding-inline-start: calc((var(--p-form-field-padding-x, 0.75rem) * 2) + var(--p-icon-size, 1rem));
-}
+.login-error-icon {
+  flex: none;
+  margin-top: 1px;
 
-:host ::ng-deep .field p-iconfield .p-inputicon {
-  z-index: 1;
-}
+  circle {
+    fill: var(--danger-color);
+  }
 
-.field-checkbox {
-  display: flex;
-  align-items: center;
-}
-
-.forgot-link {
-  color: var(--primary-color);
-  text-decoration: none;
-  font-weight: 500;
-
-  &:hover {
-    text-decoration: underline;
+  path {
+    stroke: var(--color-white);
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
 }
 
-.login-error {
-  display: block;
+.login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger-color);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger-color) 8%, transparent);
 }
 
-:host ::ng-deep .auth-submit {
-  border-radius: 10px;
+.login-field {
+  margin-bottom: 20px;
+}
+
+.login-field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.login-box {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-inline: 14px 1px;
+  background: var(--control-background);
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  color: var(--text-color-secondary);
+
+  &:hover {
+    border-color: var(--control-hover-border);
+  }
+
+  &.invalid {
+    border-color: var(--danger-color);
+  }
+
+  &:has(input:focus) {
+    border-color: var(--control-focus);
+    box-shadow:
+      inset 0 0 0 1px var(--control-focus),
+      0 0 0 3px var(--login-ring);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-color);
+    font-size: inherit;
+
+    &::placeholder {
+      color: var(--text-color-secondary);
+      opacity: 1;
+    }
+  }
+}
+
+:host-context([dir='rtl']) .login-box input {
+  text-align: right;
+}
+
+.login-eye {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--menu-item-active-background);
+  }
+}
+
+.login-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 16px;
+  margin-top: 8px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-radius: 4px;
+    color: var(--control-focus);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--login-link-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.login-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 400;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--login-submit);
+    cursor: pointer;
+  }
+}
+
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--login-submit);
+  color: var(--control-button-primary-text);
+  font-size: 15px;
   font-weight: 600;
-  padding-block: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: var(--login-submit-hover);
+  }
+
+  &:active {
+    background: var(--login-submit-active);
+  }
+
+  &[aria-busy='true'] {
+    background: var(--login-submit);
+    cursor: progress;
+  }
 }
 
-@media (max-width: 480px) {
-  .auth-card {
-    padding: 2rem 1.5rem;
-    border-radius: 16px;
+.login-spinner {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  animation: login-spin 0.8s linear infinite;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+button,
+a,
+.login-check input {
+  &:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
+}
+
+// These resolve against the auth layout's container.
+@container (max-width: 959px) {
+  :host {
+    max-width: 480px;
+  }
+
+  .login-card {
+    margin-top: -56px;
+  }
+}
+
+@container (max-width: 479px) {
+  .login-card {
+    margin-top: -40px;
+    padding: 24px;
+  }
+
+  // Below 16px, iOS zooms the page when the field gets focus.
+  .login-box input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spinner {
+    animation-duration: 4s;
+  }
+
+  .login-submit {
+    transition: none;
   }
 }
