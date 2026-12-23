@@ -20,6 +20,7 @@ import {
   scopeFromTemplate,
   toCommand,
   toDraft,
+  toLocalDay,
   validate,
 } from './quotation-draft';
 
@@ -163,5 +164,13 @@ describe('quotation draft', () => {
     ]);
     expect(readServerErrors({ response: 'not json' })).toEqual([]);
     expect(readServerErrors({ errors: ['Scopes[0].Name: required'] })).toEqual([{ section: 'scopes', message: 'Scopes[0].Name: required' }]);
+  });
+});
+
+describe('toLocalDay', () => {
+  it('reads the UTC day and treats a date that was never set as empty', () => {
+    expect(toLocalDay(new Date('2027-03-01T00:00:00Z'))).toEqual(new Date(2027, 2, 1));
+    expect(toLocalDay(new Date('0001-01-01T00:00:00'))).toBeNull();
+    expect(toLocalDay(new Date('0001-01-01T00:00:00Z'))).toBeNull();
   });
 });

@@ -19,19 +19,20 @@ import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { ClaimsListComponent } from '../../components/claims-list/claims-list.component';
+import { EditProjectDialogComponent } from '../../components/edit-project-dialog/edit-project-dialog.component';
 import { ProjectScopesComponent } from '../../components/project-scopes/project-scopes.component';
 import { ReceiptsListComponent } from '../../components/receipts-list/receipts-list.component';
 import { OfficeProjectApiService, currentPosition } from '../../services/office-project-api.service';
 
 export type ProjectTab = 'overview' | 'scopes' | 'claims' | 'receipts';
 
-/** Consultation project details (ICON-48): header, team and delete; scopes and stages (ICON-49); claims (ICON-51); receipts (ICON-52). */
+/** Consultation project details (ICON-48): header, edit, team and delete; scopes and stages (ICON-49); claims (ICON-51); receipts (ICON-52). */
 @Component({
   selector: 'app-office-project-details',
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslatePipe, ButtonModule, MultiSelectModule, SkeletonModule, TabsModule,
-    LoadErrorComponent, ClaimsListComponent, ProjectScopesComponent, ReceiptsListComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
+    LoadErrorComponent, ClaimsListComponent, EditProjectDialogComponent, ProjectScopesComponent, ReceiptsListComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './project-details.component.html',
   styleUrl: './project-details.component.scss',
@@ -48,6 +49,7 @@ export class OfficeProjectDetailsComponent {
   protected readonly loadFailed = signal(false);
   protected readonly notFound = signal(false);
   protected readonly deleting = signal(false);
+  protected readonly editing = signal(false);
   protected tab: string | number = 'overview' satisfies ProjectTab;
   /** The scopes tab loads its data once it is first opened, then stays loaded. */
   protected scopesOpened = false;
@@ -90,6 +92,7 @@ export class OfficeProjectDetailsComponent {
       this.toAdd = [];
       this.tab = 'overview';
       this.scopesOpened = false;
+      this.editing.set(false);
       this.load();
     });
   }
@@ -115,6 +118,11 @@ export class OfficeProjectDetailsComponent {
         else this.loadFailed.set(true);
       },
     });
+  }
+
+  protected onEdited(): void {
+    this.editing.set(false);
+    this.load();
   }
 
   /** The scopes tab changed the scopes: the header follows the current step. */

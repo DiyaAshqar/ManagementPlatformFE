@@ -100,9 +100,13 @@ const num = (value: number | null | undefined) => value ?? null;
 const byOrder = <T extends { displayOrder?: number }>(items: T[] | undefined) =>
   [...(items ?? [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 
-/** The API sends calendar days as UTC midnight; the date pickers work with local dates. */
+/**
+ * The API sends calendar days as UTC midnight; the date pickers work with local dates.
+ * It also sends 0001-01-01 for a date that was never set: checked before converting,
+ * because `new Date(0, …)` means the year 1900.
+ */
 export function toLocalDay(value: Date | undefined | null): Date | null {
-  if (!value || !Number.isFinite(value.getTime())) return null;
+  if (!value || !Number.isFinite(value.getTime()) || value.getUTCFullYear() < 1900) return null;
   return new Date(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
 }
 

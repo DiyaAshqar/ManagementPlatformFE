@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,6 +9,7 @@ import { ClientDto, GetProjectDto, ProjectUserDto, UserDto } from '../../../../.
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
+import { EditProjectDialogComponent } from '../../components/edit-project-dialog/edit-project-dialog.component';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
 import { OfficeProjectDetailsComponent } from './project-details.component';
 
@@ -136,6 +138,19 @@ describe('OfficeProjectDetailsComponent', () => {
     open();
     await page().remove();
     expect(api.delete).not.toHaveBeenCalled();
+  });
+
+  it('opens the edit dialog and reloads the header after saving', () => {
+    open();
+    (el().querySelector('[data-action="edit"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.directive(EditProjectDialogComponent))).not.toBeNull();
+
+    api.get.and.returnValue(of(GetProjectDto.fromJS({ ...project.toJSON(), title: 'Renamed' })));
+    fixture.debugElement.query(By.directive(EditProjectDialogComponent)).componentInstance.saved.emit();
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.directive(EditProjectDialogComponent))).toBeNull();
+    expect(el().querySelector('h1')?.textContent).toContain('Renamed');
   });
 
   it('says the project was not found', () => {

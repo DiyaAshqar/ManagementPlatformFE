@@ -48,12 +48,6 @@ export type FieldErrors = Record<string, string[]>;
 
 const byOrder = (a: ProjectScopeStepDto, b: ProjectScopeStepDto) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
 
-/** The backend sends 0001-01-01 for a date that was never set. */
-const pickerDay = (value: Date | undefined): Date | null => {
-  const day = toLocalDay(value);
-  return day && day.getFullYear() >= 1900 ? day : null;
-};
-
 /** Steps in display order, each scope with the first step not completed marked as current. */
 export function sortScopes(scopes: ProjectScopeDto[]): ProjectScopeDto[] {
   return scopes.map((scope) => new ProjectScopeDto({ ...scope, steps: [...(scope.steps ?? [])].sort(byOrder) }));
@@ -218,8 +212,8 @@ export class ProjectScopesComponent {
       id: step.id,
       scopeId: step.projectScopeId!,
       name: step.name ?? '',
-      dateFrom: pickerDay(step.dateFrom),
-      dateTo: pickerDay(step.dateTo),
+      dateFrom: toLocalDay(step.dateFrom),
+      dateTo: toLocalDay(step.dateTo),
       status: step.status ?? ProjectScopeStepStatus.NotStarted,
       displayOrder: step.displayOrder ?? 1,
     });
@@ -276,7 +270,7 @@ export class ProjectScopesComponent {
     this.savingStatus.set(new Set([...this.savingStatus(), step.id]));
     const form: StepForm = {
       id: step.id, scopeId: step.projectScopeId!, name: step.name ?? '', status, displayOrder: step.displayOrder ?? 1,
-      dateFrom: pickerDay(step.dateFrom), dateTo: pickerDay(step.dateTo),
+      dateFrom: toLocalDay(step.dateFrom), dateTo: toLocalDay(step.dateTo),
     };
     const request = status === ProjectScopeStepStatus.Completed ? this.api.completeStep(step.id) : this.api.saveStep(this.stepCommand(form));
     request.pipe(finalize(() => {

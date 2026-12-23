@@ -1,0 +1,61 @@
+<p-dialog [visible]="true" (visibleChange)="!$event && close()" [modal]="true" [draggable]="false"
+  [style]="{ width: '40rem', maxWidth: '95vw' }" [header]="'office.projectEdit.title' | translate">
+  @let f = form();
+  <div class="flex flex-column gap-3" id="project-form">
+    @if (message(); as text) {
+      <p class="of-note of-danger m-0" data-state="server-error" role="alert">{{ text }}</p>
+    }
+
+    <div class="of-field">
+      <label for="project-title">{{ 'office.projectList.projectTitle' | translate }} *</label>
+      <input pInputText id="project-title" class="w-full" [ngModel]="f.title" (ngModelChange)="patch({ title: $event })" />
+      @for (m of fieldErrors('title'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    <div class="of-form-grid">
+      <div class="of-field">
+        <label for="project-client">{{ 'office.common.client' | translate }} *</label>
+        <p-select inputId="project-client" [options]="clientOptions()" optionLabel="label" optionValue="value" [filter]="true"
+          appendTo="body" styleClass="w-full" [ngModel]="f.clientId" (ngModelChange)="patch({ clientId: $event })" />
+        @for (m of fieldErrors('clientid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="project-status">{{ 'office.projects.status' | translate }} *</label>
+        <p-select inputId="project-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
+          appendTo="body" styleClass="w-full" [ngModel]="f.status" (ngModelChange)="patch({ status: $event })" />
+      </div>
+      <div class="of-field">
+        <label for="project-start">{{ 'office.projectList.startDate' | translate }} *</label>
+        <p-datepicker inputId="project-start" dateFormat="dd/mm/yy" [showIcon]="true"
+          [ngModel]="f.startDate" (ngModelChange)="patch({ startDate: $event })" />
+        @for (m of fieldErrors('startdate'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+      <div class="of-field">
+        <label for="project-end">{{ 'office.projectList.endDate' | translate }}</label>
+        <p-datepicker inputId="project-end" dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true"
+          [ngModel]="f.endDate" (ngModelChange)="patch({ endDate: $event })" />
+        @for (m of fieldErrors('enddate'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+    </div>
+
+    <div class="of-field">
+      <label for="project-budget">{{ 'office.projectDetails.budget' | translate }} *</label>
+      <p-inputnumber inputId="project-budget" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+        [ngModel]="f.budget" (ngModelChange)="patch({ budget: $event })" />
+      <small class="of-muted">{{ 'office.projectEdit.budgetHint' | translate }}</small>
+      @for (m of fieldErrors('budget'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+    </div>
+
+    <div class="of-field">
+      <label for="project-description">{{ 'office.common.description' | translate }}</label>
+      <textarea pTextarea id="project-description" rows="3" class="w-full" [ngModel]="f.description"
+        (ngModelChange)="patch({ description: $event })"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button [label]="'office.common.cancel' | translate" [text]="true" [disabled]="saving()" (onClick)="close()" />
+    <p-button data-action="save-project" [label]="'office.projectEdit.save' | translate" icon="pi pi-check" [loading]="saving()"
+      (onClick)="save()" />
+  </ng-template>
+</p-dialog>

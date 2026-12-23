@@ -29,6 +29,8 @@
         </div>
       </div>
       <div class="of-actions">
+        <p-button data-action="edit" [label]="'common.edit' | translate" icon="pi pi-pencil" [outlined]="true" [disabled]="deleting()"
+          (onClick)="editing.set(true)" />
         <p-button data-action="delete" [label]="'common.delete' | translate" icon="pi pi-trash" severity="danger" [outlined]="true"
           [loading]="deleting()" (onClick)="remove()" />
       </div>
@@ -150,6 +152,10 @@
         </p-tabpanel>
       </p-tabpanels>
     </p-tabs>
+
+    @if (editing()) {
+      <app-edit-project-dialog [project]="p" (saved)="onEdited()" (closed)="editing.set(false)" />
+    }
   }
   } @else {
     <div class="of-card flex flex-column gap-3" aria-busy="true">

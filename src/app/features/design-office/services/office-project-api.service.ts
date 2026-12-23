@@ -3,6 +3,7 @@ import { Observable, map } from 'rxjs';
 
 import {
   AssignProjectUsersCommand,
+  CreateProjectCommand,
   GetProjectDto,
   ProjectClient,
   ProjectScopeDto,
@@ -75,6 +76,14 @@ export class OfficeProjectApiService {
 
   get(id: number): Observable<GetProjectDto> {
     return this.client.getProjectById(id).pipe(unwrap());
+  }
+
+  /**
+   * There is no PUT: the create endpoint updates when the command has an id, and replaces every plain field.
+   * An id that no longer exists creates a new project, so read the project right before.
+   */
+  update(command: CreateProjectCommand): Observable<number> {
+    return this.client.createProject(command).pipe(unwrap());
   }
 
   delete(id: number): Observable<boolean> {

@@ -2486,33 +2486,17 @@
       "representative": "Represented by",
       "repNationalId": "Representative national ID"
     },
-    "projectForm": {
-      "editTitle": "Edit project",
-      "newSub": "Usually created from an approved quote",
-      "lastEdit": "Last edited {{date}} by {{by}}",
-      "saveChanges": "Save changes",
-      "create": "Create project",
-      "s1": "Project source",
-      "s2": "Basic information",
-      "s3": "Land & areas",
-      "s4": "Team & dates",
-      "s5": "Attachments & notes",
-      "fromQuote": "From an approved quote",
-      "fromQuoteSub": "Client, land, scopes and payments carry over automatically",
-      "manual": "Project without a quote",
-      "manualSub": "Manual entry, linked to a contract later",
-      "approvedQuote": "Approved quote",
-      "pickQuote": "Pick an approved quote",
-      "noApprovedQuotes": "No approved quotes without a project. Approve a quote first from",
-      "finalAreaWarn": "Changing the final area recalculates the external design fee and every claim not yet received, and asks for confirmation before saving.",
-      "fromContract": "From the contract",
-      "paymentsCount": "Number of payments",
-      "openQuote": "Open quote",
-      "pickQuoteFirst": "Pick a quote to see its scopes",
-      "scopesFromQuote": "Carried over from the quote; stages are built from each template on save.",
-      "stagesFromTemplate": "Stages are built from the template on save.",
-      "recalcTitle": "Recalculate fees?",
-      "recalcMsg": "Final area {{area}} m² → external design fee {{fee}} JOD (difference {{diff}} JOD). Claims not yet received get an area-difference adjustment. Continue?"
+    "projectEdit": {
+      "title": "Edit project",
+      "save": "Save changes",
+      "budgetHint": "The contract value follows the budget.",
+      "errors": {
+        "title": "Enter the project title.",
+        "client": "Choose the client.",
+        "startDate": "Choose the start date.",
+        "dateOrder": "The end date cannot be before the start date.",
+        "budget": "Enter a budget of 0 or more."
+      }
     },
     "projectDetail": {
       "expenses": "Project expenses",

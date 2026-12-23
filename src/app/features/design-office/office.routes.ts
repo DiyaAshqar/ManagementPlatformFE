@@ -11,16 +11,8 @@ export const OFFICE_ROUTES: Routes = [
     loadComponent: () => import('./pages/projects/projects.component').then((m) => m.OfficeProjectsComponent),
   },
   {
-    path: 'projects/new',
-    loadComponent: () => import('./pages/project-form/project-form.component').then((m) => m.OfficeProjectFormComponent),
-  },
-  {
     path: 'projects/:id',
     loadComponent: () => import('./pages/project-details/project-details.component').then((m) => m.OfficeProjectDetailsComponent),
-  },
-  {
-    path: 'projects/:id/edit',
-    loadComponent: () => import('./pages/project-form/project-form.component').then((m) => m.OfficeProjectFormComponent),
   },
   {
     path: 'projects/:id/contract',
