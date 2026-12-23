@@ -33,6 +33,14 @@
         <div class="of-actions">
           <p-button data-action="pdf" [label]="'office.claimDetails.downloadPdf' | translate" icon="pi pi-download" [outlined]="true"
             [loading]="pdf.isBusy('claim-' + c.id)" (onClick)="downloadPdf()" />
+          @if (canCancel()) {
+            <p-button data-action="cancel-claim" [label]="'office.claimDetails.cancelClaim' | translate" icon="pi pi-times" severity="danger" [outlined]="true"
+              [disabled]="saving() || loading()" (onClick)="cancelClaim()" />
+          }
+          @if (canSend()) {
+            <p-button data-action="send-claim" [label]="'office.claimDetails.markSent' | translate" icon="pi pi-send" [outlined]="true"
+              [disabled]="saving() || loading()" (onClick)="send()" />
+          }
           <p-button data-action="due-date" [label]="'office.claimDetails.changeDueDate' | translate" icon="pi pi-calendar" [outlined]="true"
             [disabled]="closed() || saving() || loading()" (onClick)="openDueDate()" />
           <p-button data-action="record-payment" [label]="'office.receipts.recordPayment' | translate" icon="pi pi-wallet" [outlined]="true"

@@ -10,12 +10,13 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
-import { finalize } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 
 import {
   AddClaimAdjustmentCommand,
   ClaimAdjustmentType,
   ClaimDetailsDto,
+  ClaimDto,
   ClaimStatus,
 } from '../../../../../nswag/api-client';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
@@ -23,6 +24,7 @@ import { StatusBadgeComponent } from '../../../../shared/components/status-badge
 import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { EnumLabelPipe, injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
+import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { PdfService } from '../../../../shared/services/pdf.service';
 import { ApiResponseError, readErrorMessage, readFieldErrors } from '../../../../shared/utils/api-response.util';
 import { toLocalDay } from '../../pages/quote-form/quotation-draft';
@@ -61,6 +63,19 @@ export function isNotFound(error: unknown): boolean {
 /** Statuses where the claim is closed and its due date no longer matters. */
 const CLOSED: readonly ClaimStatus[] = [ClaimStatus.Paid, ClaimStatus.Cancelled];
 
+/** A scheduled claim is not due yet, so it cannot go to the client. */
+const SENDABLE: readonly ClaimStatus[] = [ClaimStatus.Due, ClaimStatus.Overdue];
+
+/** An overdue claim keeps its status after it is sent, so the sent date is what tells. */
+export function canSendClaim(claim: ClaimDetailsDto | null): boolean {
+  return !!claim && !claim.sentAt && SENDABLE.includes(claim.status as ClaimStatus);
+}
+
+/** A claim with a payment cannot be cancelled. */
+export function canCancelClaim(claim: ClaimDetailsDto | null): boolean {
+  return !!claim && !CLOSED.includes(claim.status as ClaimStatus) && !claim.paidAmount;
+}
+
 /** Claim details (ICON-51): header, contract basis, adjustments, receipts, timeline, due date and PDF. */
 @Component({
   selector: 'app-office-claim-details',
@@ -74,6 +89,7 @@ const CLOSED: readonly ClaimStatus[] = [ClaimStatus.Paid, ClaimStatus.Cancelled]
 })
 export class OfficeClaimDetailsComponent {
   private readonly api = inject(ClaimApiService);
+  private readonly confirm = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
   protected readonly pdf = inject(PdfService);
 
@@ -93,6 +109,8 @@ export class OfficeClaimDetailsComponent {
   protected readonly payment = signal<ReceiptPrefill | null>(null);
 
   protected readonly closed = computed(() => CLOSED.includes(this.claim()?.status as ClaimStatus));
+  protected readonly canSend = computed(() => canSendClaim(this.claim()));
+  protected readonly canCancel = computed(() => canCancelClaim(this.claim()));
   protected readonly remainingAmount = computed(() => {
     const claim = this.claim();
     if (!claim) return 0;
@@ -141,6 +159,29 @@ export class OfficeClaimDetailsComponent {
   protected downloadPdf(): void {
     const claim = this.claim();
     if (claim?.id) this.pdf.download(`claim-${claim.id}`, this.api.pdf(claim.id), claim.number || `claim-${claim.id}`);
+  }
+
+  // ─── Send and cancel ─────────────────────────────────────────────────
+
+  protected send(): void {
+    if (this.canSend()) this.changeStatus(this.api.send(this.claimId()));
+  }
+
+  protected async cancelClaim(): Promise<void> {
+    if (!this.canCancel()) return;
+    const confirmed = await this.confirm.irreversible({
+      title: this.translate.instant('office.claimDetails.cancelClaim'),
+      message: this.translate.instant('office.claimDetails.cancelMessage', { number: this.claim()?.number }),
+      acceptLabel: this.translate.instant('office.claimDetails.cancelConfirm'),
+    });
+    if (confirmed) this.changeStatus(this.api.cancel(this.claimId()));
+  }
+
+  private changeStatus(request: Observable<ClaimDto>): void {
+    if (this.saving()) return;
+    this.saving.set(true);
+    // Read again after a refusal too: the claim may have changed since it was opened.
+    request.pipe(finalize(() => this.saving.set(false))).subscribe({ next: () => this.load(), error: () => this.load() });
   }
 
   // ─── Receipt ───────────────────────────────────────────────────────

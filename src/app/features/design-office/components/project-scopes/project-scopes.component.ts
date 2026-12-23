@@ -10,7 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
-import { finalize } from 'rxjs';
+import { Observable, finalize, switchMap } from 'rxjs';
 
 import {
   ProjectScopeDto,
@@ -108,6 +108,11 @@ export class ProjectScopesComponent {
   protected readonly stepForm = signal<StepForm | null>(null);
   protected readonly errors = signal<FieldErrors>({});
   protected readonly saving = signal(false);
+
+  /** A new stage has no tasks yet, so it cannot start as completed. */
+  protected readonly formStatusOptions = computed(() => this.stepForm()?.id
+    ? this.statusOptions()
+    : this.statusOptions().filter((option) => option.value !== ProjectScopeStepStatus.Completed));
 
   protected readonly stepScopeName = computed(() => {
     const scopeId = this.stepForm()?.scopeId;
@@ -248,7 +253,7 @@ export class ProjectScopesComponent {
     this.errors.set(errors);
     if (Object.keys(errors).length) return;
     this.saving.set(true);
-    this.api.saveStep(this.stepCommand(form)).pipe(finalize(() => this.saving.set(false))).subscribe({
+    this.sendStep(form).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.stepForm.set(null);
         this.reloadSteps(form.scopeId);
@@ -256,7 +261,7 @@ export class ProjectScopesComponent {
       error: (error) => {
         const errors = readFieldErrors(error);
         this.errors.set(errors);
-        // No field messages: the request may still have been saved (the backend can drop the reply),
+        // No field messages: part of it may be saved (the details, but not the completion),
         // so show the scope as it is on the server.
         if (!Object.keys(errors).length) this.reloadSteps(form.scopeId);
       },
@@ -273,7 +278,8 @@ export class ProjectScopesComponent {
       id: step.id, scopeId: step.projectScopeId!, name: step.name ?? '', status, displayOrder: step.displayOrder ?? 1,
       dateFrom: pickerDay(step.dateFrom), dateTo: pickerDay(step.dateTo),
     };
-    this.api.saveStep(this.stepCommand(form)).pipe(finalize(() => {
+    const request = status === ProjectScopeStepStatus.Completed ? this.api.completeStep(step.id) : this.api.saveStep(this.stepCommand(form));
+    request.pipe(finalize(() => {
       const next = new Set(this.savingStatus());
       next.delete(step.id!);
       this.savingStatus.set(next);
@@ -294,6 +300,15 @@ export class ProjectScopesComponent {
         : scope)),
       error: () => undefined,
     });
+  }
+
+  /** Completing an open stage takes two requests: its details with the old status, then the completion. */
+  private sendStep(form: StepForm): Observable<ProjectScopeStepDto> {
+    const saved = this.scopes().flatMap((scope) => scope.steps ?? []).find((step) => step.id === form.id);
+    const completing = !!form.id && form.status === ProjectScopeStepStatus.Completed && saved?.status !== ProjectScopeStepStatus.Completed;
+    if (!completing) return this.api.saveStep(this.stepCommand(form));
+    const details = this.stepCommand({ ...form, status: saved?.status ?? ProjectScopeStepStatus.NotStarted });
+    return this.api.saveStep(details).pipe(switchMap(() => this.api.completeStep(form.id!)));
   }
 
   private stepCommand(form: StepForm): SaveProjectScopeStepCommand {

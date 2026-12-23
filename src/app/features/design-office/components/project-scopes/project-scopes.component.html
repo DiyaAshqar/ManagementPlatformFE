@@ -119,7 +119,7 @@
         </div>
         <div class="of-field">
           <label for="step-status">{{ 'office.projectList.stepStatus' | translate }}</label>
-          <p-select inputId="step-status" [options]="statusOptions()" optionLabel="label" optionValue="value" appendTo="body"
+          <p-select inputId="step-status" [options]="formStatusOptions()" optionLabel="label" optionValue="value" appendTo="body"
             [ngModel]="form.status" (ngModelChange)="patchStep({ status: $event })" styleClass="w-full" />
           @for (message of fieldErrors('status'); track $index) { <small class="field-error">{{ message | translate }}</small> }
         </div>

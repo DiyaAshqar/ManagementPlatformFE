@@ -40,6 +40,11 @@ export class ProjectScopeApiService {
     return (command.id ? this.steps.update(command.id, command) : this.steps.create(command)).pipe(unwrap());
   }
 
+  /** The only way to complete a step: the backend refuses it in `saveStep`, and here while a task is still open. */
+  completeStep(id: number): Observable<ProjectScopeStepDto> {
+    return this.steps.complete(id).pipe(unwrap());
+  }
+
   deleteStep(id: number): Observable<boolean> {
     return this.steps.delete(id).pipe(unwrap());
   }

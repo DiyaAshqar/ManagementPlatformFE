@@ -172,7 +172,7 @@ export class OfficeProjectsComponent {
 
   protected clientName(project: GetProjectDto): string {
     const id = project.clientId;
-    return project.clinet?.trim() || (id == null ? '—' : this.clientNames().get(id) ?? `#${id}`);
+    return project.client?.trim() || (id == null ? '—' : this.clientNames().get(id) ?? `#${id}`);
   }
 
   protected onTitle(text: string): void {

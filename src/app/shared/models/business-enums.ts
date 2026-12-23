@@ -73,6 +73,7 @@ export const STATUS_TONES: { readonly [N in StatusEnumName]: Readonly<Record<Bus
     notStarted: 'neutral',
     inProgress: 'info',
     completed: 'success',
+    onHold: 'warning',
   },
   projectStatus: {
     toDO: 'neutral',

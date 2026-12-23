@@ -35,7 +35,7 @@ export class QuotationApiService {
   save(command: CreateQuotationCommand): Observable<boolean> {
     return command.id
       ? this.client.update(command.id, UpdateQuotationCommand.fromJS(command.toJSON())).pipe(unwrap())
-      : this.client.create(command).pipe(unwrap());
+      : this.client.create(command).pipe(unwrap(), map(() => true));
   }
 
   delete(id: number): Observable<boolean> {

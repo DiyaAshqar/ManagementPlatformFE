@@ -1732,6 +1732,114 @@ export class ClaimsClient {
     /**
      * @return OK
      */
+    send(id: number): Observable<ClaimDtoResponse> {
+        let url_ = this.baseUrl + "/api/Claims/{id}/send";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processSend(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processSend(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ClaimDtoResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ClaimDtoResponse>;
+        }));
+    }
+
+    protected processSend(response: HttpResponseBase): Observable<ClaimDtoResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ClaimDtoResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    cancel(id: number): Observable<ClaimDtoResponse> {
+        let url_ = this.baseUrl + "/api/Claims/{id}/cancel";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processCancel(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processCancel(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ClaimDtoResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ClaimDtoResponse>;
+        }));
+    }
+
+    protected processCancel(response: HttpResponseBase): Observable<ClaimDtoResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ClaimDtoResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     getPdf(id: number): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/Claims/{id}/pdf";
         if (id === undefined || id === null)
@@ -7906,6 +8014,60 @@ export class ProjectScopeStepsClient {
     /**
      * @return OK
      */
+    complete(id: number): Observable<ProjectScopeStepDtoResponse> {
+        let url_ = this.baseUrl + "/api/project-scope-steps/{id}/complete";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_ : any = {
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processComplete(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processComplete(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ProjectScopeStepDtoResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ProjectScopeStepDtoResponse>;
+        }));
+    }
+
+    protected processComplete(response: HttpResponseBase): Observable<ProjectScopeStepDtoResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProjectScopeStepDtoResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     getByScopeId(projectScopeId: number): Observable<ProjectScopeStepDtoListResponse> {
         let url_ = this.baseUrl + "/api/project-scope-steps/by-scope/{projectScopeId}";
         if (projectScopeId === undefined || projectScopeId === null)
@@ -9327,7 +9489,7 @@ export class QuotationsClient {
      * @param body (optional) 
      * @return OK
      */
-    create(body: CreateQuotationCommand | undefined): Observable<BooleanResponse> {
+    create(body: CreateQuotationCommand | undefined): Observable<QuotationIdDtoResponse> {
         let url_ = this.baseUrl + "/api/Quotations";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -9350,14 +9512,14 @@ export class QuotationsClient {
                 try {
                     return this.processCreate(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<BooleanResponse>;
+                    return _observableThrow(e) as any as Observable<QuotationIdDtoResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<BooleanResponse>;
+                return _observableThrow(response_) as any as Observable<QuotationIdDtoResponse>;
         }));
     }
 
-    protected processCreate(response: HttpResponseBase): Observable<BooleanResponse> {
+    protected processCreate(response: HttpResponseBase): Observable<QuotationIdDtoResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -9368,8 +9530,15 @@ export class QuotationsClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = BooleanResponse.fromJS(resultData200);
+            result200 = QuotationIdDtoResponse.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -9429,6 +9598,13 @@ export class QuotationsClient {
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
             result200 = BooleanResponse.fromJS(resultData200);
             return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -15547,6 +15723,12 @@ export enum AttachmentType {
     Constructor = "constructor",
     Supplier = "supplier",
     Quotation = "quotation",
+    ProjectScopeStep = "projectScopeStep",
+    LicenseFile = "licenseFile",
+    Receipt = "receipt",
+    Claim = "claim",
+    DrawingRevision = "drawingRevision",
+    StepReturn = "stepReturn",
 }
 
 export class AuthResponse implements IAuthResponse {
@@ -15962,6 +16144,7 @@ export class Claim implements IClaim {
     sentAt?: Date | undefined;
     status?: ClaimStatus;
     readonly adjustments?: ClaimAdjustment[] | undefined;
+    readonly dueDateHistory?: ClaimDueDateHistory[] | undefined;
 
     constructor(data?: IClaim) {
         if (data) {
@@ -16001,6 +16184,11 @@ export class Claim implements IClaim {
                 (this as any).adjustments = [] as any;
                 for (let item of _data["adjustments"])
                     (this as any).adjustments!.push(ClaimAdjustment.fromJS(item));
+            }
+            if (Array.isArray(_data["dueDateHistory"])) {
+                (this as any).dueDateHistory = [] as any;
+                for (let item of _data["dueDateHistory"])
+                    (this as any).dueDateHistory!.push(ClaimDueDateHistory.fromJS(item));
             }
         }
     }
@@ -16042,6 +16230,11 @@ export class Claim implements IClaim {
             for (let item of this.adjustments)
                 data["adjustments"].push(item ? item.toJSON() : undefined as any);
         }
+        if (Array.isArray(this.dueDateHistory)) {
+            data["dueDateHistory"] = [];
+            for (let item of this.dueDateHistory)
+                data["dueDateHistory"].push(item ? item.toJSON() : undefined as any);
+        }
         return data;
     }
 }
@@ -16071,6 +16264,7 @@ export interface IClaim {
     sentAt?: Date | undefined;
     status?: ClaimStatus;
     adjustments?: ClaimAdjustment[] | undefined;
+    dueDateHistory?: ClaimDueDateHistory[] | undefined;
 }
 
 export class ClaimAdjustment implements IClaimAdjustment {
@@ -16266,14 +16460,11 @@ export enum ClaimAdjustmentType {
 export class ClaimContractBasisDto implements IClaimContractBasisDto {
     quotationId?: number | undefined;
     quotationReferenceNumber?: string | undefined;
-    quotationTotalAmount?: number | undefined;
+    projectBudget?: number | undefined;
     currencyCode?: string | undefined;
     paymentTermName?: string | undefined;
-    agreementId?: number | undefined;
-    agreementDate?: Date | undefined;
-    agreementAmount?: number | undefined;
-    agreementMonthlyFees?: number | undefined;
-    agreementPercentageFees?: number | undefined;
+    paymentTrigger?: QuotationPaymentTrigger;
+    paymentCondition?: string | undefined;
 
     constructor(data?: IClaimContractBasisDto) {
         if (data) {
@@ -16288,14 +16479,11 @@ export class ClaimContractBasisDto implements IClaimContractBasisDto {
         if (_data) {
             this.quotationId = _data["quotationId"];
             this.quotationReferenceNumber = _data["quotationReferenceNumber"];
-            this.quotationTotalAmount = _data["quotationTotalAmount"];
+            this.projectBudget = _data["projectBudget"];
             this.currencyCode = _data["currencyCode"];
             this.paymentTermName = _data["paymentTermName"];
-            this.agreementId = _data["agreementId"];
-            this.agreementDate = _data["agreementDate"] ? new Date(_data["agreementDate"].toString()) : undefined as any;
-            this.agreementAmount = _data["agreementAmount"];
-            this.agreementMonthlyFees = _data["agreementMonthlyFees"];
-            this.agreementPercentageFees = _data["agreementPercentageFees"];
+            this.paymentTrigger = _data["paymentTrigger"];
+            this.paymentCondition = _data["paymentCondition"];
         }
     }
 
@@ -16310,14 +16498,11 @@ export class ClaimContractBasisDto implements IClaimContractBasisDto {
         data = typeof data === 'object' ? data : {};
         data["quotationId"] = this.quotationId;
         data["quotationReferenceNumber"] = this.quotationReferenceNumber;
-        data["quotationTotalAmount"] = this.quotationTotalAmount;
+        data["projectBudget"] = this.projectBudget;
         data["currencyCode"] = this.currencyCode;
         data["paymentTermName"] = this.paymentTermName;
-        data["agreementId"] = this.agreementId;
-        data["agreementDate"] = this.agreementDate ? formatDate(this.agreementDate) : undefined as any;
-        data["agreementAmount"] = this.agreementAmount;
-        data["agreementMonthlyFees"] = this.agreementMonthlyFees;
-        data["agreementPercentageFees"] = this.agreementPercentageFees;
+        data["paymentTrigger"] = this.paymentTrigger;
+        data["paymentCondition"] = this.paymentCondition;
         return data;
     }
 }
@@ -16325,14 +16510,11 @@ export class ClaimContractBasisDto implements IClaimContractBasisDto {
 export interface IClaimContractBasisDto {
     quotationId?: number | undefined;
     quotationReferenceNumber?: string | undefined;
-    quotationTotalAmount?: number | undefined;
+    projectBudget?: number | undefined;
     currencyCode?: string | undefined;
     paymentTermName?: string | undefined;
-    agreementId?: number | undefined;
-    agreementDate?: Date | undefined;
-    agreementAmount?: number | undefined;
-    agreementMonthlyFees?: number | undefined;
-    agreementPercentageFees?: number | undefined;
+    paymentTrigger?: QuotationPaymentTrigger;
+    paymentCondition?: string | undefined;
 }
 
 export class ClaimDetailsDto implements IClaimDetailsDto {
@@ -16558,6 +16740,9 @@ export class ClaimDto implements IClaimDto {
     dueDate?: Date | undefined;
     sentAt?: Date | undefined;
     status?: ClaimStatus;
+    projectNumber?: string | undefined;
+    projectTitle?: string | undefined;
+    clientName?: string | undefined;
 
     constructor(data?: IClaimDto) {
         if (data) {
@@ -16584,6 +16769,9 @@ export class ClaimDto implements IClaimDto {
             this.dueDate = _data["dueDate"] ? new Date(_data["dueDate"].toString()) : undefined as any;
             this.sentAt = _data["sentAt"] ? new Date(_data["sentAt"].toString()) : undefined as any;
             this.status = _data["status"];
+            this.projectNumber = _data["projectNumber"];
+            this.projectTitle = _data["projectTitle"];
+            this.clientName = _data["clientName"];
         }
     }
 
@@ -16610,6 +16798,9 @@ export class ClaimDto implements IClaimDto {
         data["dueDate"] = this.dueDate ? formatDate(this.dueDate) : undefined as any;
         data["sentAt"] = this.sentAt ? this.sentAt.toISOString() : undefined as any;
         data["status"] = this.status;
+        data["projectNumber"] = this.projectNumber;
+        data["projectTitle"] = this.projectTitle;
+        data["clientName"] = this.clientName;
         return data;
     }
 }
@@ -16629,6 +16820,9 @@ export interface IClaimDto {
     dueDate?: Date | undefined;
     sentAt?: Date | undefined;
     status?: ClaimStatus;
+    projectNumber?: string | undefined;
+    projectTitle?: string | undefined;
+    clientName?: string | undefined;
 }
 
 export class ClaimDtoResponse implements IClaimDtoResponse {
@@ -16685,6 +16879,74 @@ export interface IClaimDtoResponse {
     message?: string | undefined;
     errors?: string[] | undefined;
     data?: ClaimDto;
+}
+
+export class ClaimDueDateHistory implements IClaimDueDateHistory {
+    id?: number;
+    isDeleted?: boolean;
+    claimId?: number;
+    claim?: Claim;
+    oldDueDate?: Date | undefined;
+    newDueDate?: Date | undefined;
+    changedByUserId?: number;
+    changedByUser?: User;
+    changedAt?: Date;
+
+    constructor(data?: IClaimDueDateHistory) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.isDeleted = _data["isDeleted"];
+            this.claimId = _data["claimId"];
+            this.claim = _data["claim"] ? Claim.fromJS(_data["claim"]) : undefined as any;
+            this.oldDueDate = _data["oldDueDate"] ? new Date(_data["oldDueDate"].toString()) : undefined as any;
+            this.newDueDate = _data["newDueDate"] ? new Date(_data["newDueDate"].toString()) : undefined as any;
+            this.changedByUserId = _data["changedByUserId"];
+            this.changedByUser = _data["changedByUser"] ? User.fromJS(_data["changedByUser"]) : undefined as any;
+            this.changedAt = _data["changedAt"] ? new Date(_data["changedAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): ClaimDueDateHistory {
+        data = typeof data === 'object' ? data : {};
+        let result = new ClaimDueDateHistory();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["isDeleted"] = this.isDeleted;
+        data["claimId"] = this.claimId;
+        data["claim"] = this.claim ? this.claim.toJSON() : undefined as any;
+        data["oldDueDate"] = this.oldDueDate ? formatDate(this.oldDueDate) : undefined as any;
+        data["newDueDate"] = this.newDueDate ? formatDate(this.newDueDate) : undefined as any;
+        data["changedByUserId"] = this.changedByUserId;
+        data["changedByUser"] = this.changedByUser ? this.changedByUser.toJSON() : undefined as any;
+        data["changedAt"] = this.changedAt ? this.changedAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IClaimDueDateHistory {
+    id?: number;
+    isDeleted?: boolean;
+    claimId?: number;
+    claim?: Claim;
+    oldDueDate?: Date | undefined;
+    newDueDate?: Date | undefined;
+    changedByUserId?: number;
+    changedByUser?: User;
+    changedAt?: Date;
 }
 
 export class ClaimPagedResponse implements IClaimPagedResponse {
@@ -18057,7 +18319,7 @@ export class CreateClaimCommand implements ICreateClaimCommand {
     projectScopeStepId?: number | undefined;
     type?: ClaimType;
     amount?: number | undefined;
-    dueDate?: Date | undefined;
+    dueDate?: Date;
 
     constructor(data?: ICreateClaimCommand) {
         if (data) {
@@ -18104,7 +18366,7 @@ export interface ICreateClaimCommand {
     projectScopeStepId?: number | undefined;
     type?: ClaimType;
     amount?: number | undefined;
-    dueDate?: Date | undefined;
+    dueDate?: Date;
 }
 
 export class CreateClientCommand implements ICreateClientCommand {
@@ -18843,7 +19105,7 @@ export class CreateProjectCommand implements ICreateProjectCommand {
     quotationId?: number | undefined;
     landInformationId?: number | undefined;
     clientId?: number | undefined;
-    projectScopes?: ProjectScope[] | undefined;
+    projectScopes?: ProjectScopeDto[] | undefined;
     projectType?: ProjectType;
 
     constructor(data?: ICreateProjectCommand) {
@@ -18871,7 +19133,7 @@ export class CreateProjectCommand implements ICreateProjectCommand {
             if (Array.isArray(_data["projectScopes"])) {
                 this.projectScopes = [] as any;
                 for (let item of _data["projectScopes"])
-                    this.projectScopes!.push(ProjectScope.fromJS(item));
+                    this.projectScopes!.push(ProjectScopeDto.fromJS(item));
             }
             this.projectType = _data["projectType"];
         }
@@ -18919,7 +19181,7 @@ export interface ICreateProjectCommand {
     quotationId?: number | undefined;
     landInformationId?: number | undefined;
     clientId?: number | undefined;
-    projectScopes?: ProjectScope[] | undefined;
+    projectScopes?: ProjectScopeDto[] | undefined;
     projectType?: ProjectType;
 }
 
@@ -24627,7 +24889,7 @@ export class GetProjectDto implements IGetProjectDto {
     projectNumber?: string | undefined;
     startDate?: Date;
     endDate?: Date;
-    clinet?: string | undefined;
+    client?: string | undefined;
     budget?: number;
     contractValue?: number;
     receivedAmount?: number;
@@ -24666,7 +24928,7 @@ export class GetProjectDto implements IGetProjectDto {
             this.projectNumber = _data["projectNumber"];
             this.startDate = _data["startDate"] ? new Date(_data["startDate"].toString()) : undefined as any;
             this.endDate = _data["endDate"] ? new Date(_data["endDate"].toString()) : undefined as any;
-            this.clinet = _data["clinet"];
+            this.client = _data["client"];
             this.budget = _data["budget"];
             this.contractValue = _data["contractValue"];
             this.receivedAmount = _data["receivedAmount"];
@@ -24713,7 +24975,7 @@ export class GetProjectDto implements IGetProjectDto {
         data["projectNumber"] = this.projectNumber;
         data["startDate"] = this.startDate ? this.startDate.toISOString() : undefined as any;
         data["endDate"] = this.endDate ? this.endDate.toISOString() : undefined as any;
-        data["clinet"] = this.clinet;
+        data["client"] = this.client;
         data["budget"] = this.budget;
         data["contractValue"] = this.contractValue;
         data["receivedAmount"] = this.receivedAmount;
@@ -24753,7 +25015,7 @@ export interface IGetProjectDto {
     projectNumber?: string | undefined;
     startDate?: Date;
     endDate?: Date;
-    clinet?: string | undefined;
+    client?: string | undefined;
     budget?: number;
     contractValue?: number;
     receivedAmount?: number;
@@ -32730,9 +32992,11 @@ export class ProjectScopeStep implements IProjectScopeStep {
     name?: string | undefined;
     projectScopeId?: number;
     projectScope?: ProjectScope;
+    templateStepId?: number | undefined;
+    templateStep?: TemplateStep;
     displayOrder?: number;
-    dateFrom?: Date;
-    dateTo?: Date;
+    dateFrom?: Date | undefined;
+    dateTo?: Date | undefined;
     status?: ProjectScopeStepStatus;
     projectScopeStepTasks?: ProjectScopeStepTask[] | undefined;
 
@@ -32752,6 +33016,8 @@ export class ProjectScopeStep implements IProjectScopeStep {
             this.name = _data["name"];
             this.projectScopeId = _data["projectScopeId"];
             this.projectScope = _data["projectScope"] ? ProjectScope.fromJS(_data["projectScope"]) : undefined as any;
+            this.templateStepId = _data["templateStepId"];
+            this.templateStep = _data["templateStep"] ? TemplateStep.fromJS(_data["templateStep"]) : undefined as any;
             this.displayOrder = _data["displayOrder"];
             this.dateFrom = _data["dateFrom"] ? new Date(_data["dateFrom"].toString()) : undefined as any;
             this.dateTo = _data["dateTo"] ? new Date(_data["dateTo"].toString()) : undefined as any;
@@ -32778,6 +33044,8 @@ export class ProjectScopeStep implements IProjectScopeStep {
         data["name"] = this.name;
         data["projectScopeId"] = this.projectScopeId;
         data["projectScope"] = this.projectScope ? this.projectScope.toJSON() : undefined as any;
+        data["templateStepId"] = this.templateStepId;
+        data["templateStep"] = this.templateStep ? this.templateStep.toJSON() : undefined as any;
         data["displayOrder"] = this.displayOrder;
         data["dateFrom"] = this.dateFrom ? this.dateFrom.toISOString() : undefined as any;
         data["dateTo"] = this.dateTo ? this.dateTo.toISOString() : undefined as any;
@@ -32797,9 +33065,11 @@ export interface IProjectScopeStep {
     name?: string | undefined;
     projectScopeId?: number;
     projectScope?: ProjectScope;
+    templateStepId?: number | undefined;
+    templateStep?: TemplateStep;
     displayOrder?: number;
-    dateFrom?: Date;
-    dateTo?: Date;
+    dateFrom?: Date | undefined;
+    dateTo?: Date | undefined;
     status?: ProjectScopeStepStatus;
     projectScopeStepTasks?: ProjectScopeStepTask[] | undefined;
 }
@@ -32810,8 +33080,8 @@ export class ProjectScopeStepDto implements IProjectScopeStepDto {
     projectScopeId?: number;
     projectScope?: ProjectScopeDto;
     displayOrder?: number;
-    dateFrom?: Date;
-    dateTo?: Date;
+    dateFrom?: Date | undefined;
+    dateTo?: Date | undefined;
     status?: ProjectScopeStepStatus;
 
     constructor(data?: IProjectScopeStepDto) {
@@ -32863,8 +33133,8 @@ export interface IProjectScopeStepDto {
     projectScopeId?: number;
     projectScope?: ProjectScopeDto;
     displayOrder?: number;
-    dateFrom?: Date;
-    dateTo?: Date;
+    dateFrom?: Date | undefined;
+    dateTo?: Date | undefined;
     status?: ProjectScopeStepStatus;
 }
 
@@ -33136,6 +33406,7 @@ export enum ProjectScopeStepStatus {
     NotStarted = "notStarted",
     InProgress = "inProgress",
     Completed = "completed",
+    OnHold = "onHold",
 }
 
 export class ProjectScopeStepSubTask implements IProjectScopeStepSubTask {
@@ -33557,7 +33828,7 @@ export class ProjectScopeStepTask implements IProjectScopeStepTask {
     description?: string | undefined;
     assignTo?: number | undefined;
     startDate?: Date;
-    endDate?: Date;
+    endDate?: Date | undefined;
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
@@ -33663,7 +33934,7 @@ export interface IProjectScopeStepTask {
     description?: string | undefined;
     assignTo?: number | undefined;
     startDate?: Date;
-    endDate?: Date;
+    endDate?: Date | undefined;
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
@@ -33683,8 +33954,8 @@ export class ProjectScopeStepTaskDto implements IProjectScopeStepTaskDto {
     title?: string | undefined;
     description?: string | undefined;
     assignTo?: number | undefined;
-    startDate?: Date;
-    endDate?: Date;
+    startDate?: Date | undefined;
+    endDate?: Date | undefined;
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
@@ -33757,8 +34028,8 @@ export interface IProjectScopeStepTaskDto {
     title?: string | undefined;
     description?: string | undefined;
     assignTo?: number | undefined;
-    startDate?: Date;
-    endDate?: Date;
+    startDate?: Date | undefined;
+    endDate?: Date | undefined;
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
@@ -35831,6 +36102,7 @@ export interface IQuotation {
 
 export class QuotationDto implements IQuotationDto {
     id?: number;
+    projectId?: number | undefined;
     referenceNumber?: string | undefined;
     quotationDate?: Date;
     title?: string | undefined;
@@ -35862,6 +36134,7 @@ export class QuotationDto implements IQuotationDto {
     init(_data?: any) {
         if (_data) {
             this.id = _data["id"];
+            this.projectId = _data["projectId"];
             this.referenceNumber = _data["referenceNumber"];
             this.quotationDate = _data["quotationDate"] ? new Date(_data["quotationDate"].toString()) : undefined as any;
             this.title = _data["title"];
@@ -35909,6 +36182,7 @@ export class QuotationDto implements IQuotationDto {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["id"] = this.id;
+        data["projectId"] = this.projectId;
         data["referenceNumber"] = this.referenceNumber;
         data["quotationDate"] = this.quotationDate ? this.quotationDate.toISOString() : undefined as any;
         data["title"] = this.title;
@@ -35949,6 +36223,7 @@ export class QuotationDto implements IQuotationDto {
 
 export interface IQuotationDto {
     id?: number;
+    projectId?: number | undefined;
     referenceNumber?: string | undefined;
     quotationDate?: Date;
     title?: string | undefined;
@@ -36347,6 +36622,98 @@ export interface IQuotationFinancialDetailsDto {
     taxAmount?: number | undefined;
     totalAmount?: number | undefined;
     currencyCode?: string | undefined;
+}
+
+export class QuotationIdDto implements IQuotationIdDto {
+    id?: number;
+
+    constructor(data?: IQuotationIdDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+        }
+    }
+
+    static fromJS(data: any): QuotationIdDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new QuotationIdDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        return data;
+    }
+}
+
+export interface IQuotationIdDto {
+    id?: number;
+}
+
+export class QuotationIdDtoResponse implements IQuotationIdDtoResponse {
+    succeeded?: boolean;
+    message?: string | undefined;
+    errors?: string[] | undefined;
+    data?: QuotationIdDto;
+
+    constructor(data?: IQuotationIdDtoResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.succeeded = _data["succeeded"];
+            this.message = _data["message"];
+            if (Array.isArray(_data["errors"])) {
+                this.errors = [] as any;
+                for (let item of _data["errors"])
+                    this.errors!.push(item);
+            }
+            this.data = _data["data"] ? QuotationIdDto.fromJS(_data["data"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): QuotationIdDtoResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new QuotationIdDtoResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["succeeded"] = this.succeeded;
+        data["message"] = this.message;
+        if (Array.isArray(this.errors)) {
+            data["errors"] = [];
+            for (let item of this.errors)
+                data["errors"].push(item);
+        }
+        data["data"] = this.data ? this.data.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface IQuotationIdDtoResponse {
+    succeeded?: boolean;
+    message?: string | undefined;
+    errors?: string[] | undefined;
+    data?: QuotationIdDto;
 }
 
 export class QuotationLandInformation implements IQuotationLandInformation {
@@ -38249,8 +38616,8 @@ export class SaveProjectScopeStepCommand implements ISaveProjectScopeStepCommand
     name?: string | undefined;
     projectScopeId?: number;
     displayOrder?: number;
-    dateFrom?: Date;
-    dateTo?: Date;
+    dateFrom?: Date | undefined;
+    dateTo?: Date | undefined;
     status?: ProjectScopeStepStatus;
 
     constructor(data?: ISaveProjectScopeStepCommand) {
@@ -38299,8 +38666,8 @@ export interface ISaveProjectScopeStepCommand {
     name?: string | undefined;
     projectScopeId?: number;
     displayOrder?: number;
-    dateFrom?: Date;
-    dateTo?: Date;
+    dateFrom?: Date | undefined;
+    dateTo?: Date | undefined;
     status?: ProjectScopeStepStatus;
 }
 
@@ -38378,7 +38745,7 @@ export class SaveProjectScopeStepTaskCommand implements ISaveProjectScopeStepTas
     description?: string | undefined;
     assignTo?: number | undefined;
     startDate?: Date;
-    endDate?: Date;
+    endDate?: Date | undefined;
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
@@ -38452,7 +38819,7 @@ export interface ISaveProjectScopeStepTaskCommand {
     description?: string | undefined;
     assignTo?: number | undefined;
     startDate?: Date;
-    endDate?: Date;
+    endDate?: Date | undefined;
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
@@ -40794,6 +41161,70 @@ export interface ITaskType {
     projectScopeStepTasks?: ProjectScopeStepTask[] | undefined;
 }
 
+export class Template implements ITemplate {
+    id?: number;
+    title?: string | undefined;
+    templateSteps?: TemplateStep[] | undefined;
+    templateOfficeDuties?: TemplateOfficeDuty[] | undefined;
+
+    constructor(data?: ITemplate) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.title = _data["title"];
+            if (Array.isArray(_data["templateSteps"])) {
+                this.templateSteps = [] as any;
+                for (let item of _data["templateSteps"])
+                    this.templateSteps!.push(TemplateStep.fromJS(item));
+            }
+            if (Array.isArray(_data["templateOfficeDuties"])) {
+                this.templateOfficeDuties = [] as any;
+                for (let item of _data["templateOfficeDuties"])
+                    this.templateOfficeDuties!.push(TemplateOfficeDuty.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): Template {
+        data = typeof data === 'object' ? data : {};
+        let result = new Template();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["title"] = this.title;
+        if (Array.isArray(this.templateSteps)) {
+            data["templateSteps"] = [];
+            for (let item of this.templateSteps)
+                data["templateSteps"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.templateOfficeDuties)) {
+            data["templateOfficeDuties"] = [];
+            for (let item of this.templateOfficeDuties)
+                data["templateOfficeDuties"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface ITemplate {
+    id?: number;
+    title?: string | undefined;
+    templateSteps?: TemplateStep[] | undefined;
+    templateOfficeDuties?: TemplateOfficeDuty[] | undefined;
+}
+
 export class TemplateDto implements ITemplateDto {
     id?: number;
     title?: string | undefined;
@@ -40978,6 +41409,54 @@ export interface ITemplateDtoResponse {
     data?: TemplateDto;
 }
 
+export class TemplateOfficeDuty implements ITemplateOfficeDuty {
+    id?: number;
+    templateId?: number;
+    template?: Template;
+    duty?: string | undefined;
+
+    constructor(data?: ITemplateOfficeDuty) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.templateId = _data["templateId"];
+            this.template = _data["template"] ? Template.fromJS(_data["template"]) : undefined as any;
+            this.duty = _data["duty"];
+        }
+    }
+
+    static fromJS(data: any): TemplateOfficeDuty {
+        data = typeof data === 'object' ? data : {};
+        let result = new TemplateOfficeDuty();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["templateId"] = this.templateId;
+        data["template"] = this.template ? this.template.toJSON() : undefined as any;
+        data["duty"] = this.duty;
+        return data;
+    }
+}
+
+export interface ITemplateOfficeDuty {
+    id?: number;
+    templateId?: number;
+    template?: Template;
+    duty?: string | undefined;
+}
+
 export class TemplateOfficeDutyDto implements ITemplateOfficeDutyDto {
     id?: number | undefined;
     duty?: string | undefined;
@@ -41016,6 +41495,86 @@ export class TemplateOfficeDutyDto implements ITemplateOfficeDutyDto {
 export interface ITemplateOfficeDutyDto {
     id?: number | undefined;
     duty?: string | undefined;
+}
+
+export class TemplateStep implements ITemplateStep {
+    id?: number;
+    templateId?: number;
+    displayOrder?: number;
+    template?: Template;
+    name?: string | undefined;
+    type?: TemplateStepType;
+    claimPercentage?: number;
+    allowSubcontractors?: boolean;
+    hasAttachments?: boolean;
+    allowReconciliationFile?: boolean;
+    returnToStepId?: number | undefined;
+    returnToTemplateStep?: TemplateStep;
+
+    constructor(data?: ITemplateStep) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.templateId = _data["templateId"];
+            this.displayOrder = _data["displayOrder"];
+            this.template = _data["template"] ? Template.fromJS(_data["template"]) : undefined as any;
+            this.name = _data["name"];
+            this.type = _data["type"];
+            this.claimPercentage = _data["claimPercentage"];
+            this.allowSubcontractors = _data["allowSubcontractors"];
+            this.hasAttachments = _data["hasAttachments"];
+            this.allowReconciliationFile = _data["allowReconciliationFile"];
+            this.returnToStepId = _data["returnToStepId"];
+            this.returnToTemplateStep = _data["returnToTemplateStep"] ? TemplateStep.fromJS(_data["returnToTemplateStep"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): TemplateStep {
+        data = typeof data === 'object' ? data : {};
+        let result = new TemplateStep();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["templateId"] = this.templateId;
+        data["displayOrder"] = this.displayOrder;
+        data["template"] = this.template ? this.template.toJSON() : undefined as any;
+        data["name"] = this.name;
+        data["type"] = this.type;
+        data["claimPercentage"] = this.claimPercentage;
+        data["allowSubcontractors"] = this.allowSubcontractors;
+        data["hasAttachments"] = this.hasAttachments;
+        data["allowReconciliationFile"] = this.allowReconciliationFile;
+        data["returnToStepId"] = this.returnToStepId;
+        data["returnToTemplateStep"] = this.returnToTemplateStep ? this.returnToTemplateStep.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface ITemplateStep {
+    id?: number;
+    templateId?: number;
+    displayOrder?: number;
+    template?: Template;
+    name?: string | undefined;
+    type?: TemplateStepType;
+    claimPercentage?: number;
+    allowSubcontractors?: boolean;
+    hasAttachments?: boolean;
+    allowReconciliationFile?: boolean;
+    returnToStepId?: number | undefined;
+    returnToTemplateStep?: TemplateStep;
 }
 
 export class TemplateStepDto implements ITemplateStepDto {
@@ -42162,6 +42721,86 @@ export interface IUserRole {
     user?: User;
     roleId?: number;
     role?: Role;
+}
+
+export class ValidationProblemDetails implements IValidationProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IValidationProblemDetails) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+            if (_data["errors"]) {
+                this.errors = {} as any;
+                for (let key in _data["errors"]) {
+                    if (_data["errors"].hasOwnProperty(key))
+                        (this.errors as any)![key] = _data["errors"][key] !== undefined ? _data["errors"][key] : [];
+                }
+            }
+        }
+    }
+
+    static fromJS(data: any): ValidationProblemDetails {
+        data = typeof data === 'object' ? data : {};
+        let result = new ValidationProblemDetails();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        if (this.errors) {
+            data["errors"] = {};
+            for (let key in this.errors) {
+                if (this.errors.hasOwnProperty(key))
+                    (data["errors"] as any)[key] = (this.errors as any)[key];
+            }
+        }
+        return data;
+    }
+}
+
+export interface IValidationProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+    errors?: { [key: string]: string[]; } | undefined;
+
+    [key: string]: any;
 }
 
 export enum WirChecklistItemStatus {

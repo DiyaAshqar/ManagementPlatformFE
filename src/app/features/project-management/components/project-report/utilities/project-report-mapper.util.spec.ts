@@ -35,7 +35,7 @@ function baseProject(overrides: Partial<GetProjectDto> = {}): GetProjectDto {
     countInProgress: 3,
     countReview: 1,
     countCompleted: 4,
-    clinet: 'Client A',
+    client: 'Client A',
     agreementId: 10,
     ...overrides,
   } as unknown as GetProjectDto;

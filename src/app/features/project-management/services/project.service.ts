@@ -57,7 +57,7 @@ export class ProjectService {
       progress: this.calculateProgress(apiProject),
       budget: apiProject.budget || 0,
       spent: 0, // API doesn't provide spent amount
-      clientName: apiProject.clinet || '',
+      clientName: apiProject.client || '',
       projectManager: 'N/A', // API doesn't provide project manager
       agreementId: apiProject.agreementId, // Add agreementId mapping
       team: [],

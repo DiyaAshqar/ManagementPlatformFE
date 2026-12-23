@@ -10,14 +10,25 @@ export const ErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      handleError(error, req, router, messageService);
+      if (error.status === 400 && error.error instanceof Blob) {
+        // The generated clients ask for blobs, so the backend's message has to be read out first.
+        error.error.text().then(parseBody, () => null)
+          .then((body) => handleError(error, body, req, router, messageService));
+      } else {
+        handleError(error, error.error, req, router, messageService);
+      }
       return throwError(() => error);
     })
   );
 };
 
+function parseBody(text: string): { message?: string } | null {
+  try { return JSON.parse(text); } catch { return null; }
+}
+
 function handleError(
   error: HttpErrorResponse,
+  body: { message?: string } | null,
   req: any,
   router: Router,
   messageService: MessageService
@@ -31,7 +42,7 @@ function handleError(
     // Server-side error
     switch (error.status) {
       case 400:
-        errorMessage = error.error?.message || 'Bad Request';
+        errorMessage = body?.message || 'Bad Request';
         break;
       case 401:
         // Token lifecycle (refresh / logout) is owned by AuthInterceptor.

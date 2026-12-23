@@ -5,9 +5,10 @@ import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ClaimAdjustmentType, ClaimDetailsDto, ClaimDto } from '../../../../../nswag/api-client';
+import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { PdfService } from '../../../../shared/services/pdf.service';
 import { ClaimApiService } from '../../services/claim-api.service';
-import { AdjustmentForm, OfficeClaimDetailsComponent, adjustmentEffect, isNotFound, validateAdjustment } from './claim-details.component';
+import { AdjustmentForm, OfficeClaimDetailsComponent, adjustmentEffect, canCancelClaim, canSendClaim, isNotFound, validateAdjustment } from './claim-details.component';
 
 interface DetailsInternals {
   openAdjustment(): void;
@@ -20,6 +21,8 @@ interface DetailsInternals {
   saveDueDate(): void;
   dueDate(): Date | null | undefined;
   downloadPdf(): void;
+  send(): void;
+  cancelClaim(): Promise<void>;
   recordPayment(): void;
   onPaymentSaved(): void;
   payment(): unknown;
@@ -37,6 +40,16 @@ describe('claim adjustment rules', () => {
     expect(adjustmentEffect(ClaimAdjustmentType.ChangeOrder, 40)).toBe(40);
   });
 
+  it('sends a due or overdue claim once, and cancels one without payments', () => {
+    const claim = (data: object) => ClaimDetailsDto.fromJS(data);
+    expect(canSendClaim(claim({ status: 'due' }))).toBeTrue();
+    expect(canSendClaim(claim({ status: 'overdue', sentAt: '2026-12-22T00:00:00Z' }))).toBeFalse();
+    expect(canSendClaim(claim({ status: 'scheduled' }))).toBeFalse();
+    expect(canCancelClaim(claim({ status: 'scheduled', paidAmount: 0 }))).toBeTrue();
+    expect(canCancelClaim(claim({ status: 'overdue', paidAmount: 2 }))).toBeFalse();
+    expect(canCancelClaim(claim({ status: 'cancelled', paidAmount: 0 }))).toBeFalse();
+  });
+
   it('counts a 404 as a missing claim', () => {
     expect(isNotFound({ status: 404 })).toBeTrue();
     expect(isNotFound({ status: 500 })).toBeFalse();
@@ -46,6 +59,7 @@ describe('claim adjustment rules', () => {
 describe('OfficeClaimDetailsComponent', () => {
   let api: jasmine.SpyObj<ClaimApiService>;
   let pdf: jasmine.SpyObj<PdfService>;
+  let confirm: jasmine.SpyObj<ConfirmService>;
   let fixture: ComponentFixture<OfficeClaimDetailsComponent>;
   const page = () => fixture.componentInstance as unknown as DetailsInternals;
   const el = () => fixture.nativeElement as HTMLElement;
@@ -68,6 +82,7 @@ describe('OfficeClaimDetailsComponent', () => {
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id: '3' })) } },
         { provide: ClaimApiService, useValue: api },
         { provide: PdfService, useValue: pdf },
+        { provide: ConfirmService, useValue: confirm },
       ],
     });
     fixture = TestBed.createComponent(OfficeClaimDetailsComponent);
@@ -75,7 +90,8 @@ describe('OfficeClaimDetailsComponent', () => {
   }
 
   beforeEach(() => {
-    api = jasmine.createSpyObj<ClaimApiService>('ClaimApiService', ['get', 'addAdjustment', 'updateDueDate', 'pdf']);
+    api = jasmine.createSpyObj<ClaimApiService>('ClaimApiService', ['get', 'addAdjustment', 'updateDueDate', 'pdf', 'send', 'cancel']);
+    confirm = jasmine.createSpyObj<ConfirmService>('ConfirmService', ['irreversible']);
     pdf = jasmine.createSpyObj<PdfService>('PdfService', ['download', 'isBusy']);
     pdf.isBusy.and.returnValue(false);
   });
@@ -139,6 +155,28 @@ describe('OfficeClaimDetailsComponent', () => {
     page().onPaymentSaved();
     expect(page().payment()).toBeNull();
     expect(api.get.calls.count()).toBe(calls + 1);
+  });
+
+  it('marks a due claim as sent and reads it again', () => {
+    const due = ClaimDetailsDto.fromJS({ ...claim().toJSON(), status: 'due' });
+    open(of(due));
+    api.send.and.returnValue(of(ClaimDto.fromJS({ id: 3 })));
+    api.get.and.returnValue(of(ClaimDetailsDto.fromJS({ ...due.toJSON(), status: 'sent', sentAt: '2026-12-22T10:00:00Z' })));
+    (el().querySelector('[data-action="send-claim"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(api.send).toHaveBeenCalledOnceWith(3);
+    expect(el().querySelector('[data-action="send-claim"]')).toBeNull();
+  });
+
+  it('cancels a claim only after confirmation', async () => {
+    open();
+    api.cancel.and.returnValue(of(ClaimDto.fromJS({ id: 3 })));
+    confirm.irreversible.and.resolveTo(false);
+    await page().cancelClaim();
+    expect(api.cancel).not.toHaveBeenCalled();
+    confirm.irreversible.and.resolveTo(true);
+    await page().cancelClaim();
+    expect(api.cancel).toHaveBeenCalledOnceWith(3);
   });
 
   it('downloads the PDF under the claim number', () => {

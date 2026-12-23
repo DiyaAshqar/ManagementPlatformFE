@@ -28,7 +28,7 @@ import { EnumLabelPipe, injectEnumOptions } from '../../../../shared/pipes/enum-
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { readFieldErrors } from '../../../../shared/utils/api-response.util';
-import { realDate, TASK_PRIORITIES } from '../../pages/stage-board/stage-board';
+import { BOARD_COLUMNS, realDate, TASK_PRIORITIES } from '../../pages/stage-board/stage-board';
 import { toLocalDay, toUtcDay } from '../../pages/quote-form/quotation-draft';
 import { StageTaskApiService } from '../../services/stage-task-api.service';
 
@@ -148,7 +148,10 @@ export class StageTaskDialogComponent {
   readonly deleted = output<number>();
   readonly closed = output<void>();
 
-  protected readonly statusOptions = injectEnumOptions('projectScopeStepStatus');
+  private readonly allStatuses = injectEnumOptions('projectScopeStepStatus');
+  /** Only the statuses that have a board column. */
+  protected readonly statusOptions = computed(() =>
+    this.allStatuses().filter((option) => BOARD_COLUMNS.some((column) => column.status === option.value)));
   protected readonly subStatusOptions = injectEnumOptions('projectStatusSubTask');
   protected readonly responsibilityOptions = injectEnumOptions('responsibility');
   protected readonly engineeringOptions = injectEnumOptions('engineeringType');

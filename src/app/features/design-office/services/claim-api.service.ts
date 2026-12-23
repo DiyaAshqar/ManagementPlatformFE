@@ -78,6 +78,16 @@ export class ClaimApiService {
     return this.client.updateDueDate(claimId, new UpdateClaimDueDateCommand({ dueDate })).pipe(unwrap());
   }
 
+  /** Marks the claim as sent to the client. */
+  send(claimId: number): Observable<ClaimDto> {
+    return this.client.send(claimId).pipe(unwrap());
+  }
+
+  /** The backend refuses this once the claim has a payment. */
+  cancel(claimId: number): Observable<ClaimDto> {
+    return this.client.cancel(claimId).pipe(unwrap());
+  }
+
   pdf(claimId: number): Observable<FileResponse> {
     return this.client.getPdf(claimId);
   }

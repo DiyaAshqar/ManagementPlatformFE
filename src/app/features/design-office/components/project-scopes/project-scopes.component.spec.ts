@@ -13,6 +13,7 @@ interface ScopesInternals {
   scopeForm: { set(value: unknown): void; (): unknown };
   stepForm(): StepForm | null;
   errors(): Record<string, string[]>;
+  formStatusOptions(): { value: string }[];
   newScope(): void;
   patchScope(patch: object): void;
   saveScope(): void;
@@ -62,7 +63,7 @@ describe('ProjectScopesComponent', () => {
 
   beforeEach(() => {
     api = jasmine.createSpyObj<ProjectScopeApiService>('ProjectScopeApiService',
-      ['byProject', 'stepsOf', 'saveScope', 'deleteScope', 'saveStep', 'deleteStep']);
+      ['byProject', 'stepsOf', 'saveScope', 'deleteScope', 'saveStep', 'completeStep', 'deleteStep']);
     confirm = jasmine.createSpyObj<ConfirmService>('ConfirmService', ['irreversible', 'delete']);
     confirm.irreversible.and.resolveTo(true);
     confirm.delete.and.resolveTo(true);
@@ -177,11 +178,12 @@ describe('ProjectScopesComponent', () => {
   it('moves the current stage when a status changes, and puts it back if refused', () => {
     open([scope(1, [step(10, 1), step(11, 2)])]);
     const reply = new Subject<ProjectScopeStepDto>();
-    api.saveStep.and.returnValue(reply);
+    api.completeStep.and.returnValue(reply);
     page().changeStatus(step(10, 1), ProjectScopeStepStatus.Completed);
     fixture.detectChanges();
     expect(current()).toEqual([11]);
-    expect(api.saveStep.calls.mostRecent().args[0].toJSON()).toEqual(jasmine.objectContaining({ id: 10, status: 'completed' }));
+    expect(api.completeStep).toHaveBeenCalledOnceWith(10);
+    expect(api.saveStep).not.toHaveBeenCalled();
     // The header hears about the change too.
     expect(emitted.at(-1)?.[0].steps?.[0].status).toBe(ProjectScopeStepStatus.Completed);
 
@@ -189,6 +191,45 @@ describe('ProjectScopesComponent', () => {
     reply.error(new Error('refused'));
     fixture.detectChanges();
     expect(current()).toEqual([10]);
+  });
+
+  it('saves any other status with the stage itself', () => {
+    open([scope(1, [step(10, 1, 'completed')])]);
+    api.saveStep.and.returnValue(of(step(10, 1, 'inProgress')));
+    page().changeStatus(step(10, 1, 'completed'), ProjectScopeStepStatus.InProgress);
+    expect(api.saveStep.calls.mostRecent().args[0].toJSON()).toEqual(jasmine.objectContaining({ id: 10, status: 'inProgress' }));
+    expect(api.completeStep).not.toHaveBeenCalled();
+  });
+
+  it('completes a stage from the dialog after saving its details', () => {
+    open([scope(1, [step(10, 1, 'inProgress')])]);
+    api.saveStep.and.returnValue(of(step(10, 1, 'inProgress')));
+    api.completeStep.and.returnValue(of(step(10, 1, 'completed')));
+    api.stepsOf.and.returnValue(of([step(10, 1, 'completed')]));
+    page().editStep(step(10, 1, 'inProgress'));
+    page().patchStep({ name: 'Renamed', status: ProjectScopeStepStatus.Completed });
+    page().saveStep();
+    expect(api.saveStep.calls.mostRecent().args[0].toJSON()).toEqual(jasmine.objectContaining({ name: 'Renamed', status: 'inProgress' }));
+    expect(api.completeStep).toHaveBeenCalledOnceWith(10);
+    expect(page().stepForm()).toBeNull();
+  });
+
+  it('edits a completed stage without completing it again', () => {
+    open([scope(1, [step(10, 1, 'completed')])]);
+    api.saveStep.and.returnValue(of(step(10, 1, 'completed')));
+    api.stepsOf.and.returnValue(of([step(10, 1, 'completed')]));
+    page().editStep(step(10, 1, 'completed'));
+    page().saveStep();
+    expect(api.saveStep.calls.mostRecent().args[0].toJSON()).toEqual(jasmine.objectContaining({ status: 'completed' }));
+    expect(api.completeStep).not.toHaveBeenCalled();
+  });
+
+  it('offers completed only for a stage that exists', () => {
+    open([scope(1, [step(10, 1)])]);
+    page().newStep(scope(1, []));
+    expect(page().formStatusOptions().map((option) => option.value)).not.toContain('completed');
+    page().editStep(step(10, 1));
+    expect(page().formStatusOptions().map((option) => option.value)).toContain('completed');
   });
 
   it('deletes a stage after confirmation', async () => {

@@ -3266,6 +3266,10 @@
       "loadError": "تعذر تحميل المطالبة.",
       "downloadPdf": "تنزيل PDF",
       "changeDueDate": "تغيير تاريخ الاستحقاق",
+      "markSent": "تحديد كمُرسلة",
+      "cancelClaim": "إلغاء المطالبة",
+      "cancelConfirm": "نعم، ألغِها",
+      "cancelMessage": "إلغاء المطالبة {{number}}؟ لا يمكن التراجع عن ذلك.",
       "addAdjustment": "إضافة تعديل",
       "contactPerson": "الشخص المسؤول",
       "baseAmount": "المبلغ الأساسي",
@@ -3287,6 +3291,7 @@
         "claimCreated": "تم إنشاء المطالبة",
         "adjustmentCreated": "تمت إضافة تعديل",
         "dueDateChanged": "تم تغيير تاريخ الاستحقاق",
+        "claimDueDateChanged": "تم تغيير تاريخ الاستحقاق",
         "dueDateUpdated": "تم تغيير تاريخ الاستحقاق",
         "claimSent": "أُرسلت إلى العميل",
         "claimDue": "أصبحت مستحقة",
@@ -3355,7 +3360,8 @@
       "projectScopeStepStatus": {
         "notStarted": "لم تبدأ",
         "inProgress": "قيد التنفيذ",
-        "completed": "مكتملة"
+        "completed": "مكتملة",
+        "onHold": "معلّقة"
       },
       "projectStatusSubTask": {
         "completed": "مكتملة",

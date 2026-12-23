@@ -3270,6 +3270,10 @@
       "loadError": "Could not load the claim.",
       "downloadPdf": "Download PDF",
       "changeDueDate": "Change due date",
+      "markSent": "Mark as sent",
+      "cancelClaim": "Cancel claim",
+      "cancelConfirm": "Yes, cancel it",
+      "cancelMessage": "Cancel claim {{number}}? This cannot be undone.",
       "addAdjustment": "Add adjustment",
       "contactPerson": "Contact person",
       "baseAmount": "Base amount",
@@ -3291,6 +3295,7 @@
         "claimCreated": "Claim created",
         "adjustmentCreated": "Adjustment added",
         "dueDateChanged": "Due date changed",
+        "claimDueDateChanged": "Due date changed",
         "dueDateUpdated": "Due date changed",
         "claimSent": "Sent to the client",
         "claimDue": "Became due",
@@ -3359,7 +3364,8 @@
       "projectScopeStepStatus": {
         "notStarted": "Not started",
         "inProgress": "In progress",
-        "completed": "Completed"
+        "completed": "Completed",
+        "onHold": "On hold"
       },
       "projectStatusSubTask": {
         "completed": "Completed",

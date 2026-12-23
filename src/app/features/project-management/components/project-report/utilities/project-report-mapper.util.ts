@@ -331,7 +331,7 @@ export function buildProjectReportSnapshot(input: RawProjectReportInputs): Proje
     cover: {
       projectName: report?.project?.title || project.title || '',
       projectNumber: toMaybeString(project.projectNumber),
-      clientName: toMaybeString(report?.project?.clientName ?? project.clinet),
+      clientName: toMaybeString(report?.project?.clientName ?? project.client),
       location: [
         toMaybeString(agreement?.landInformationDto?.village),
         lookupName(lookups, LookupType.City, agreement?.agreementDto?.cityId),

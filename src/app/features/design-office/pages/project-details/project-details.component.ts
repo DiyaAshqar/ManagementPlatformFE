@@ -66,7 +66,7 @@ export class OfficeProjectDetailsComponent {
     const project = this.project();
     const id = project?.clientId;
     const client = (this.clients.value() ?? []).find((item) => item.id === id);
-    return project?.clinet?.trim() || client?.contactPerson?.trim() || (id ? `#${id}` : '—');
+    return project?.client?.trim() || client?.contactPerson?.trim() || (id ? `#${id}` : '—');
   });
 
   protected readonly position = computed(() => {
