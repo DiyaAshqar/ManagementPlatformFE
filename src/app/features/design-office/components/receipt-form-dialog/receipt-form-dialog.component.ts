@@ -14,6 +14,7 @@ import { catchError, finalize, map, of } from 'rxjs';
 import { ClaimDto, ClaimStatus, CreateReceiptCommand, LookupType, ReceiptDto } from '../../../../../nswag/api-client';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { readErrorMessage, readFieldErrors } from '../../../../shared/utils/api-response.util';
 import { toUtcDay } from '../../pages/quote-form/quotation-draft';
 import { ClaimApiService } from '../../services/claim-api.service';
@@ -110,38 +111,38 @@ export class ReceiptFormDialogComponent {
   protected readonly message = signal<string | null>(null);
   protected readonly saving = signal(false);
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
-  protected readonly clientOptions = computed<Option[]>(() => (this.clients.value() ?? [])
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  protected readonly clientOptions = computed<Option[]>(() => (resourceValue(this.clients) ?? [])
     .filter((client) => client.id)
     .map((client) => ({ value: client.id!, label: client.representerName?.trim() || client.contactPerson?.trim() || `#${client.id}` })));
 
-  private readonly projects = rxResource({ loader: () => this.projectsApi.list({ page: 1, size: 100 }).pipe(map((page) => page.items)) });
+  private readonly projects = rxResource({ stream: () => this.projectsApi.list({ page: 1, size: 100 }).pipe(map((page) => page.items)) });
   /** The chosen client's projects. */
   protected readonly projectOptions = computed<Option[]>(() => {
     const clientId = this.form().clientId;
-    return (this.projects.value() ?? [])
+    return (resourceValue(this.projects) ?? [])
       .filter((project) => project.id && (!clientId || project.clientId === clientId || project.id === this.form().projectId))
       .map((project) => ({ value: project.id!, label: [project.projectNumber, project.title].filter(Boolean).join(' · ') || `#${project.id}` }));
   });
 
-  private readonly methods = rxResource({ loader: () => this.lookups.get([LookupType.PaymentMethod]) });
-  protected readonly methodOptions = computed<Option[]>(() => (this.methods.value()?.[LookupType.PaymentMethod] ?? [])
+  private readonly methods = rxResource({ stream: () => this.lookups.get([LookupType.PaymentMethod]) });
+  protected readonly methodOptions = computed<Option[]>(() => (resourceValue(this.methods)?.[LookupType.PaymentMethod] ?? [])
     .filter((method) => method.id)
     .map((method) => ({ value: method.id!, label: method.name ?? `#${method.id}` })));
 
   private readonly claims = rxResource({
-    request: () => this.form().projectId,
-    loader: ({ request }) => request
-      ? this.claimsApi.list({ page: 1, size: 100, projectId: request }).pipe(map((result) => result.page.items), catchError(() => of([])))
+    params: () => this.form().projectId,
+    stream: ({ params }) => params
+      ? this.claimsApi.list({ page: 1, size: 100, projectId: params }).pipe(map((result) => result.page.items), catchError(() => of([])))
       : of([] as ClaimDto[]),
   });
   /** Open claims, plus the one given by the page whatever its status. */
-  protected readonly claimOptions = computed<Option[]>(() => (this.claims.value() ?? [])
+  protected readonly claimOptions = computed<Option[]>(() => (resourceValue(this.claims) ?? [])
     .filter((claim) => claim.id && (OPEN_CLAIM_STATUSES.includes(claim.status!) || claim.id === this.prefill().claimId))
     .map((claim) => ({ value: claim.id!, label: `${claim.number || '#' + claim.id} · ${claimRemaining(claim).toFixed(3)}` })));
   protected readonly loadingClaims = computed(() => this.claims.isLoading());
 
-  protected readonly selectedClaim = computed(() => (this.claims.value() ?? []).find((claim) => claim.id === this.form().claimId));
+  protected readonly selectedClaim = computed(() => (resourceValue(this.claims) ?? []).find((claim) => claim.id === this.form().claimId));
   protected readonly selectedRemaining = computed(() => claimRemaining(this.selectedClaim()));
   /** Paying more than the claim still needs is allowed, with a warning. */
   protected readonly overpaid = computed(() => {
@@ -164,7 +165,7 @@ export class ReceiptFormDialogComponent {
 
     // A project given without its client (project tab): the client comes from the project.
     effect(() => {
-      const projects = this.projects.value();
+      const projects = resourceValue(this.projects);
       untracked(() => {
         const form = this.form();
         if (!projects || form.clientId || !form.projectId) return;
@@ -181,7 +182,7 @@ export class ReceiptFormDialogComponent {
   protected patch(patch: Partial<ReceiptForm>): void {
     const next = { ...this.form(), ...patch };
     if ('clientId' in patch && patch.clientId !== this.form().clientId) {
-      const project = (this.projects.value() ?? []).find((item) => item.id === next.projectId);
+      const project = (resourceValue(this.projects) ?? []).find((item) => item.id === next.projectId);
       if (project && patch.clientId && project.clientId !== patch.clientId) {
         next.projectId = null;
         next.claimId = null;
@@ -189,11 +190,11 @@ export class ReceiptFormDialogComponent {
     }
     if ('projectId' in patch && patch.projectId !== this.form().projectId) {
       next.claimId = null;
-      const project = (this.projects.value() ?? []).find((item) => item.id === patch.projectId);
+      const project = (resourceValue(this.projects) ?? []).find((item) => item.id === patch.projectId);
       if (project?.clientId) next.clientId = project.clientId;
     }
     if (patch.claimId && next.amount == null) {
-      const claim = (this.claims.value() ?? []).find((item) => item.id === patch.claimId);
+      const claim = (resourceValue(this.claims) ?? []).find((item) => item.id === patch.claimId);
       if (claim) next.amount = claimRemaining(claim) || null;
     }
     this.form.set(next);

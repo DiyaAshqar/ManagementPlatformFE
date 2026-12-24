@@ -18,6 +18,7 @@ import { BUSINESS_ENUMS } from '../../../../shared/models/business-enums';
 import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { OfficeProjectApiService, ProjectListQuery, ProjectPosition, currentPosition } from '../../services/office-project-api.service';
 
 /** Everything the list shows, as kept in the URL query string. */
@@ -108,8 +109,8 @@ export class OfficeProjectsComponent {
   protected readonly pageSizes = PROJECT_PAGE_SIZES;
   protected readonly statusOptions = injectEnumOptions('projectStatus');
   protected readonly stepStatusOptions = injectEnumOptions('projectScopeStepStatus');
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
-  protected readonly clientOptions = computed(() => (this.clients.value() ?? [])
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  protected readonly clientOptions = computed(() => (resourceValue(this.clients) ?? [])
     .filter((client) => client.id != null)
     .map((client) => ({ label: client.contactPerson?.trim() || `#${client.id}`, value: client.id! })));
   private readonly clientNames = computed(() => new Map(this.clientOptions().map((option) => [option.value, option.label])));

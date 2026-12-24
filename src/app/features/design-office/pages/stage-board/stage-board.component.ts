@@ -25,6 +25,7 @@ import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { CreateClaimDialogComponent } from '../../components/create-claim-dialog/create-claim-dialog.component';
 import { StageTaskDialogComponent, TaskDialogInput } from '../../components/stage-task-dialog/stage-task-dialog.component';
@@ -67,10 +68,10 @@ export class OfficeStageBoardComponent {
   protected readonly creatingClaim = signal(false);
   private readonly router = inject(Router);
 
-  private readonly usersResource = rxResource({ loader: () => this.lookups.users() });
-  private readonly taskTypesResource = rxResource({ loader: () => this.lookups.get([LookupType.TaskType]) });
-  protected readonly users = computed(() => this.usersResource.value() ?? []);
-  protected readonly taskTypes = computed(() => this.taskTypesResource.value()?.[LookupType.TaskType] ?? []);
+  private readonly usersResource = rxResource({ stream: () => this.lookups.users() });
+  private readonly taskTypesResource = rxResource({ stream: () => this.lookups.get([LookupType.TaskType]) });
+  protected readonly users = computed(() => resourceValue(this.usersResource) ?? []);
+  protected readonly taskTypes = computed(() => resourceValue(this.taskTypesResource)?.[LookupType.TaskType] ?? []);
 
   protected readonly scopeName = computed(() => {
     const scopeId = this.stage()?.projectScopeId;

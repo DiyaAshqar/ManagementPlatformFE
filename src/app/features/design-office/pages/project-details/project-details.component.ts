@@ -17,6 +17,7 @@ import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { ClaimsListComponent } from '../../components/claims-list/claims-list.component';
 import { EditProjectDialogComponent } from '../../components/edit-project-dialog/edit-project-dialog.component';
@@ -61,13 +62,13 @@ export class OfficeProjectDetailsComponent {
   protected readonly teamBusy = signal(false);
   protected toAdd: number[] = [];
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
-  private readonly users = rxResource({ loader: () => this.lookups.users() });
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  private readonly users = rxResource({ stream: () => this.lookups.users() });
 
   protected readonly clientName = computed(() => {
     const project = this.project();
     const id = project?.clientId;
-    const client = (this.clients.value() ?? []).find((item) => item.id === id);
+    const client = (resourceValue(this.clients) ?? []).find((item) => item.id === id);
     return project?.client?.trim() || client?.contactPerson?.trim() || (id ? `#${id}` : '—');
   });
 
@@ -79,7 +80,7 @@ export class OfficeProjectDetailsComponent {
   /** Active users who are not on the team yet. */
   protected readonly userOptions = computed(() => {
     const onTeam = new Set(this.team().map((member) => member.userId));
-    return (this.users.value() ?? [])
+    return (resourceValue(this.users) ?? [])
       .filter((user) => user.id != null && user.isActive !== false && !onTeam.has(user.id))
       .map((user) => ({ label: user.fullName?.trim() || user.email || `#${user.id}`, value: user.id! }));
   });
@@ -147,7 +148,7 @@ export class OfficeProjectDetailsComponent {
     const ids = this.toAdd;
     if (!ids.length || this.teamBusy()) return;
     const before = this.team();
-    const users = new Map((this.users.value() ?? []).map((user) => [user.id, user]));
+    const users = new Map((resourceValue(this.users) ?? []).map((user) => [user.id, user]));
     this.team.set([...before, ...ids.map((userId) => new ProjectUserDto({
       userId,
       projectId: this.routeId,

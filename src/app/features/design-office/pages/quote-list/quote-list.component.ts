@@ -21,6 +21,7 @@ import { injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { QuotationApiService } from '../../services/quotation-api.service';
 
 /** Everything the list shows, as kept in the URL query string. */
@@ -131,8 +132,8 @@ export class OfficeQuoteListComponent {
 
   protected readonly pageSizes = QUOTE_PAGE_SIZES;
   protected readonly statusOptions = injectEnumOptions('quotationStatus');
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
-  protected readonly clientOptions = computed(() => (this.clients.value() ?? [])
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  protected readonly clientOptions = computed(() => (resourceValue(this.clients) ?? [])
     .filter((client) => client.id != null)
     .map((client) => ({ label: client.contactPerson?.trim() || `#${client.id}`, value: client.id! })));
   private readonly clientNames = computed(() => new Map(this.clientOptions().map((option) => [option.value, option.label])));

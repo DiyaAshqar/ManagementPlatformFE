@@ -23,7 +23,7 @@ export class OfficeTemplateListComponent {
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
 
-  protected readonly templates = rxResource({ loader: () => this.api.list() });
+  protected readonly templates = rxResource({ stream: () => this.api.list() });
   protected readonly skeletonRows = [1, 2, 3, 4];
 
   protected open(template: TemplateDto): void {

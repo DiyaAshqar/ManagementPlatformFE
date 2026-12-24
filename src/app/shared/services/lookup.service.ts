@@ -12,8 +12,8 @@ const CLIENTS = 'clients';
 /**
  * Dropdown sources, cached in memory until logout.
  *
- * In a component: `lookups = rxResource({ loader: () => this.lookupService.get([LookupType.Currency]) })`,
- * then `lookups.value()`, `lookups.isLoading()` and `<app-load-error (retry)="lookups.reload()" />`.
+ * In a component: `lookups = rxResource({ stream: () => this.lookupService.get([LookupType.Currency]) })`,
+ * then `resourceValue(this.lookups)`, `lookups.isLoading()` and `<app-load-error (retry)="lookups.reload()" />`.
  * Failed requests are never cached, so a retry always asks the server again.
  */
 @Injectable({ providedIn: 'root' })

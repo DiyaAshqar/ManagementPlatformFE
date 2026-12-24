@@ -18,6 +18,7 @@ import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { PdfService } from '../../../../shared/services/pdf.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { QuotationApiService } from '../../services/quotation-api.service';
@@ -76,10 +77,10 @@ export class OfficeQuoteDetailsComponent {
   protected readonly pendingStatus = signal<QuotationStatus | null>(null);
   protected note = '';
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
   protected readonly clientName = computed(() => {
     const id = this.quotation()?.clientId;
-    const client = (this.clients.value() ?? []).find((item) => item.id === id);
+    const client = (resourceValue(this.clients) ?? []).find((item) => item.id === id);
     return client?.contactPerson?.trim() || (id ? `#${id}` : '—');
   });
 
