@@ -6,7 +6,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { InvalidCredentialsError } from '../../../../core/auth/models/auth.models';
 import { AuthService } from '../../../../core/auth/services/auth.service';
@@ -15,7 +15,7 @@ import { ApiException } from '../../../../../nswag/api-client';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [NgTemplateOutlet, ReactiveFormsModule, TranslateModule],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, TranslatePipe],
   templateUrl: './login.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.component.scss'],

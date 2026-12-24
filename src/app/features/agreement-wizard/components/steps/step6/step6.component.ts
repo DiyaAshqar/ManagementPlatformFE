@@ -1,7 +1,7 @@
 
 import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -26,7 +26,7 @@ import { FullAgreementDto, LookupDto, MileStonesDto, QuantityBillDto, SixthStepD
     SelectModule,
     ProgressSpinnerModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     TableModule,
     TooltipModule,

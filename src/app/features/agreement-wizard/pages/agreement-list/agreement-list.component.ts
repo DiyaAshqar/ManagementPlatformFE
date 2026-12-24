@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { TableModule } from 'primeng/table';
@@ -22,7 +22,7 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     selector: 'app-agreement-list',
     standalone: true,
     imports: [
-    TranslateModule,
+    TranslatePipe,
     TableModule,
     ButtonModule,
     CardModule,

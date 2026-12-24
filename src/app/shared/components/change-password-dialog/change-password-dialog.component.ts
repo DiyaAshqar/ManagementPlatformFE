@@ -8,7 +8,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ButtonModule } from 'primeng/button';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -30,7 +30,7 @@ function passwordsMatchValidator(): ValidatorFn {
 @Component({
   selector: 'app-change-password-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, ButtonModule, PasswordModule, MessageModule],
+  imports: [ReactiveFormsModule, TranslatePipe, ButtonModule, PasswordModule, MessageModule],
   templateUrl: './change-password-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./change-password-dialog.component.scss'],

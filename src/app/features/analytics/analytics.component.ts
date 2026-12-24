@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { CardModule } from 'primeng/card';
@@ -23,7 +22,6 @@ interface AnalyticsMetric {
   standalone: true,
   imports: [
     FormsModule,
-    TranslateModule,
     CardModule,
     ButtonModule,
     DropdownModule,

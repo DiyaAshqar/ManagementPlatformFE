@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { ClaimDto, ClaimType, GetProjectDto, QuotationPaymentTermDto } from '../../../../../nswag/api-client';
@@ -62,8 +62,9 @@ describe('CreateClaimDialogComponent', () => {
       projectScopes: [{ id: 2, name: 'Design', steps: [{ id: 3, name: 'Concept', order: 1 }, { id: 5, name: 'Permit', order: 2 }] }],
     });
     TestBed.configureTestingModule({
-      imports: [CreateClaimDialogComponent, TranslateModule.forRoot()],
+      imports: [CreateClaimDialogComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         { provide: ClaimApiService, useValue: claims },
         { provide: OfficeProjectApiService, useValue: { get: () => of(project), list: () => of({ items: [] }) } },

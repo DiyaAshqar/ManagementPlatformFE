@@ -1,6 +1,6 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { ProjectStageClient } from '../../../../../../../nswag/api-client';
 import { AuthService } from '../../../../../../core/auth/services/auth.service';
@@ -10,8 +10,8 @@ describe('Payment claim cards', () => {
   for (const theme of ['light-theme', 'dark-theme']) {
     it(`uses the palette for all five type icons in ${theme}`, () => {
       TestBed.configureTestingModule({
-        imports: [PaymentClaimTabComponent, TranslateModule.forRoot()],
-        providers: [provideHttpClient(withXhr()), ProjectStageClient, { provide: AuthService, useValue: {} }],
+        imports: [PaymentClaimTabComponent],
+        providers: [provideTranslateService(), provideHttpClient(withXhr()), ProjectStageClient, { provide: AuthService, useValue: {} }],
       });
       const fixture = TestBed.createComponent(PaymentClaimTabComponent);
       const host: HTMLElement = fixture.nativeElement;

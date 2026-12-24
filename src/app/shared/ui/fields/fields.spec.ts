@@ -2,7 +2,7 @@ import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { TagModule } from 'primeng/tag';
 
@@ -60,7 +60,7 @@ describe('Shared form controls', () => {
   let overlay: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [FieldHarness, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [FieldHarness], providers: [provideTranslateService()] });
     fixture = TestBed.createComponent(FieldHarness);
     overlay = TestBed.inject(OverlayContainer).getContainerElement();
     fixture.detectChanges();

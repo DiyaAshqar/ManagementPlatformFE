@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 
 import { ProjectScopeDto, ProjectScopeStepDto, ProjectScopeStepStatus } from '../../../../../nswag/api-client';
@@ -46,8 +46,9 @@ describe('ProjectScopesComponent', () => {
   function open(scopes: ProjectScopeDto[]): void {
     api.byProject.and.returnValue(of(scopes));
     TestBed.configureTestingModule({
-      imports: [ProjectScopesComponent, TranslateModule.forRoot()],
+      imports: [ProjectScopesComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ProjectScopeApiService, useValue: api },
@@ -244,8 +245,8 @@ describe('ProjectScopesComponent', () => {
   it('shows a retry when the scopes fail to load', () => {
     api.byProject.and.returnValue(throwError(() => new Error('down')));
     TestBed.configureTestingModule({
-      imports: [ProjectScopesComponent, TranslateModule.forRoot()],
-      providers: [provideNoopAnimations(), provideRouter([]), { provide: ProjectScopeApiService, useValue: api }, { provide: ConfirmService, useValue: confirm }],
+      imports: [ProjectScopesComponent],
+      providers: [provideTranslateService(), provideNoopAnimations(), provideRouter([]), { provide: ProjectScopeApiService, useValue: api }, { provide: ConfirmService, useValue: confirm }],
     });
     fixture = TestBed.createComponent(ProjectScopesComponent);
     fixture.componentRef.setInput('projectId', 8);

@@ -9,7 +9,7 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TableLazyLoadEvent, TableModule } from 'primeng/table';
@@ -45,7 +45,7 @@ export interface ReportLazyEvent {
     NgStyle,
     NgTemplateOutlet,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     TableModule,
     TagModule,
     CheckboxModule,

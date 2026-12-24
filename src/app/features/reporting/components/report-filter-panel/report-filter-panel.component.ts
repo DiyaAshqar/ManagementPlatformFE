@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
@@ -43,7 +43,7 @@ interface DisplayOption {
     NgClass,
     NgTemplateOutlet,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     InputTextModule,
     DatePickerModule,

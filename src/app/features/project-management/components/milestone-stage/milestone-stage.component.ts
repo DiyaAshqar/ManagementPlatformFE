@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AccordionModule } from 'primeng/accordion';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TabsModule } from 'primeng/tabs';
@@ -24,7 +24,7 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
   selector: 'app-milestone-stage',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     AccordionModule,
     SkeletonModule,
     TabsModule,

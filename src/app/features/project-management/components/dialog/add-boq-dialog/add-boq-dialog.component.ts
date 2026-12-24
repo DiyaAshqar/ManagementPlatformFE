@@ -1,7 +1,7 @@
 
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -22,7 +22,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     standalone: true,
     imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     DialogModule,
     ButtonModule,
     InputTextModule,

@@ -2,7 +2,7 @@
 import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { buildClaimReport, ClaimReportSection } from './payment-claim-report.builder';
 import { PrintService } from '../../../../../../shared/services/print.service';
@@ -71,7 +71,7 @@ export interface EngineeringOfficeFee {
   selector: 'app-payment-claim-tab',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     DividerModule,
     TableModule,
@@ -369,7 +369,7 @@ export class PaymentClaimTabComponent implements OnInit {
   printClaim(): void {
     if (!this.canPrint()) return;
     const t    = (key: string) => this.translate.instant(key);
-    const lang = this.translate.currentLang || 'en';
+    const lang = this.translate.getCurrentLang() || 'en';
     const isRtl = lang === 'ar';
     const data = this.claimData();
     const sel  = this.selectedTypes();

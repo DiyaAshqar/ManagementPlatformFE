@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -26,7 +26,7 @@ import { ChangePasswordDialogComponent } from '../change-password-dialog/change-
   standalone: true,
   imports: [
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     AvatarModule,
     MenuModule,

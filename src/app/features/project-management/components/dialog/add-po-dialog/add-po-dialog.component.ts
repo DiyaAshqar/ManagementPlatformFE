@@ -1,7 +1,7 @@
 
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -21,7 +21,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     selector: 'app-add-po-dialog',
     standalone: true,
     imports: [
-    TranslateModule,
+    TranslatePipe,
     ReactiveFormsModule,
     DialogModule,
     ButtonModule,

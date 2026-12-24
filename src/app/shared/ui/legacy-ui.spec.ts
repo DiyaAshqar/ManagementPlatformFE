@@ -1,7 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -42,7 +42,7 @@ describe('Existing UI selectors', () => {
   let overlays: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [LegacyUiHarness, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [LegacyUiHarness], providers: [provideTranslateService()] });
     fixture = TestBed.createComponent(LegacyUiHarness);
     overlays = TestBed.inject(OverlayContainer).getContainerElement();
     fixture.detectChanges();

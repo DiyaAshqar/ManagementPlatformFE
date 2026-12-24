@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import {
@@ -49,8 +49,9 @@ describe('OfficeStageBoardComponent', () => {
     api.stage.and.returnValue(stage$);
     api.tasksOf.and.returnValue(of(tasks));
     TestBed.configureTestingModule({
-      imports: [OfficeStageBoardComponent, TranslateModule.forRoot()],
+      imports: [OfficeStageBoardComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id: '8', stageId: '3' })) } },

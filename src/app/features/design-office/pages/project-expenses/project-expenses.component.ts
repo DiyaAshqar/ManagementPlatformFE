@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -35,7 +35,7 @@ interface Row {
 @Component({
   selector: 'app-office-project-expenses',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, SelectModule, InputTextModule, InputNumberModule, CheckboxModule, TagModule, JodPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, ButtonModule, TableModule, SelectModule, InputTextModule, InputNumberModule, CheckboxModule, TagModule, JodPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './project-expenses.component.html',
 })

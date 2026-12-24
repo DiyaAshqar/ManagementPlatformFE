@@ -1,7 +1,7 @@
 
 import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -46,7 +46,7 @@ export enum VOStatus {
   selector: 'app-voucher-orders-tab',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     TableModule,
     ButtonModule,
     TooltipModule,

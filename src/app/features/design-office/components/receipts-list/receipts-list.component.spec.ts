@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { ClaimDto, ReceiptDto } from '../../../../../nswag/api-client';
@@ -39,8 +39,9 @@ describe('ReceiptsListComponent', () => {
   async function open(projectId: number | null, items = receipts, error = false): Promise<void> {
     api.list.and.returnValue(error ? throwError(() => new Error('down')) : of(items));
     TestBed.configureTestingModule({
-      imports: [ReceiptsListComponent, TranslateModule.forRoot()],
+      imports: [ReceiptsListComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(), provideRouter([]),
         { provide: ReceiptApiService, useValue: api },
         { provide: ConfirmService, useValue: confirm },

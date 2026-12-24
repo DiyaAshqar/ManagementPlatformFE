@@ -1,7 +1,7 @@
 
 import { Component, input, OnDestroy, OnInit, output, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
@@ -39,7 +39,7 @@ import {
     InputTextModule,
     CheckboxModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     TableModule,
     TooltipModule,

@@ -11,7 +11,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { MessageService } from 'primeng/api';
 import { CreateProjectVOCommand, IGetProjectVODto } from '../../../../../../nswag/api-client';
@@ -28,7 +28,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     InputTextModule,
     TextareaModule,
     SelectModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     CheckboxModule,
     DatePickerModule,

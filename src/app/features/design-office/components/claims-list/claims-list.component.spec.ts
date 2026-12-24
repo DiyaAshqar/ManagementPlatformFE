@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { ClaimDto, ClaimStatus, ClaimSummaryDto, ClientDto, GetProjectDto } from '../../../../../nswag/api-client';
@@ -44,8 +44,9 @@ describe('ClaimsListComponent', () => {
   function open(projectId: number | null, items = claims): void {
     api.list.and.returnValue(of({ page: { items, pageNumber: 1, pageSize: 10, totalRecords: items.length }, summary }));
     TestBed.configureTestingModule({
-      imports: [ClaimsListComponent, TranslateModule.forRoot()],
+      imports: [ClaimsListComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ClaimApiService, useValue: api },
@@ -97,8 +98,9 @@ describe('ClaimsListComponent', () => {
   it('shows a retry when the claims cannot load', () => {
     api.list.and.returnValue(throwError(() => new Error('down')));
     TestBed.configureTestingModule({
-      imports: [ClaimsListComponent, TranslateModule.forRoot()],
+      imports: [ClaimsListComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(), provideRouter([]),
         { provide: ClaimApiService, useValue: api },
         { provide: OfficeProjectApiService, useValue: { list: () => of({ items: [] }) } },

@@ -53,7 +53,7 @@ import { ReportSummaryComponent } from '../report-summary/report-summary.compone
 import { ReportLazyEvent, ReportTableComponent } from '../report-table/report-table.component';
 import { ToolbarExportFlags, ReportToolbarComponent } from '../report-toolbar/report-toolbar.component';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectModule } from 'primeng/select';
 
 /**
@@ -69,7 +69,7 @@ import { SelectModule } from 'primeng/select';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     SelectModule,
     ReportToolbarComponent,
     ReportFilterPanelComponent,

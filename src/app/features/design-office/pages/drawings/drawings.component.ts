@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
@@ -22,7 +22,7 @@ import { Discipline, Drawing, DrawingSet, RevisionReason } from '../../models/of
 @Component({
   selector: 'app-office-drawings',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, TagModule, DialogModule, InputTextModule, SelectModule, CheckboxModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, ButtonModule, TableModule, TagModule, DialogModule, InputTextModule, SelectModule, CheckboxModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './drawings.component.html',
 })

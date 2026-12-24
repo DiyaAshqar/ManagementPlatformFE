@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -28,7 +28,7 @@ interface Line {
 @Component({
   selector: 'app-office-client-statement',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, SelectModule, InputTextModule, JodPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, ButtonModule, TableModule, SelectModule, InputTextModule, JodPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './client-statement.component.html',
 })

@@ -11,7 +11,7 @@ import { Step5Component } from './steps/step5/step5.component';
 import { Step6Component } from './steps/step6/step6.component';
 import { Step7Component } from './steps/step7/step7.component';
 import { StepMilestonesComponent } from './steps/step-milestones/step-milestones.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { Permissions } from '../../../core/auth/models/auth.models';
 import { AuthService } from '../../../core/auth/services/auth.service';
@@ -24,7 +24,7 @@ import { HasPermissionDirective } from '../../../core/auth/directives/has-permis
     CommonModule,
     StepperModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     Step1Component,
     Step2Component,
     Step3Component,

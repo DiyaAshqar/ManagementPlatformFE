@@ -1,6 +1,6 @@
 
 import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { format } from 'date-fns';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { CreateTaskCommand, GetProjectTaskDto, StatusTask } from '../../../../../nswag/api-client';
@@ -14,7 +14,7 @@ import { TaskStatus as BoardTaskStatus, Column, SharedStageBoardComponent, WorkI
   selector: 'app-excavation-stage',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     SharedStageBoardComponent
 ],
   providers: [DialogService],

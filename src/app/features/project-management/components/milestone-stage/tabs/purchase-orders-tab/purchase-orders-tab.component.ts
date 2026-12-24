@@ -2,7 +2,7 @@
 import { Component, Input, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, takeUntil } from 'rxjs/operators';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -40,7 +40,7 @@ export enum POStatus {
   selector: 'app-purchase-orders-tab',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     TableModule,
     ButtonModule,
     TooltipModule,

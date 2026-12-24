@@ -2,14 +2,14 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-agreement-success',
   standalone: true,
   imports: [
     ButtonModule,
-    TranslateModule
+    TranslatePipe
 ],
   templateUrl: './agreement-success.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { ProjectClient, ReportClient } from '../../../../../../../nswag/api-client';
@@ -36,8 +36,9 @@ describe('Project Report language', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ProjectReportDemoPageComponent, TranslateModule.forRoot()],
+      imports: [ProjectReportDemoPageComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         { provide: LanguageService, useValue: language },
         { provide: AuthService, useValue: { hasPermission: () => false, hasAnyPermission: () => false, permissions: signal([]) } },
@@ -112,8 +113,9 @@ describe('Project Report sections and engineering fees', () => {
     canViewFinance = true;
     agreementPayment = { monthlyPayment: { percentageFees: 10 } };
     TestBed.configureTestingModule({
-      imports: [ProjectReportDemoPageComponent, TranslateModule.forRoot()],
+      imports: [ProjectReportDemoPageComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         { provide: LanguageService, useValue: { currentLanguage: signal('en'), isRTL: signal(false) } },
         { provide: AuthService, useValue: { hasPermission: () => canViewFinance, hasAnyPermission: () => canViewFinance, permissions: signal([]) } },

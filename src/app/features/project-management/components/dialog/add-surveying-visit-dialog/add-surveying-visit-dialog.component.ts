@@ -10,7 +10,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import {
   AttachmentType,
@@ -31,7 +31,7 @@ export enum VisitStatus {
   selector: 'app-add-surveying-visit-dialog',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     ReactiveFormsModule,
     DialogModule,
     ButtonModule,

@@ -1,7 +1,7 @@
 import { Component, OnInit, effect, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { filter } from 'rxjs/operators';
 
 // PrimeNG Imports
@@ -49,7 +49,7 @@ const EXPANDED_MODULES_KEY = 'sidebar_expanded_modules';
   imports: [
     CommonModule,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     AvatarModule,
     MenuModule,
