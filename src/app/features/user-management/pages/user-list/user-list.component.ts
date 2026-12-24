@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -23,7 +23,6 @@ import { UsersApiService } from '../../services/users-api.service';
   selector: 'app-user-list',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     ButtonModule,
@@ -33,8 +32,8 @@ import { UsersApiService } from '../../services/users-api.service';
     InputIconModule,
     SkeletonModule,
     TooltipModule,
-    TagModule,
-  ],
+    TagModule
+],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss'],
 })

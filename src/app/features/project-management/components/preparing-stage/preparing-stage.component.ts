@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { format } from 'date-fns';
 import { DialogService } from 'primeng/dynamicdialog';
@@ -12,9 +12,8 @@ import { Column, SharedStageBoardComponent, TaskStatus, WorkItem, WorkItemType }
   selector: 'app-preparing-stage',
   standalone: true,
   imports: [
-    CommonModule,
     SharedStageBoardComponent
-  ],
+],
   providers: [DialogService],
   templateUrl: './preparing-stage.component.html',
   styleUrls: ['./preparing-stage.component.scss']

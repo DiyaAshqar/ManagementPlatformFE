@@ -10,7 +10,7 @@
       <!-- Desktop Sidebar Toggle (>= 992px) -->
       <button pButton type="button" icon="pi pi-bars"
         class="p-button-text p-button-rounded desktop-toggle hidden lg:inline-flex" (click)="toggleSidebar()"
-        [attr.aria-label]="'TOGGLE_SIDEBAR' | translate"></button>
+      [attr.aria-label]="'TOGGLE_SIDEBAR' | translate"></button>
 
     </div>
 
@@ -26,9 +26,11 @@
         <button pButton type="button" icon="pi pi-bell" class="p-button-text p-button-rounded"
           (click)="showNotifications()" [attr.aria-label]="'NOTIFICATIONS' | translate">
         </button>
-        <span *ngIf="notificationsCount > 0" class="notification-badge">
-          {{ notificationsCount }}
-        </span>
+        @if (notificationsCount > 0) {
+          <span class="notification-badge">
+            {{ notificationsCount }}
+          </span>
+        }
       </div>
 
       <!-- Theme Toggle -->

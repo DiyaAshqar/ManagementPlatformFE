@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -22,15 +22,14 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     selector: 'app-agreement-list',
     standalone: true,
     imports: [
-        CommonModule,
-        TranslateModule,
-        TableModule,
-        ButtonModule,
-        CardModule,
-        InputTextModule,
-        TooltipModule,
-        HasPermissionDirective,
-    ],
+    TranslateModule,
+    TableModule,
+    ButtonModule,
+    CardModule,
+    InputTextModule,
+    TooltipModule,
+    HasPermissionDirective
+],
     templateUrl: './agreement-list.component.html',
     styleUrls: ['./agreement-list.component.scss']
 })

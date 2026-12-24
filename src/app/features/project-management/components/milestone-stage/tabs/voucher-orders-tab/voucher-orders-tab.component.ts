@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnInit, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -46,7 +46,6 @@ export enum VOStatus {
   selector: 'app-voucher-orders-tab',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     TableModule,
     ButtonModule,
@@ -58,7 +57,7 @@ export enum VOStatus {
     AddVoDialogComponent,
     HasPermissionDirective,
     AppNumberPipe
-  ],
+],
   providers: [ProjectVOClient, LookupClient],
   templateUrl: './voucher-orders-tab.component.html',
   styleUrls: ['./voucher-orders-tab.component.scss']

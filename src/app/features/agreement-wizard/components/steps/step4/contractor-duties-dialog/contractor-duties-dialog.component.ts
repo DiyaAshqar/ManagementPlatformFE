@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, input, OnDestroy, OnInit, output, signal, effect } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -32,7 +32,6 @@ import {
   selector: 'app-contractor-duties-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     DialogModule,
     SelectModule,
@@ -47,7 +46,7 @@ import {
     MaterialSelectComponent,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
   providers: [SupplierClient, ProjectMainContractorDutyClient],
   templateUrl: './contractor-duties-dialog.component.html'
 })

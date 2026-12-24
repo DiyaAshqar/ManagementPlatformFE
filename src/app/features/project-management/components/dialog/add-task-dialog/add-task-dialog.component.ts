@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -34,7 +34,6 @@ export interface AddTaskFormData {
   selector: 'app-add-task-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     InputTextModule,
@@ -43,8 +42,8 @@ export interface AddTaskFormData {
     ButtonModule,
     CalendarModule,
     DocumentsTableComponent,
-    NumberInputComponent,
-  ],
+    NumberInputComponent
+],
   templateUrl: './add-task-dialog.component.html',
   styleUrls: ['./add-task-dialog.component.scss']
 })

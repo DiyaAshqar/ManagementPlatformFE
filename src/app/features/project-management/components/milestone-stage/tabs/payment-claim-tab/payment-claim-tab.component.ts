@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
@@ -71,7 +71,6 @@ export interface EngineeringOfficeFee {
   selector: 'app-payment-claim-tab',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     ButtonModule,
     DividerModule,
@@ -80,8 +79,8 @@ export interface EngineeringOfficeFee {
     TooltipModule,
     ConfirmDialogModule,
     HasPermissionDirective,
-    AppNumberPipe,
-  ],
+    AppNumberPipe
+],
   providers: [
     ConfirmationService,
     ConstructorClient,

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -33,7 +33,6 @@ export interface MilestoneTaskFormData extends ICreateTaskCommand {
   selector: 'app-milestone-task-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     InputTextModule,
@@ -43,7 +42,7 @@ export interface MilestoneTaskFormData extends ICreateTaskCommand {
     DatePickerModule,
     DocumentsTableComponent,
     NumberInputComponent
-  ],
+],
   providers: [ConstructorClient, ProjectMainContractorClient, SupplierClient],
   templateUrl: './milestone-task-dialog.component.html',
   styleUrls: ['./milestone-task-dialog.component.scss']

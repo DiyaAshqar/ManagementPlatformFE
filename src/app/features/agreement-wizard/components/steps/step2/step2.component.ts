@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -24,7 +24,6 @@ import {
   selector: 'app-step2',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     SelectModule,
     ProgressSpinnerModule,
@@ -32,7 +31,7 @@ import {
     TranslateModule,
     FloatLabelModule,
     NumberInputComponent
-  ],
+],
   templateUrl: './step2.component.html',
   styleUrl: './step2.component.scss',
 })

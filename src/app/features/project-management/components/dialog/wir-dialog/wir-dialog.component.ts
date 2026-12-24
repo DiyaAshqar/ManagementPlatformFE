@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -50,7 +50,6 @@ export const WIR_ITEM_STATUS_SEVERITY: Record<WirChecklistItemStatus, 'success' 
   selector: 'app-wir-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     ButtonModule,
@@ -61,8 +60,8 @@ export const WIR_ITEM_STATUS_SEVERITY: Record<WirChecklistItemStatus, 'success' 
     SkeletonModule,
     TagModule,
     TextareaModule,
-    TooltipModule,
-  ],
+    TooltipModule
+],
   templateUrl: './wir-dialog.component.html',
   styleUrls: ['./wir-dialog.component.scss'],
 })

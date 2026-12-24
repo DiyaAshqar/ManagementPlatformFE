@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -25,7 +25,6 @@ import { ChangePasswordDialogComponent } from '../change-password-dialog/change-
   selector: 'app-top-nav',
   standalone: true,
   imports: [
-    CommonModule,
     RouterModule,
     TranslateModule,
     ButtonModule,
@@ -33,7 +32,7 @@ import { ChangePasswordDialogComponent } from '../change-password-dialog/change-
     MenuModule,
     BadgeModule,
     BreadcrumbComponent
-  ],
+],
   templateUrl: './top-nav.component.html',
   styleUrls: ['./top-nav.component.scss']
 })

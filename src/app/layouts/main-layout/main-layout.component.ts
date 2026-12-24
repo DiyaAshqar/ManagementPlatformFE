@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,13 +14,12 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   selector: 'app-main-layout',
   standalone: true,
   imports: [
-    CommonModule, 
-    RouterOutlet, 
+    RouterOutlet,
     TranslateModule,
     SidebarComponent,
     TopNavComponent,
     ConfirmDialogModule
-  ],
+],
   templateUrl: './main-layout.component.html',
   styleUrls: ['./main-layout.component.scss']
 })

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
 import { catchError, forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, takeUntil } from 'rxjs/operators';
@@ -40,7 +40,6 @@ export enum POStatus {
   selector: 'app-purchase-orders-tab',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     TableModule,
     ButtonModule,
@@ -52,7 +51,7 @@ export enum POStatus {
     AddPoDialogComponent,
     HasPermissionDirective,
     AppNumberPipe
-  ],
+],
   providers: [ProjectPOClient, LookupClient, SupplierClient],
   templateUrl: './purchase-orders-tab.component.html',
   styleUrls: ['./purchase-orders-tab.component.scss']

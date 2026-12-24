@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -23,7 +23,6 @@ import { NEW_ENTITY_ID, WirApiService } from '../../services/wir-api.service';
   selector: 'app-wir-checklist-management',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     ButtonModule,
@@ -34,8 +33,8 @@ import { NEW_ENTITY_ID, WirApiService } from '../../services/wir-api.service';
     InputTextModule,
     TableModule,
     TooltipModule,
-    HasPermissionDirective,
-  ],
+    HasPermissionDirective
+],
   templateUrl: './wir-checklist-management.component.html',
   styleUrls: ['./wir-checklist-management.component.scss'],
 })

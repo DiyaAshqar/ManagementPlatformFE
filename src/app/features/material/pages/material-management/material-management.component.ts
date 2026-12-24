@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -32,7 +32,6 @@ import {
   selector: 'app-material-management',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     TranslateModule,
@@ -48,7 +47,7 @@ import {
     TagModule,
     CardModule,
     DividerModule
-  ],
+],
   providers: [ConfirmationService],
   templateUrl: './material-management.component.html',
   styleUrls: ['./material-management.component.scss']

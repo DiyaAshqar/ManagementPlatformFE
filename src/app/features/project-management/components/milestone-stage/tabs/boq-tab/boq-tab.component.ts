@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
 import { catchError, forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, takeUntil } from 'rxjs/operators';
@@ -32,7 +32,6 @@ import { AppNumberPipe } from '../../../../../../shared/pipes/app-number.pipe';
   selector: 'app-boq-tab',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     TableModule,
     ButtonModule,
@@ -41,7 +40,7 @@ import { AppNumberPipe } from '../../../../../../shared/pipes/app-number.pipe';
     AddBoqDialogComponent,
     HasPermissionDirective,
     AppNumberPipe
-  ],
+],
   providers: [ProjectBOQClient, LookupClient, ConstructorClient, SupplierClient],
   templateUrl: './boq-tab.component.html',
   styleUrls: ['./boq-tab.component.scss']

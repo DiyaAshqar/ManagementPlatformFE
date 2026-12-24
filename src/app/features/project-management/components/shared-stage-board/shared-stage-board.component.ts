@@ -1,5 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { CommonModule } from '@angular/common';
+
 import { Component, effect, EventEmitter, inject, Input, OnInit, Output, signal, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { parseISO } from 'date-fns';
@@ -95,7 +95,6 @@ export interface Column {
   selector: 'app-shared-stage-board',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     DragDropModule,
     CardModule,
@@ -111,7 +110,7 @@ export interface Column {
     ChipModule,
     ProgressBarModule,
     ConfirmDialogModule
-  ],
+],
   templateUrl: './shared-stage-board.component.html',
   styleUrls: ['./shared-stage-board.component.scss'],
   providers: [ConfirmationService]

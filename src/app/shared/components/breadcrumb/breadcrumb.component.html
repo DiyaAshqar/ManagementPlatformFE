@@ -1,20 +1,31 @@
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <ol class="breadcrumb-list">
-    <li *ngFor="let item of items; let last = last" class="breadcrumb-item">
-      <a 
-        *ngIf="item.url && !last" 
-        [routerLink]="item.url"
-        class="breadcrumb-link">
-        <i *ngIf="item.icon" [class]="'pi ' + item.icon"></i>
-        <span>{{ item.label }}</span>
-      </a>
-      <span *ngIf="!item.url || last" class="breadcrumb-current">
-        <i *ngIf="item.icon" [class]="'pi ' + item.icon"></i>
-        <span>{{ item.label }}</span>
-      </span>
-      <i *ngIf="!last" class="pi breadcrumb-separator"
-        [ngClass]="languageService.isRightToLeft() ? 'pi-angle-left' : 'pi-angle-right'">
-      </i>
-    </li>
+    @for (item of items; track item; let last = $last) {
+      <li class="breadcrumb-item">
+        @if (item.url && !last) {
+          <a
+            [routerLink]="item.url"
+            class="breadcrumb-link">
+            @if (item.icon) {
+              <i [class]="'pi ' + item.icon"></i>
+            }
+            <span>{{ item.label }}</span>
+          </a>
+        }
+        @if (!item.url || last) {
+          <span class="breadcrumb-current">
+            @if (item.icon) {
+              <i [class]="'pi ' + item.icon"></i>
+            }
+            <span>{{ item.label }}</span>
+          </span>
+        }
+        @if (!last) {
+          <i class="pi breadcrumb-separator"
+            [ngClass]="languageService.isRightToLeft() ? 'pi-angle-left' : 'pi-angle-right'">
+          </i>
+        }
+      </li>
+    }
   </ol>
 </nav>

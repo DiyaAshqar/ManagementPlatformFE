@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -33,7 +33,6 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
   selector: 'app-project-detail',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     ButtonModule,
@@ -51,9 +50,8 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     StageKanbanComponent,
     TimeframeComponent,
     DocumentsStageComponent,
-    HasPermissionDirective,
-    // StagingBoardComponent
-  ],
+    HasPermissionDirective
+],
   templateUrl: './project-detail.component.html',
   styleUrls: ['./project-detail.component.scss']
 })

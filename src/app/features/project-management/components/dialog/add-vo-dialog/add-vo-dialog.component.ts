@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -22,20 +22,19 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     selector: 'app-add-vo-dialog',
     standalone: true,
     imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        DialogModule,
-        ButtonModule,
-        InputTextModule,
-        TextareaModule,
-        SelectModule,
-        TranslateModule,
-        FloatLabelModule,
-        CheckboxModule,
-        DatePickerModule,
-        NumberInputComponent,
-        AppNumberPipe
-    ],
+    ReactiveFormsModule,
+    DialogModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    SelectModule,
+    TranslateModule,
+    FloatLabelModule,
+    CheckboxModule,
+    DatePickerModule,
+    NumberInputComponent,
+    AppNumberPipe
+],
     templateUrl: './add-vo-dialog.component.html',
     styleUrls: ['./add-vo-dialog.component.scss']
 })

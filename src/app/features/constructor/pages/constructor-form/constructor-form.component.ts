@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -24,7 +24,6 @@ interface MainContractorType {
   selector: 'app-constructor-form',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     ButtonModule,
@@ -32,7 +31,7 @@ interface MainContractorType {
     DropdownModule,
     CardModule,
     SkeletonModule
-  ],
+],
   templateUrl: './constructor-form.component.html',
   styleUrls: ['./constructor-form.component.scss']
 })

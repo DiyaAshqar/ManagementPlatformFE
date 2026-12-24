@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -26,7 +26,6 @@ import {
   selector: 'app-step3',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     SelectModule,
     ProgressSpinnerModule,
@@ -38,7 +37,7 @@ import {
     TableModule,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
   templateUrl: './step3.component.html'
 })
 export class Step3Component implements OnInit, OnDestroy {

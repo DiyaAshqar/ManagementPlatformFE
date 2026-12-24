@@ -14,13 +14,13 @@
       <span class="contractor-total-label">{{ 'projectTabs.projectMainContractor.totalContractors' | translate }}: {{ contractorItems().length }}</span>
       <span class="contractor-value-label">{{ 'projectTabs.projectMainContractor.totalValue' | translate }}: {{ totalContractValue | appNumber }}</span>
     </div>
-      <p-button *appHasPermission="permissions.MainContractor.Manage"
-        [label]="'projectTabs.projectMainContractor.addContractor' | translate"
-        icon="pi pi-plus"
-        (onClick)="openAddDialog()"
-        severity="contrast"
-        [raised]="true">
-      </p-button>
+    <p-button *appHasPermission="permissions.MainContractor.Manage"
+      [label]="'projectTabs.projectMainContractor.addContractor' | translate"
+      icon="pi pi-plus"
+      (onClick)="openAddDialog()"
+      severity="contrast"
+      [raised]="true">
+    </p-button>
   </div>
 
   <!-- Table -->
@@ -60,7 +60,7 @@
         <td [attr.data-label]="'projectTabs.projectMainContractor.columnStartDate' | translate">{{ item.startDate | date:'yyyy-MM-dd' }}</td>
         <td [attr.data-label]="'projectTabs.projectMainContractor.columnEndDate' | translate">{{ item.endDate | date:'yyyy-MM-dd' }}</td>
         <td class="text-center contractor-actions-cell" [attr.data-label]="'common.actions' | translate">
-            <div *appHasPermission="permissions.MainContractor.Manage" class="contractor-actions">
+          <div *appHasPermission="permissions.MainContractor.Manage" class="contractor-actions">
             <p-button
               icon="pi pi-credit-card"
               [rounded]="true"
@@ -101,7 +101,7 @@
               tooltipPosition="top"
               (onClick)="confirmDelete(item)">
             </p-button>
-            </div>
+          </div>
         </td>
       </tr>
     </ng-template>
@@ -140,7 +140,7 @@
   </app-add-contractor-dialog>
 }
 
-<ng-container *ngIf="showContractorDutiesDialog()">
+@if (showContractorDutiesDialog()) {
   <app-contractor-duties-dialog *appHasPermission="permissions.MainContractor.Manage"
     [visible]="showContractorDutiesDialog()"
     [agreementId]="0"
@@ -153,7 +153,7 @@
     (contractorDutiesChanged)="onContractorDutiesChanged()"
     (contractorDutyData)="onContractorDutyDataReceived($event)">
   </app-contractor-duties-dialog>
-</ng-container>
+}
 
 <!-- ── Payments Dialog (Master-Detail) ───────────────────────────── -->
 <p-dialog

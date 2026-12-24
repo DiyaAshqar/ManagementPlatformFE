@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -24,7 +24,6 @@ import { NumberInputComponent } from '../../../../../shared/components/number-in
   selector: 'app-add-contractor-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     ReactiveFormsModule,
     DialogModule,
@@ -33,7 +32,7 @@ import { NumberInputComponent } from '../../../../../shared/components/number-in
     FloatLabelModule,
     CalendarModule,
     NumberInputComponent
-  ],
+],
   providers: [ConstructorClient],
   templateUrl: './add-contractor-dialog.component.html',
   styleUrls: ['./add-contractor-dialog.component.scss']

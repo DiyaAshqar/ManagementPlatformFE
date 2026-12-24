@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -31,7 +31,6 @@ export enum VisitStatus {
   selector: 'app-add-surveying-visit-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     TranslateModule,
     ReactiveFormsModule,
     DialogModule,
@@ -44,7 +43,7 @@ export enum VisitStatus {
     DocumentsTableComponent,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
   templateUrl: './add-surveying-visit-dialog.component.html',
   styleUrls: ['./add-surveying-visit-dialog.component.scss']
 })

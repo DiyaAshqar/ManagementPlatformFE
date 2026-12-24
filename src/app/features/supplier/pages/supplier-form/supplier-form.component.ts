@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,14 +18,13 @@ import { CreateSupplierCommand } from '../../../../../nswag/api-client';
   selector: 'app-supplier-form',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     ButtonModule,
     InputTextModule,
     CardModule,
     SkeletonModule
-  ],
+],
   templateUrl: './supplier-form.component.html',
   styleUrls: ['./supplier-form.component.scss']
 })

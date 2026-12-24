@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -21,19 +21,18 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     selector: 'app-add-boq-dialog',
     standalone: true,
     imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        TranslateModule,
-        DialogModule,
-        ButtonModule,
-        InputTextModule,
-        TextareaModule,
-        SelectModule,
-        FloatLabelModule,
-        MaterialSelectComponent,
-        NumberInputComponent,
-        AppNumberPipe
-    ],
+    ReactiveFormsModule,
+    TranslateModule,
+    DialogModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    SelectModule,
+    FloatLabelModule,
+    MaterialSelectComponent,
+    NumberInputComponent,
+    AppNumberPipe
+],
     templateUrl: './add-boq-dialog.component.html',
     styleUrls: ['./add-boq-dialog.component.scss']
 })

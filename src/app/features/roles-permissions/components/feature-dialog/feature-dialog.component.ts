@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -17,15 +17,14 @@ import { FeaturesApiService } from '../../services/features-api.service';
   selector: 'app-feature-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     ButtonModule,
     InputTextModule,
     TextareaModule,
     ToggleSwitchModule,
-    MessageModule,
-  ],
+    MessageModule
+],
   templateUrl: './feature-dialog.component.html',
   styleUrls: ['./feature-dialog.component.scss'],
 })

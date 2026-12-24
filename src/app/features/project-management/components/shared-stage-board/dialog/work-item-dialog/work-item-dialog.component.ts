@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -23,7 +23,6 @@ import { SubtaskDialogComponent } from '../subtask-dialog/subtask-dialog.compone
   selector: 'app-work-item-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     InputTextModule,
@@ -35,7 +34,7 @@ import { SubtaskDialogComponent } from '../subtask-dialog/subtask-dialog.compone
     TooltipModule,
     DatePickerModule,
     DocumentsTableComponent
-  ],
+],
   templateUrl: './work-item-dialog.component.html',
   styleUrls: ['./work-item-dialog.component.scss']
 })

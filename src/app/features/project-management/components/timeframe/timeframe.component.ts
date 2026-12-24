@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   AfterViewInit,
   Component,
@@ -67,7 +67,6 @@ interface DependencyLine {
   selector: 'app-timeframe',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     ButtonModule,
@@ -84,8 +83,8 @@ interface DependencyLine {
     TooltipModule,
     DatePickerModule,
     ChipModule,
-    DividerModule,
-  ],
+    DividerModule
+],
   templateUrl: './timeframe.component.html',
   styleUrl: './timeframe.component.scss',
 })

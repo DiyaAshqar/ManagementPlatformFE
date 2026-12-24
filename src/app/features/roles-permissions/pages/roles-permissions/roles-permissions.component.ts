@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -33,7 +33,6 @@ import { RolePermissionsApiService } from '../../services/role-permissions-api.s
   selector: 'app-roles-permissions',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     ButtonModule,
@@ -44,8 +43,8 @@ import { RolePermissionsApiService } from '../../services/role-permissions-api.s
     TabsModule,
     TagModule,
     TooltipModule,
-    HasPermissionDirective,
-  ],
+    HasPermissionDirective
+],
   templateUrl: './roles-permissions.component.html',
   styleUrls: ['./roles-permissions.component.scss'],
 })

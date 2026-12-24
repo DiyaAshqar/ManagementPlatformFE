@@ -28,7 +28,9 @@
             </p-select>
             <label for="mainContractorTypeId">{{ 'dialogs.contractor.contractorType' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('mainContractorTypeId')" class="p-error">{{ 'dialogs.contractor.contractorTypeRequired' | translate }}</small>
+          @if (isFieldInvalid('mainContractorTypeId')) {
+            <small class="p-error">{{ 'dialogs.contractor.contractorTypeRequired' | translate }}</small>
+          }
         </div>
       </div>
 
@@ -52,7 +54,9 @@
             </p-select>
             <label for="constructorId">{{ 'dialogs.contractor.contractor' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('constructorId')" class="p-error">{{ 'dialogs.contractor.contractorRequired' | translate }}</small>
+          @if (isFieldInvalid('constructorId')) {
+            <small class="p-error">{{ 'dialogs.contractor.contractorRequired' | translate }}</small>
+          }
         </div>
       </div>
 
@@ -73,7 +77,9 @@
             </p-select>
             <label for="classification">{{ 'dialogs.contractor.classification' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('classification')" class="p-error">{{ 'dialogs.contractor.classificationRequired' | translate }}</small>
+          @if (isFieldInvalid('classification')) {
+            <small class="p-error">{{ 'dialogs.contractor.classificationRequired' | translate }}</small>
+          }
         </div>
       </div>
 
@@ -88,7 +94,9 @@
             </app-number-input>
             <label for="amount">{{ 'dialogs.contractor.contractAmount' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('amount')" class="p-error">{{ 'dialogs.contractor.amountRequired' | translate }}</small>
+          @if (isFieldInvalid('amount')) {
+            <small class="p-error">{{ 'dialogs.contractor.amountRequired' | translate }}</small>
+          }
         </div>
       </div>
 
@@ -108,7 +116,9 @@
             </p-calendar>
             <label for="startDate">{{ 'dialogs.contractor.startDate' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('startDate')" class="p-error">{{ 'dialogs.contractor.startDateRequired' | translate }}</small>
+          @if (isFieldInvalid('startDate')) {
+            <small class="p-error">{{ 'dialogs.contractor.startDateRequired' | translate }}</small>
+          }
         </div>
       </div>
 
@@ -128,7 +138,9 @@
             </p-calendar>
             <label for="endDate">{{ 'dialogs.contractor.endDate' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('endDate')" class="p-error">{{ 'dialogs.contractor.endDateRequired' | translate }}</small>
+          @if (isFieldInvalid('endDate')) {
+            <small class="p-error">{{ 'dialogs.contractor.endDateRequired' | translate }}</small>
+          }
         </div>
       </div>
 

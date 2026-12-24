@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,7 +22,6 @@ import { FullAgreementDto, LookupDto, MileStonesDto, QuantityBillDto, SixthStepD
   selector: 'app-step6',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     SelectModule,
     ProgressSpinnerModule,
@@ -34,7 +33,7 @@ import { FullAgreementDto, LookupDto, MileStonesDto, QuantityBillDto, SixthStepD
     MaterialSelectComponent,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
   templateUrl: './step6.component.html'
 })
 export class Step6Component implements OnInit, OnDestroy {

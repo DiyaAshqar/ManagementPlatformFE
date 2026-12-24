@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, input, OnDestroy, OnInit, output, signal, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -29,15 +29,14 @@ interface Attachment {
   selector: 'app-step7',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     ButtonModule,
     ProgressSpinnerModule,
     InputTextModule,
     ProgressBarModule,
-    TooltipModule,
-  ],
+    TooltipModule
+],
   templateUrl: './step7.component.html',
   styleUrls: ['./step7.component.scss']
 })

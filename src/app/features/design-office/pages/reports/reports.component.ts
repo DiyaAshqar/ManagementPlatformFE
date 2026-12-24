@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -18,7 +18,7 @@ type GroupBy = 'month' | 'project' | 'client';
 @Component({
   selector: 'app-office-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, InputTextModule, JodPipe],
+  imports: [FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, InputTextModule, JodPipe],
   templateUrl: './reports.component.html',
 })
 export class OfficeReportsComponent {

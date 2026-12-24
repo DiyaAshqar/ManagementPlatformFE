@@ -16,13 +16,15 @@
       </ng-template>
 
       <div class="color-grid">
-        <div *ngFor="let color of colors" class="color-card">
-          <div class="color-swatch" [style.background]="'var(' + color.var + ')'"></div>
-          <div class="color-info">
-            <h4>{{ color.name }}</h4>
-            <code>{{ color.var }}</code>
+        @for (color of colors; track color) {
+          <div class="color-card">
+            <div class="color-swatch" [style.background]="'var(' + color.var + ')'"></div>
+            <div class="color-info">
+              <h4>{{ color.name }}</h4>
+              <code>{{ color.var }}</code>
+            </div>
           </div>
-        </div>
+        }
       </div>
 
       <!-- Gradient Demo -->
@@ -148,9 +150,9 @@
         <p class="large-text">Large paragraph text for important messages and descriptions.</p>
         <p>Regular paragraph text with good readability and proper spacing for content.</p>
         <p class="small-text">Small text for footnotes, captions, and secondary information.</p>
-        
+
         <p-divider></p-divider>
-        
+
         <h3 class="gradient-text">Gradient Text Effect</h3>
         <p>Add class <code>.gradient-text</code> to any heading for the Neuro Code signature look!</p>
       </div>
@@ -190,13 +192,15 @@
         <div class="surface-group">
           <h4>Surface Colors</h4>
           <div class="surface-grid">
-            <div *ngFor="let surface of surfaces" class="surface-item">
-              <div class="surface-box" [style.background]="'var(' + surface.var + ')'"></div>
-              <div class="surface-label">
-                <span>{{ surface.name }}</span>
-                <code>{{ surface.var }}</code>
+            @for (surface of surfaces; track surface) {
+              <div class="surface-item">
+                <div class="surface-box" [style.background]="'var(' + surface.var + ')'"></div>
+                <div class="surface-label">
+                  <span>{{ surface.name }}</span>
+                  <code>{{ surface.var }}</code>
+                </div>
               </div>
-            </div>
+            }
           </div>
         </div>
 
@@ -205,10 +209,12 @@
         <div class="text-group">
           <h4>Text Colors</h4>
           <div class="text-samples">
-            <div *ngFor="let text of textColors" class="text-sample">
-              <p [style.color]="'var(' + text.var + ')'">{{ text.name }} - Sample Text</p>
-              <code>{{ text.var }}</code>
-            </div>
+            @for (text of textColors; track text) {
+              <div class="text-sample">
+                <p [style.color]="'var(' + text.var + ')'">{{ text.name }} - Sample Text</p>
+                <code>{{ text.var }}</code>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -230,12 +236,12 @@
           <label for="username">Username</label>
           <input pInputText id="username" placeholder="Enter username" />
         </div>
-        
+
         <div class="form-group">
           <label for="email">Email</label>
           <input pInputText id="email" type="email" placeholder="Enter email" />
         </div>
-        
+
         <div class="form-group">
           <label for="disabled">Disabled Input</label>
           <input pInputText id="disabled" placeholder="Disabled field" [disabled]="true" />

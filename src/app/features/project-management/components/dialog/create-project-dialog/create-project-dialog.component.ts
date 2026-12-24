@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -25,7 +25,6 @@ import { forkJoin, Observable, of } from 'rxjs';
   selector: 'app-create-project-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     TranslateModule,
     DialogModule,
@@ -37,7 +36,7 @@ import { forkJoin, Observable, of } from 'rxjs';
     DatePickerModule,
     SelectModule,
     FloatLabelModule
-  ],
+],
   templateUrl: './create-project-dialog.component.html',
   styleUrls: ['./create-project-dialog.component.scss']
 })

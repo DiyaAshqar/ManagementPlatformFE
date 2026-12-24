@@ -1,3 +1,4 @@
+import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { DatePipe } from '@angular/common';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
@@ -34,6 +35,8 @@ export const appConfig: ApplicationConfig = {
       ])
     ),
     provideAnimationsAsync(),
+    // Keeps dialogs and dropdowns in the page's z-index order; in the browser top layer they would cover the toasts.
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     ConfirmationService,
     MessageService,
     DialogService,

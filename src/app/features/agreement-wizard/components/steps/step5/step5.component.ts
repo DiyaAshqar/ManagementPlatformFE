@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -21,7 +21,6 @@ import { LookupDto, SupplierServiceDto, FifthStepDto, FullAgreementDto } from '.
   selector: 'app-step5',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     SelectModule,
     ProgressSpinnerModule,
@@ -32,7 +31,7 @@ import { LookupDto, SupplierServiceDto, FifthStepDto, FullAgreementDto } from '.
     TableModule,
     TooltipModule,
     MaterialSelectComponent
-  ],
+],
   templateUrl: './step5.component.html'
 })
 export class Step5Component implements OnInit, OnDestroy {

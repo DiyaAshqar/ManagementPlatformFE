@@ -1,5 +1,5 @@
 import { Component, signal, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -26,14 +26,13 @@ export interface SubTaskFormData {
   selector: 'app-subtask-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     InputTextModule,
     SelectModule,
     ButtonModule,
     CalendarModule,
     TooltipModule
-  ],
+],
   templateUrl: './subtask-dialog.component.html',
   styleUrls: ['./subtask-dialog.component.scss']
 })

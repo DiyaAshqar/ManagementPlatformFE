@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -21,7 +21,6 @@ import { Supplier } from '../../../../../nswag/api-client';
   selector: 'app-supplier-list',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     ButtonModule,
@@ -30,8 +29,8 @@ import { Supplier } from '../../../../../nswag/api-client';
     IconFieldModule,
     InputIconModule,
     SkeletonModule,
-    TooltipModule,
-  ],
+    TooltipModule
+],
   templateUrl: './supplier-list.component.html',
   styleUrls: ['./supplier-list.component.scss']
 })

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,10 +8,9 @@ import { TranslateModule } from '@ngx-translate/core';
   selector: 'app-agreement-success',
   standalone: true,
   imports: [
-    CommonModule,
     ButtonModule,
     TranslateModule
-  ],
+],
   templateUrl: './agreement-success.component.html',
   styleUrls: ['./agreement-success.component.scss']
 })

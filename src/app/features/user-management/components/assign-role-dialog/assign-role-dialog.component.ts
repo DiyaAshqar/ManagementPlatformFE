@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -28,7 +28,7 @@ interface AssignedRole {
 @Component({
   selector: 'app-assign-role-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ButtonModule, SelectModule, MessageModule, TooltipModule],
+  imports: [FormsModule, TranslateModule, ButtonModule, SelectModule, MessageModule, TooltipModule],
   templateUrl: './assign-role-dialog.component.html',
   styleUrls: ['./assign-role-dialog.component.scss'],
 })

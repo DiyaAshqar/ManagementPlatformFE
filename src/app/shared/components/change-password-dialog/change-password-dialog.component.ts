@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -30,7 +30,7 @@ function passwordsMatchValidator(): ValidatorFn {
 @Component({
   selector: 'app-change-password-dialog',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, ButtonModule, PasswordModule, MessageModule],
+  imports: [ReactiveFormsModule, TranslateModule, ButtonModule, PasswordModule, MessageModule],
   templateUrl: './change-password-dialog.component.html',
   styleUrls: ['./change-password-dialog.component.scss'],
 })

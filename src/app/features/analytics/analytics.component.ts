@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -22,7 +22,6 @@ interface AnalyticsMetric {
   selector: 'app-analytics',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     TranslateModule,
     CardModule,
@@ -30,7 +29,7 @@ interface AnalyticsMetric {
     DropdownModule,
     TableModule,
     TagModule
-  ],
+],
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
