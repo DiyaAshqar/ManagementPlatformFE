@@ -1,5 +1,5 @@
 
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -95,6 +95,7 @@ export interface EngineeringOfficeFee {
     AgreementClient,
   ],
   templateUrl: './payment-claim-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./payment-claim-tab.component.scss'],
 })
 export class PaymentClaimTabComponent implements OnInit {

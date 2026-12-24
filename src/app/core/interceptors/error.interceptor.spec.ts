@@ -1,4 +1,4 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -22,7 +22,7 @@ describe('ErrorInterceptor', () => {
     messages = jasmine.createSpyObj<MessageService>('MessageService', ['add']);
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([ErrorInterceptor])), provideHttpClientTesting(), provideRouter([]),
+        provideHttpClient(withXhr(), withInterceptors([ErrorInterceptor])), provideHttpClientTesting(), provideRouter([]),
         { provide: MessageService, useValue: messages },
       ],
     });

@@ -1,5 +1,5 @@
 
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 
@@ -60,6 +60,7 @@ export enum VOStatus {
 ],
   providers: [ProjectVOClient, LookupClient],
   templateUrl: './voucher-orders-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./voucher-orders-tab.component.scss']
 })
 export class VoucherOrdersTabComponent implements OnInit {

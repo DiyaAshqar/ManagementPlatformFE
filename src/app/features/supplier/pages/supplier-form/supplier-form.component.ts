@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -26,6 +26,7 @@ import { CreateSupplierCommand } from '../../../../../nswag/api-client';
     SkeletonModule
 ],
   templateUrl: './supplier-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./supplier-form.component.scss']
 })
 export class SupplierFormComponent implements OnInit {

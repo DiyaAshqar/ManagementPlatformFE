@@ -11,6 +11,7 @@ import {
   inject,
   signal,
   ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -86,6 +87,7 @@ interface DependencyLine {
     DividerModule
 ],
   templateUrl: './timeframe.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './timeframe.component.scss',
 })
 export class TimeframeComponent implements OnInit, AfterViewInit {

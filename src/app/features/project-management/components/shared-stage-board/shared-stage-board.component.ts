@@ -1,6 +1,6 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 
-import { Component, effect, EventEmitter, inject, Input, OnInit, Output, signal, Signal } from '@angular/core';
+import { Component, effect, EventEmitter, inject, Input, OnInit, Output, signal, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { parseISO } from 'date-fns';
 import { ConfirmationService } from 'primeng/api';
@@ -113,6 +113,7 @@ export interface Column {
 ],
   templateUrl: './shared-stage-board.component.html',
   styleUrls: ['./shared-stage-board.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ConfirmationService]
 })
 export class SharedStageBoardComponent implements OnInit {

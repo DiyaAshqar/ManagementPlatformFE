@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -41,6 +41,7 @@ export function linkedClaimId(receipt: ReceiptDto): number | null {
     LoadErrorComponent, ReceiptFormDialogComponent, BusinessDatePipe, MoneyPipe,
   ],
   templateUrl: './receipts-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './receipts-list.component.scss',
 })
 export class ReceiptsListComponent {

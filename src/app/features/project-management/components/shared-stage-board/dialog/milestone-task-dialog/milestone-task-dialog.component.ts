@@ -1,5 +1,5 @@
 
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { format, parseISO } from 'date-fns';
@@ -45,6 +45,7 @@ export interface MilestoneTaskFormData extends ICreateTaskCommand {
 ],
   providers: [ConstructorClient, ProjectMainContractorClient, SupplierClient],
   templateUrl: './milestone-task-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./milestone-task-dialog.component.scss']
 })
 export class MilestoneTaskDialogComponent implements OnInit, OnDestroy {

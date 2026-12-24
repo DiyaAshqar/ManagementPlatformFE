@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -63,6 +63,7 @@ export const WIR_ITEM_STATUS_SEVERITY: Record<WirChecklistItemStatus, 'success' 
     TooltipModule
 ],
   templateUrl: './wir-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./wir-dialog.component.scss'],
 })
 export class WirDialogComponent implements OnChanges {

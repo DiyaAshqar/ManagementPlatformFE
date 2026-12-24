@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,6 +15,7 @@ import { UiTemplate } from '../template.directive';
 
 @Component({
   imports: [UiSelect, UiTemplate, UiDatePicker, UiFloatLabel, UiNumberField, UiTextarea, FormsModule, ReactiveFormsModule, TagModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <label for="vendor">Vendor</label>
     <p-select inputId="vendor" [formControl]="vendor" [options]="vendors" [group]="true"

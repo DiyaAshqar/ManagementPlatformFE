@@ -1,5 +1,5 @@
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -46,6 +46,7 @@ import { RolePermissionsApiService } from '../../services/role-permissions-api.s
     HasPermissionDirective
 ],
   templateUrl: './roles-permissions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./roles-permissions.component.scss'],
 })
 export class RolesPermissionsComponent implements OnInit {

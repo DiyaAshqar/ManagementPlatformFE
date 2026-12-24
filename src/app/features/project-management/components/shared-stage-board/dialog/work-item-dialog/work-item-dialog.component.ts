@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { format } from 'date-fns';
@@ -36,6 +36,7 @@ import { SubtaskDialogComponent } from '../subtask-dialog/subtask-dialog.compone
     DocumentsTableComponent
 ],
   templateUrl: './work-item-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-item-dialog.component.scss']
 })
 export class WorkItemDialogComponent implements OnInit {

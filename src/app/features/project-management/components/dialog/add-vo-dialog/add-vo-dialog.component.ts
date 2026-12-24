@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 // PrimeNG Imports
@@ -36,6 +36,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     AppNumberPipe
 ],
     templateUrl: './add-vo-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./add-vo-dialog.component.scss']
 })
 export class AddVoDialogComponent implements OnInit, OnChanges {

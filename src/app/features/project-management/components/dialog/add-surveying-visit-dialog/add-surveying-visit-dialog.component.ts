@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 // PrimeNG
@@ -45,6 +45,7 @@ export enum VisitStatus {
     AppNumberPipe
 ],
   templateUrl: './add-surveying-visit-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-surveying-visit-dialog.component.scss']
 })
 export class AddSurveyingVisitDialogComponent implements OnInit, OnChanges {

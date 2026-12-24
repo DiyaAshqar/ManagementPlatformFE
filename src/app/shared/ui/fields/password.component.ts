@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, booleanAttribute, computed, forwardRef, input, signal } from '@angular/core';
+import { Component, booleanAttribute, computed, forwardRef, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -8,6 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   imports: [NgClass, TranslatePipe],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiPassword), multi: true }],
   host: { class: 'ui-password-host', '[class.ui-control-filled]': '!!value()' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-password p-password" [ngClass]="styleClass()">
       <input class="ui-input p-inputtext ui-password-input p-password-input" [ngClass]="inputStyleClass()" [id]="inputId() ?? ''"

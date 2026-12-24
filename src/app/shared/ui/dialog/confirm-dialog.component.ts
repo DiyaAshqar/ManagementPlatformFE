@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, contentChildren, inject, input, signal } from '@angular/core';
+import { Component, booleanAttribute, contentChildren, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiButton } from '../button.component';
@@ -10,10 +10,11 @@ import { UiDialog } from './dialog.component';
 @Component({
   selector: 'p-confirmDialog, p-confirmdialog',
   imports: [UiDialog, UiTemplate, UiButton, NgClass, NgTemplateOutlet, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <p-dialog [visible]="!!request()" [style]="style()" [breakpoints]="breakpoints()" [modal]="true"
       [closable]="closable()" [draggable]="draggable()" [resizable]="false"
-      [header]="request()?.header" [showHeader]="!headless()"
+      [header]="$safeNavigationMigration(request()?.header)" [showHeader]="!headless()"
       [contentStyle]="headless() ? { padding: '0' } : undefined" (visibleChange)="closed($event)">
       @if (request(); as confirmation) {
         @if (headless(); as custom) {
@@ -32,13 +33,13 @@ import { UiDialog } from './dialog.component';
               <p-button [label]="confirmation.rejectButtonProps?.label ?? confirmation.rejectLabel ?? ('common.no' | translate)"
                 [severity]="confirmation.rejectButtonProps?.severity ?? 'secondary'"
                 [outlined]="confirmation.rejectButtonProps?.outlined ?? true" [styleClass]="confirmation.rejectButtonStyleClass"
-                [icon]="confirmation.rejectButtonProps?.icon" (onClick)="answer(false)" />
+                [icon]="$safeNavigationMigration(confirmation.rejectButtonProps?.icon)" (onClick)="answer(false)" />
             }
             @if (confirmation.acceptVisible !== false) {
               <p-button [label]="confirmation.acceptButtonProps?.label ?? confirmation.acceptLabel ?? ('common.yes' | translate)"
-                [severity]="confirmation.acceptButtonProps?.severity"
+                [severity]="$safeNavigationMigration(confirmation.acceptButtonProps?.severity)"
                 [outlined]="confirmation.acceptButtonProps?.outlined ?? false" [styleClass]="confirmation.acceptButtonStyleClass"
-                [icon]="confirmation.acceptButtonProps?.icon" (onClick)="answer(true)" />
+                [icon]="$safeNavigationMigration(confirmation.acceptButtonProps?.icon)" (onClick)="answer(true)" />
             }
           }
         </ng-template>

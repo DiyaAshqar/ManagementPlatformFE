@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -89,6 +89,7 @@ export function projectCommand(form: ProjectForm, saved: GetProjectDto): CreateP
   imports: [
     FormsModule, TranslatePipe, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, InputTextModule, SelectModule, TextareaModule,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './edit-project-dialog.component.html',
 })
 export class EditProjectDialogComponent {

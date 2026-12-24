@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -34,6 +34,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     AppNumberPipe
 ],
     templateUrl: './add-boq-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./add-boq-dialog.component.scss']
 })
 export class AddBoqDialogComponent implements OnInit, OnChanges {

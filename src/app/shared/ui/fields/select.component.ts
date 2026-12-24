@@ -2,6 +2,7 @@ import { NgStyle, NgTemplateOutlet } from '@angular/common';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import {
   Component, ElementRef, Injector, Input, afterNextRender, booleanAttribute, computed, contentChildren, forwardRef, inject, input, output, signal, viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -44,6 +45,7 @@ function field(item: unknown, path: string): unknown {
     '[attr.id]': 'null',
   },
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiSelect), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './select.component.html',
 })
 export class UiSelect implements ControlValueAccessor {

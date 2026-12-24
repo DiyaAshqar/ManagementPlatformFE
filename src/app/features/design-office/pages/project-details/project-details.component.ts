@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -36,6 +36,7 @@ export type ProjectTab = 'overview' | 'scopes' | 'claims' | 'receipts';
     LoadErrorComponent, ClaimsListComponent, EditProjectDialogComponent, ProjectScopesComponent, ReceiptsListComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './project-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-details.component.scss',
 })
 export class OfficeProjectDetailsComponent {

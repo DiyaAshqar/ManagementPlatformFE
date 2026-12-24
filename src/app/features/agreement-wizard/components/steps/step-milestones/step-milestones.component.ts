@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -36,6 +36,7 @@ import {
     DatePickerModule,
     NumberInputComponent
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step-milestones.component.html'
 })
 export class StepMilestonesComponent implements OnInit, OnDestroy {

@@ -1,9 +1,10 @@
-import { Component, effect, ElementRef, input, viewChild } from '@angular/core';
+import { Component, effect, ElementRef, input, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import Chart, { ChartData, ChartOptions, ChartType } from 'chart.js/auto';
 
 @Component({
   selector: 'p-chart',
   template: '<canvas #canvas></canvas>',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-chart' },
 })
 export class UiChart {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -65,6 +65,7 @@ export function claimListQuery(filters: ClaimListFilters, fixedProjectId: number
     FormsModule, RouterLink, TranslatePipe, ButtonModule, DatePickerModule, SelectModule, SkeletonModule, TableModule,
     LoadErrorComponent, StatusBadgeComponent, CreateClaimDialogComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './claims-list.component.html',
 })
 export class ClaimsListComponent {

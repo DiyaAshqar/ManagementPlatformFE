@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, inject } from '@angular/core';
+import { Component, signal, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
@@ -34,6 +34,7 @@ export interface SubTaskFormData {
     TooltipModule
 ],
   templateUrl: './subtask-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./subtask-dialog.component.scss']
 })
 export class SubtaskDialogComponent implements OnInit {

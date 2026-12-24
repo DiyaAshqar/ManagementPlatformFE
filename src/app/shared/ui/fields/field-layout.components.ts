@@ -1,8 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'p-floatlabel',
   template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-float-label p-floatlabel', '[class.ui-float-label-in]': 'variant() === "in"' },
 })
 export class UiFloatLabel {
@@ -12,6 +13,7 @@ export class UiFloatLabel {
 @Component({
   selector: 'p-iconfield',
   template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-icon-field p-iconfield', '[class.ui-icon-field-leading]': 'iconPosition() === "left"', '[class]': 'styleClass()' },
 })
 export class UiIconField {
@@ -22,6 +24,7 @@ export class UiIconField {
 @Component({
   selector: 'p-inputicon',
   template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-input-icon p-inputicon', '[class]': 'styleClass()' },
 })
 export class UiInputIcon {
@@ -31,6 +34,7 @@ export class UiInputIcon {
 @Component({
   selector: 'p-inputgroup',
   template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-input-group p-inputgroup' },
 })
 export class UiInputGroup {}

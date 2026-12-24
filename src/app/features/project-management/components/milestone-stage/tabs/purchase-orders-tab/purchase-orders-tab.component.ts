@@ -1,5 +1,5 @@
 
-import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -54,6 +54,7 @@ export enum POStatus {
 ],
   providers: [ProjectPOClient, LookupClient, SupplierClient],
   templateUrl: './purchase-orders-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./purchase-orders-tab.component.scss']
 })
 export class PurchaseOrdersTabComponent implements OnInit, OnDestroy {

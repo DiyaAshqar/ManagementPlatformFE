@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -32,6 +32,7 @@ import { Supplier } from '../../../../../nswag/api-client';
     TooltipModule
 ],
   templateUrl: './supplier-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./supplier-list.component.scss']
 })
 export class SupplierListComponent implements OnInit {

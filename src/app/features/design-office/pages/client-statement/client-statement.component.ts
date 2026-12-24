@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -29,6 +29,7 @@ interface Line {
   selector: 'app-office-client-statement',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, SelectModule, InputTextModule, JodPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './client-statement.component.html',
 })
 export class OfficeClientStatementComponent {

@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -26,6 +26,7 @@ import { FeaturesApiService } from '../../services/features-api.service';
     MessageModule
 ],
   templateUrl: './feature-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./feature-dialog.component.scss'],
 })
 export class FeatureDialogComponent implements OnInit {

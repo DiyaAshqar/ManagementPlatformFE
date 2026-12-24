@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Params, Router, RouterLink } from '@angular/router';
@@ -97,6 +97,7 @@ interface ProjectRow {
     FormsModule, RouterLink, TranslatePipe, ButtonModule, IconFieldModule, InputIconModule, InputTextModule, SelectModule,
     TableModule, LoadErrorComponent, StatusBadgeComponent, BusinessDatePipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './projects.component.html',
 })
 export class OfficeProjectsComponent {

@@ -1,5 +1,5 @@
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -35,6 +35,7 @@ import { UsersApiService } from '../../services/users-api.service';
     TagModule
 ],
   templateUrl: './user-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./user-list.component.scss'],
 })
 export class UserListComponent implements OnInit {

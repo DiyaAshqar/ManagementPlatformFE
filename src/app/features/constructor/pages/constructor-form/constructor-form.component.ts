@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -33,6 +33,7 @@ interface MainContractorType {
     SkeletonModule
 ],
   templateUrl: './constructor-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./constructor-form.component.scss']
 })
 export class ConstructorFormComponent implements OnInit {

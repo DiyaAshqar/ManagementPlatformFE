@@ -1,4 +1,4 @@
-import { Component, ElementRef, booleanAttribute, computed, forwardRef, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, booleanAttribute, computed, forwardRef, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 let nextCheckId = 0;
@@ -15,6 +15,7 @@ let nextCheckId = 0;
       </span>
     </span>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiCheck), multi: true }],
 })
 export class UiCheck implements ControlValueAccessor {

@@ -1,5 +1,5 @@
 
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -34,6 +34,7 @@ import { FullAgreementDto, LookupDto, MileStonesDto, QuantityBillDto, SixthStepD
     NumberInputComponent,
     AppNumberPipe
 ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step6.component.html'
 })
 export class Step6Component implements OnInit, OnDestroy {

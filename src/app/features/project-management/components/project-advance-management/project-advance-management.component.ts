@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, computed, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -69,6 +69,7 @@ const emptySummary = (): AdvanceSummaryDto => ({
     NumberInputComponent,
   ],
   templateUrl: './project-advance-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-advance-management.component.scss'],
 })
 export class ProjectAdvanceManagementComponent implements OnInit {

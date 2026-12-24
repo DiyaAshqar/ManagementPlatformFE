@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { Component, ElementRef, booleanAttribute, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'p-button, button[pButton]',
@@ -12,6 +12,7 @@ import { Component, ElementRef, booleanAttribute, computed, inject, input, outpu
     '[attr.type]': 'native ? type() : null',
     '(click)': 'handleClick($event)',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (native) {
       <ng-container *ngTemplateOutlet="content" />

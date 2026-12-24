@@ -1,5 +1,5 @@
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
@@ -36,6 +36,7 @@ import { NEW_ENTITY_ID, WirApiService } from '../../services/wir-api.service';
     HasPermissionDirective
 ],
   templateUrl: './wir-checklist-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./wir-checklist-management.component.scss'],
 })
 export class WirChecklistManagementComponent implements OnInit {

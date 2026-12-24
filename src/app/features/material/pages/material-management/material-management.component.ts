@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -50,6 +50,7 @@ import {
 ],
   providers: [ConfirmationService],
   templateUrl: './material-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./material-management.component.scss']
 })
 export class MaterialManagementComponent implements OnInit {

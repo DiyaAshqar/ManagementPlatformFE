@@ -1,6 +1,6 @@
 import { DIALOG_DATA, Dialog, DialogRef } from '@angular/cdk/dialog';
 import { NgComponentOutlet } from '@angular/common';
-import { Component, Injectable, Injector, Type, inject } from '@angular/core';
+import { Component, Injectable, Injector, Type, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 export class DynamicDialogConfig {
@@ -31,6 +31,7 @@ interface DialogContent {
 @Component({
   selector: 'ui-dynamic-dialog-content',
   imports: [NgComponentOutlet, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="ui-dialog-frame" [style.width]="dialog.config.width" [style.height]="dialog.config.height">
       <header class="ui-dialog-heading">

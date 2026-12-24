@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -44,6 +44,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     NumberInputComponent,
     AppNumberPipe
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step4.component.html'
 })
 export class Step4Component implements OnInit, OnDestroy {

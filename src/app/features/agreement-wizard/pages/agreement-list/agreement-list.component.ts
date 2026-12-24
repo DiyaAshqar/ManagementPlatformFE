@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -31,6 +31,7 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     HasPermissionDirective
 ],
     templateUrl: './agreement-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./agreement-list.component.scss']
 })
 export class AgreementListComponent {

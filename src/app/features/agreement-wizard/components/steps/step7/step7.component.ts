@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, input, OnDestroy, OnInit, output, signal, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, input, OnDestroy, OnInit, output, signal, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -38,6 +38,7 @@ interface Attachment {
     TooltipModule
 ],
   templateUrl: './step7.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./step7.component.scss']
 })
 export class Step7Component implements OnInit, OnDestroy {

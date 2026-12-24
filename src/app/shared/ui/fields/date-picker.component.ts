@@ -2,6 +2,7 @@ import { NgClass } from '@angular/common';
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
 import {
   Component, ElementRef, Input, booleanAttribute, computed, forwardRef, inject, input, output, signal, viewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -27,6 +28,7 @@ function calendarDay(date: Date): Date {
     '[class.ui-control-filled]': 'value() !== null',
     '[attr.id]': 'null',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './date-picker.component.html',
 })
 export class UiDatePicker implements ControlValueAccessor {

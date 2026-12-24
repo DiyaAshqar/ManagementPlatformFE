@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -85,6 +85,7 @@ export function canCancelClaim(claim: ClaimDetailsDto | null): boolean {
     SkeletonModule, TextareaModule, LoadErrorComponent, ReceiptFormDialogComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './claim-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './claim-details.component.scss',
 })
 export class OfficeClaimDetailsComponent {

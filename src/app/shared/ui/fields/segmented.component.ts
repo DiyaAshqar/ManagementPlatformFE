@@ -1,11 +1,12 @@
 import { NgClass } from '@angular/common';
-import { Component, booleanAttribute, forwardRef, input, signal } from '@angular/core';
+import { Component, booleanAttribute, forwardRef, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 @Component({
   selector: 'p-selectbutton',
   imports: [NgClass],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiSegmented), multi: true }],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-segmented p-selectbutton" [ngClass]="styleClass()" role="group">
       @for (item of options(); track $index) {

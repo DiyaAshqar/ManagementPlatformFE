@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -68,6 +68,7 @@ const sameName = (a?: string, b?: string) => !!a && !!b && a.trim().toLowerCase(
   selector: 'app-create-claim-dialog',
   standalone: true,
   imports: [FormsModule, TranslatePipe, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, SelectModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './create-claim-dialog.component.html',
 })
 export class CreateClaimDialogComponent {

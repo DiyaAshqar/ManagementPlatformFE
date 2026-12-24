@@ -45,8 +45,8 @@
     <div class="of-card" id="stage-header">
       <div class="of-kv">
         <div><div class="k">{{ 'office.stageBoard.scope' | translate }}</div><div class="v">{{ scopeName() || '—' }}</div></div>
-        <div><div class="k">{{ 'office.projectScopes.dateFrom' | translate }}</div><div class="v">{{ stage()?.dateFrom | businessDate }}</div></div>
-        <div><div class="k">{{ 'office.projectScopes.dateTo' | translate }}</div><div class="v">{{ stage()?.dateTo | businessDate }}</div></div>
+        <div><div class="k">{{ 'office.projectScopes.dateFrom' | translate }}</div><div class="v">{{ $safeNavigationMigration(stage()?.dateFrom) | businessDate }}</div></div>
+        <div><div class="k">{{ 'office.projectScopes.dateTo' | translate }}</div><div class="v">{{ $safeNavigationMigration(stage()?.dateTo) | businessDate }}</div></div>
         <div><div class="k">{{ 'office.stageBoard.taskCount' | translate }}</div><div class="v of-num">{{ tasks().length }}</div></div>
         <div>
           <div class="k">{{ 'office.stageBoard.totalCost' | translate }}</div>

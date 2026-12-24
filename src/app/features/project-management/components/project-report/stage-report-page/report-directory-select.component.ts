@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -11,6 +11,7 @@ import { ReportOption } from './report-options';
 @Component({
   selector: 'app-report-directory-select',
   imports: [FormsModule, TranslateModule, ButtonModule, SelectModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <label class="block text-sm font-semibold mb-2" [for]="selectId()">{{ labelKey() | translate }}</label>
     <p-select

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -36,6 +36,7 @@ interface Row {
   selector: 'app-office-project-expenses',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, SelectModule, InputTextModule, InputNumberModule, CheckboxModule, TagModule, JodPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './project-expenses.component.html',
 })
 export class OfficeProjectExpensesComponent {

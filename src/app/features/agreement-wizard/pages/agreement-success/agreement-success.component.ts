@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -12,6 +12,7 @@ import { TranslateModule } from '@ngx-translate/core';
     TranslateModule
 ],
   templateUrl: './agreement-success.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./agreement-success.component.scss']
 })
 export class AgreementSuccessComponent implements OnInit {

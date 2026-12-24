@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -23,6 +23,7 @@ import { Discipline, Drawing, DrawingSet, RevisionReason } from '../../models/of
   selector: 'app-office-drawings',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, TagModule, DialogModule, InputTextModule, SelectModule, CheckboxModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './drawings.component.html',
 })
 export class OfficeDrawingsComponent {

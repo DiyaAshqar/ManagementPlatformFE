@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { map, throwError } from 'rxjs';
 
 import { GetMainContractorReportQuery, ReportClient } from '../../../../../../nswag/api-client';
@@ -11,6 +11,7 @@ import { buildMainContractorsReportHtml } from './main-contractors-report.builde
 @Component({
   selector: 'app-main-contractors-report-page',
   imports: [ProjectStageReportPageComponent, ReportDirectorySelectComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-project-stage-report-page
       #reportPage

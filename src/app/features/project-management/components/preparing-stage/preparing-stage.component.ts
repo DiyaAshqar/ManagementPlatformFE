@@ -1,5 +1,5 @@
 
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { format } from 'date-fns';
 import { DialogService } from 'primeng/dynamicdialog';
 import { CreateTaskCommand, GetProjectTaskDto, StatusTask } from '../../../../../nswag/api-client';
@@ -16,6 +16,7 @@ import { Column, SharedStageBoardComponent, TaskStatus, WorkItem, WorkItemType }
 ],
   providers: [DialogService],
   templateUrl: './preparing-stage.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./preparing-stage.component.scss']
 })
 export class PreparingStageComponent implements OnInit {

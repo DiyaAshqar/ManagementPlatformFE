@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -132,6 +132,7 @@ export function taskCommand(form: TaskForm, stageId: number, now = new Date()): 
     SkeletonModule, TextareaModule, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './stage-task-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stage-task-dialog.component.scss',
 })
 export class StageTaskDialogComponent {

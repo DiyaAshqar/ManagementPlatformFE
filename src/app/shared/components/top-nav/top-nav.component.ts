@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -34,6 +34,7 @@ import { ChangePasswordDialogComponent } from '../change-password-dialog/change-
     BreadcrumbComponent
 ],
   templateUrl: './top-nav.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./top-nav.component.scss']
 })
 export class TopNavComponent implements OnInit {

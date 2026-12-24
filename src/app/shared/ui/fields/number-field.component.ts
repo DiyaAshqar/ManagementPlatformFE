@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, booleanAttribute, computed, forwardRef, input, output, signal } from '@angular/core';
+import { Component, booleanAttribute, computed, forwardRef, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -14,6 +14,7 @@ const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
     class: 'ui-number-host',
     '[class.ui-control-filled]': 'value() !== null',
   },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-number-field p-inputnumber" [class]="styleClass()">
       <input class="ui-input p-inputtext ui-number-input p-inputnumber-input" [ngClass]="inputStyleClass()" type="text" role="spinbutton"

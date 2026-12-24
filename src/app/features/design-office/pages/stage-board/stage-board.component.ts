@@ -1,5 +1,5 @@
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -42,6 +42,7 @@ import { BOARD_COLUMNS, BoardColumn, groupTasks, moveCommand, neighbourStatus, t
     TooltipModule, CreateClaimDialogComponent, LoadErrorComponent, StatusBadgeComponent, StageTaskDialogComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './stage-board.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stage-board.component.scss',
 })
 export class OfficeStageBoardComponent {

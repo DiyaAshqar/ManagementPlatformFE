@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -23,6 +23,7 @@ import { AuthApiService } from '../../../../core/auth/services/auth-api.service'
     MessageModule
 ],
   templateUrl: './create-user-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./create-user-dialog.component.scss'],
 })
 export class CreateUserDialogComponent {

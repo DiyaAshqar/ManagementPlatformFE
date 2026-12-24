@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -64,6 +64,7 @@ import { AppNumberPipe } from '../../../../../../shared/pipes/app-number.pipe';
     LookupClient
   ],
   templateUrl: './project-main-contractor-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-main-contractor-tab.component.scss'
 })
 export class ProjectMainContractorTabComponent implements OnInit {

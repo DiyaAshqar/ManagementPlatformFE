@@ -1,5 +1,5 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
@@ -11,6 +11,7 @@ import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 
 @Component({
   imports: [TableModule, DialogModule, ButtonModule, ConfirmDialogModule, MenuModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <p-table [value]="rows" [lazy]="true" [rows]="2" [totalRecords]="totalRecords" [paginator]="true"
       [rowsPerPageOptions]="[2, 4]"

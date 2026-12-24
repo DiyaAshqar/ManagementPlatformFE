@@ -49,7 +49,7 @@
         (click)="profileMenu.toggle($event)" [attr.aria-label]="'USER_MENU' | translate"
         aria-haspopup="menu" [attr.aria-expanded]="profileMenu.open()">
         <p-avatar
-          [image]="authService.currentUser()?.avatarUrl"
+          [image]="$safeNavigationMigration(authService.currentUser()?.avatarUrl)"
           [label]="!authService.currentUser()?.avatarUrl ? userInitials() : undefined"
           icon="pi pi-user"
           shape="circle"

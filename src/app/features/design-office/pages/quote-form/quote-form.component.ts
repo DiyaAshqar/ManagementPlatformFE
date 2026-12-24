@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -65,6 +65,7 @@ const LIST_URL = '/office/quotes';
     MoneyPipe,
   ],
   templateUrl: './quote-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './quote-form.component.scss',
 })
 export class OfficeQuoteFormComponent {

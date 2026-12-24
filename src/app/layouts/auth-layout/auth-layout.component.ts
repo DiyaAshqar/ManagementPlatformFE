@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -10,6 +10,7 @@ import { ThemeService } from '../../core/services/theme.service';
   standalone: true,
   imports: [RouterOutlet, TranslateModule],
   templateUrl: './auth-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './auth-layout.component.scss'
 })
 export class AuthLayoutComponent {

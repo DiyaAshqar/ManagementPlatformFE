@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Input, OnChanges, OnInit, SimpleChanges, ViewChild, signal } from '@angular/core';
+import { Component, inject, Input, OnChanges, OnInit, SimpleChanges, ViewChild, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -53,6 +53,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
   ],
   providers: [ProjectMainContractorPaymentClient, LookupClient],
   templateUrl: './project-main-contractor-payments.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-main-contractor-payments.component.scss'
 })
 export class ProjectMainContractorPaymentsComponent implements OnInit, OnChanges {

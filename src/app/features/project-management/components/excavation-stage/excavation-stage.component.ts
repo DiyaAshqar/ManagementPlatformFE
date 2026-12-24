@@ -1,5 +1,5 @@
 
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { format } from 'date-fns';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -19,6 +19,7 @@ import { TaskStatus as BoardTaskStatus, Column, SharedStageBoardComponent, WorkI
 ],
   providers: [DialogService],
   templateUrl: './excavation-stage.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./excavation-stage.component.scss']
 })
 export class ExcavationStageComponent implements OnInit {

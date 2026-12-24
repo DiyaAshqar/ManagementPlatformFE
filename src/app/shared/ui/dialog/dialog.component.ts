@@ -3,7 +3,7 @@ import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { Overlay } from '@angular/cdk/overlay';
 import { CdkScrollable, ViewportRuler } from '@angular/cdk/scrolling';
 import { NgStyle, NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, ElementRef, TemplateRef, booleanAttribute, computed, contentChildren, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, TemplateRef, booleanAttribute, computed, contentChildren, effect, inject, input, output, signal, untracked, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
@@ -14,6 +14,7 @@ let nextDialogId = 0;
 @Component({
   selector: 'p-dialog, p-drawer',
   imports: [NgStyle, NgTemplateOutlet, CdkDrag, CdkDragHandle, CdkScrollable, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './dialog.component.html',
 })
 export class UiDialog {

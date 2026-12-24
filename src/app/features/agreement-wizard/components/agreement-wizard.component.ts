@@ -1,4 +1,4 @@
-import { Component, signal, computed, OnInit, inject } from '@angular/core';
+import { Component, signal, computed, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StepperModule } from 'primeng/stepper';
@@ -36,6 +36,7 @@ import { HasPermissionDirective } from '../../../core/auth/directives/has-permis
     HasPermissionDirective
   ],
   templateUrl: './agreement-wizard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./agreement-wizard.component.scss']
 })
 export class AgreementWizardComponent implements OnInit {

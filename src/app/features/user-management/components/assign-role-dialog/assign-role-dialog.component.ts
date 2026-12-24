@@ -1,5 +1,5 @@
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
@@ -30,6 +30,7 @@ interface AssignedRole {
   standalone: true,
   imports: [FormsModule, TranslateModule, ButtonModule, SelectModule, MessageModule, TooltipModule],
   templateUrl: './assign-role-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./assign-role-dialog.component.scss'],
 })
 export class AssignRoleDialogComponent implements OnInit {

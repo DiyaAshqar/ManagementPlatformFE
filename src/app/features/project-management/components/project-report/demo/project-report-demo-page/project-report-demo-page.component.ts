@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -77,6 +77,7 @@ const LANGUAGE_KEYS: Record<ProjectReportLanguage, string> = {
   standalone: true,
   imports: [FormsModule, ButtonModule, CardModule, SelectModule, CheckboxModule, MultiSelectModule, HasPermissionDirective, AppNumberPipe, TranslateModule],
   templateUrl: './project-report-demo-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-report-demo-page.component.scss',
 })
 export class ProjectReportDemoPageComponent {

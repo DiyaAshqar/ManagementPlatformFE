@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -33,6 +33,7 @@ import { NumberInputComponent } from '../../../../../shared/components/number-in
     InputGroupModule,
     NumberInputComponent
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step1.component.html'
 })
 export class Step1Component implements OnInit, OnDestroy {

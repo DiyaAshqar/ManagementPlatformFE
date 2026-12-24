@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -19,6 +19,7 @@ type GroupBy = 'month' | 'project' | 'client';
   selector: 'app-office-reports',
   standalone: true,
   imports: [FormsModule, RouterModule, TranslateModule, ButtonModule, TableModule, InputTextModule, JodPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './reports.component.html',
 })
 export class OfficeReportsComponent {

@@ -1,5 +1,5 @@
 
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -38,6 +38,7 @@ import {
     NumberInputComponent,
     AppNumberPipe
 ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step3.component.html'
 })
 export class Step3Component implements OnInit, OnDestroy {

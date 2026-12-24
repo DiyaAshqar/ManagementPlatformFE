@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -51,6 +51,7 @@ const CLIENT_RESPONSES: readonly QuotationStatus[] = [QuotationStatus.Approved, 
     DocumentsTableComponent, LoadErrorComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './quote-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './quote-details.component.scss',
 })
 export class OfficeQuoteDetailsComponent {

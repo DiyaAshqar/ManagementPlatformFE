@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -11,7 +11,7 @@ describe('Payment claim cards', () => {
     it(`uses the palette for all five type icons in ${theme}`, () => {
       TestBed.configureTestingModule({
         imports: [PaymentClaimTabComponent, TranslateModule.forRoot()],
-        providers: [provideHttpClient(), ProjectStageClient, { provide: AuthService, useValue: {} }],
+        providers: [provideHttpClient(withXhr()), ProjectStageClient, { provide: AuthService, useValue: {} }],
       });
       const fixture = TestBed.createComponent(PaymentClaimTabComponent);
       const host: HTMLElement = fixture.nativeElement;

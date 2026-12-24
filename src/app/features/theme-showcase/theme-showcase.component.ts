@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -26,6 +26,7 @@ import { BUSINESS_ENUMS, StatusEnumName } from '../../shared/models/business-enu
     StatusBadgeComponent
 ],
   templateUrl: './theme-showcase.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./theme-showcase.component.scss']
 })
 export class ThemeShowcaseComponent {

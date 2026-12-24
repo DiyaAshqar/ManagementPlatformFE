@@ -1,5 +1,5 @@
 
-import { Component, Input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, forkJoin, of, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, startWith, switchMap, takeUntil } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
@@ -43,6 +43,7 @@ import { AppNumberPipe } from '../../../../../../shared/pipes/app-number.pipe';
 ],
   providers: [ProjectBOQClient, LookupClient, ConstructorClient, SupplierClient],
   templateUrl: './boq-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./boq-tab.component.scss']
 })
 export class BoqTabComponent implements OnInit, OnDestroy {

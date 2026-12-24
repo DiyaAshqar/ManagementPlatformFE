@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { TranslateModule } from '@ngx-translate/core';
 import { AccordionModule } from 'primeng/accordion';
@@ -42,6 +42,7 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     HasPermissionDirective
 ],
   templateUrl: './milestone-stage.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./milestone-stage.component.scss']
 })
 export class MilestoneStageComponent implements OnInit {

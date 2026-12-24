@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, computed, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -81,6 +81,7 @@ const emptyDetails = (): IExpenseDetailDto[] => [createEmptyDetail()];
   ],
   providers: [ConfirmationService, LookupClient],
   templateUrl: './project-expense-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-expense-management.component.scss'],
 })
 export class ProjectExpenseManagementComponent implements OnInit {
