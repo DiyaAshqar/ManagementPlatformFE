@@ -82,7 +82,7 @@
           <div class="field">
             <p-floatlabel variant="in">
               <p-datepicker inputId="milestoneEndDate" formControlName="endDate" dateFormat="mm/dd/yy"
-                [minDate]="milestoneForm.get('startDate')?.value" [showIcon]="true" [showButtonBar]="true"
+                [minDate]="$safeNavigationMigration(milestoneForm.get('startDate')?.value)" [showIcon]="true" [showButtonBar]="true"
                 appendTo="body" styleClass="w-full"></p-datepicker>
               <label for="milestoneEndDate">{{ 'wizard.stepMilestones.estimatedEndDate' | translate }}</label>
             </p-floatlabel>

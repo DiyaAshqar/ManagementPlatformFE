@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
@@ -20,8 +20,9 @@ describe('OfficeTemplateBuilderComponent', () => {
 
   function open(id: string | null): void {
     TestBed.configureTestingModule({
-      imports: [OfficeTemplateBuilderComponent, TranslateModule.forRoot()],
+      imports: [OfficeTemplateBuilderComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } },

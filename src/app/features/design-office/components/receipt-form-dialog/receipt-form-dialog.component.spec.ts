@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { ClaimDto, ClientDto, GetProjectDto, LookupDto, LookupType, ReceiptDto } from '../../../../../nswag/api-client';
@@ -62,8 +62,9 @@ describe('ReceiptFormDialogComponent', () => {
   async function open(prefill: ReceiptPrefill): Promise<void> {
     receipts = jasmine.createSpyObj<ReceiptApiService>('ReceiptApiService', ['create']);
     TestBed.configureTestingModule({
-      imports: [ReceiptFormDialogComponent, TranslateModule.forRoot()],
+      imports: [ReceiptFormDialogComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         { provide: ReceiptApiService, useValue: receipts },
         { provide: ClaimApiService, useValue: { list: () => of({ page: { items: claims }, summary: {} }) } },

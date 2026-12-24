@@ -72,7 +72,7 @@
             <div class="k">{{ 'office.projectDetails.quotation' | translate }}</div>
             <div class="v">
               @if (c.contractBasis?.quotationId) {
-                <a class="of-link" [routerLink]="['/office/quotes', c.contractBasis?.quotationId, 'preview']">{{ c.contractBasis?.quotationReferenceNumber || '#' + c.contractBasis?.quotationId }}</a>
+                <a class="of-link" [routerLink]="['/office/quotes', $safeNavigationMigration(c.contractBasis?.quotationId), 'preview']">{{ c.contractBasis?.quotationReferenceNumber || '#' + c.contractBasis?.quotationId }}</a>
               } @else { — }
             </div>
           </div>

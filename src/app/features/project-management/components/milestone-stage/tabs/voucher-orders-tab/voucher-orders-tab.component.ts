@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, signal } from '@angular/core';
+
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin } from 'rxjs';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -46,8 +46,7 @@ export enum VOStatus {
   selector: 'app-voucher-orders-tab',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslateModule,
+    TranslatePipe,
     TableModule,
     ButtonModule,
     TooltipModule,
@@ -58,9 +57,10 @@ export enum VOStatus {
     AddVoDialogComponent,
     HasPermissionDirective,
     AppNumberPipe
-  ],
+],
   providers: [ProjectVOClient, LookupClient],
   templateUrl: './voucher-orders-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./voucher-orders-tab.component.scss']
 })
 export class VoucherOrdersTabComponent implements OnInit {

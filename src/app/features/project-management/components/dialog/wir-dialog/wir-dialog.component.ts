@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from '@angular/core';
+
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
@@ -50,9 +50,8 @@ export const WIR_ITEM_STATUS_SEVERITY: Record<WirChecklistItemStatus, 'success' 
   selector: 'app-wir-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     DatePickerModule,
     DialogModule,
@@ -61,9 +60,10 @@ export const WIR_ITEM_STATUS_SEVERITY: Record<WirChecklistItemStatus, 'success' 
     SkeletonModule,
     TagModule,
     TextareaModule,
-    TooltipModule,
-  ],
+    TooltipModule
+],
   templateUrl: './wir-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./wir-dialog.component.scss'],
 })
 export class WirDialogComponent implements OnChanges {

@@ -1,7 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../../core/auth/services/auth.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ThemeService } from '../../core/services/theme.service';
@@ -14,14 +13,13 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
   selector: 'app-main-layout',
   standalone: true,
   imports: [
-    CommonModule, 
-    RouterOutlet, 
-    TranslateModule,
+    RouterOutlet,
     SidebarComponent,
     TopNavComponent,
     ConfirmDialogModule
-  ],
+],
   templateUrl: './main-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main-layout.component.scss']
 })
 export class MainLayoutComponent implements OnInit {

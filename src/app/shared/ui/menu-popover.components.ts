@@ -1,6 +1,6 @@
 import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, Injector, afterNextRender, booleanAttribute, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, booleanAttribute, inject, input, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from './feedback.service';
 import { UiOverlayMotion } from './overlay-motion';
@@ -15,6 +15,7 @@ const popoverPositions = menuPositions.map(position => ({ ...position, offsetY: 
 @Component({
   selector: 'p-menu',
   imports: [CdkConnectedOverlay, NgClass, NgTemplateOutlet, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (popup()) {
       @if (anchor(); as target) {
@@ -133,6 +134,7 @@ export class UiMenu {
 @Component({
   selector: 'p-popover',
   imports: [CdkConnectedOverlay, NgStyle],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (anchor(); as target) {
       <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="target"

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Params, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ClientDto, GetProjectDto } from '../../../../../nswag/api-client';
@@ -33,8 +33,9 @@ describe('OfficeProjectsComponent', () => {
   function open(query: Params = {}): void {
     params = new BehaviorSubject(convertToParamMap(query));
     TestBed.configureTestingModule({
-      imports: [OfficeProjectsComponent, TranslateModule.forRoot()],
+      imports: [OfficeProjectsComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { queryParamMap: params, snapshot: { queryParamMap: params.value } } },

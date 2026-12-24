@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -22,19 +22,19 @@ import { FullAgreementDto, LookupDto, MileStonesDto, QuantityBillDto, SixthStepD
   selector: 'app-step6',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     SelectModule,
     ProgressSpinnerModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     TableModule,
     TooltipModule,
     MaterialSelectComponent,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step6.component.html'
 })
 export class Step6Component implements OnInit, OnDestroy {

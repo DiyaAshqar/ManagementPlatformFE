@@ -1,7 +1,7 @@
-import { Component, OnInit, computed, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { Router, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -25,16 +25,16 @@ import { ChangePasswordDialogComponent } from '../change-password-dialog/change-
   selector: 'app-top-nav',
   standalone: true,
   imports: [
-    CommonModule,
     RouterModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     AvatarModule,
     MenuModule,
     BadgeModule,
     BreadcrumbComponent
-  ],
+],
   templateUrl: './top-nav.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./top-nav.component.scss']
 })
 export class TopNavComponent implements OnInit {

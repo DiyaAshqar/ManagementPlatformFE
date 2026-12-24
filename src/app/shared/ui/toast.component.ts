@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MessageService, ToastMessage } from './feedback.service';
@@ -11,6 +11,7 @@ interface VisibleToast {
 @Component({
   selector: 'p-toast',
   imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-toast-region" [attr.data-position]="position()">
       @for (toast of items(); track toast.id) {

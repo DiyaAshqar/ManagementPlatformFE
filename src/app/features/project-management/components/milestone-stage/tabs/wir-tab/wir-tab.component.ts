@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -22,7 +22,7 @@ import { WIR_STATUS_SEVERITY, WirDialogComponent, WirOption } from '../../../dia
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     SkeletonModule,
     TableModule,
@@ -32,6 +32,7 @@ import { WIR_STATUS_SEVERITY, WirDialogComponent, WirOption } from '../../../dia
     WirDialogComponent,
   ],
   templateUrl: './wir-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./wir-tab.component.scss'],
 })
 export class WirTabComponent implements OnInit {

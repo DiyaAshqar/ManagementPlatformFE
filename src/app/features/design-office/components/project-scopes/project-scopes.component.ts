@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -80,6 +80,7 @@ export function validateStep(form: StepForm): FieldErrors {
     SelectModule, SkeletonModule, TextareaModule, LoadErrorComponent, BusinessDatePipe,
   ],
   templateUrl: './project-scopes.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-scopes.component.scss',
 })
 export class ProjectScopesComponent {

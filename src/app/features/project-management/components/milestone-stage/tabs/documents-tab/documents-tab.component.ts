@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AttachmentType } from '../../../../../../../nswag/api-client';
 import { AttachmentTypeMap } from '../../../../../../shared/services/attachment.service';
 import { DocumentsTableComponent } from '../../../../../../shared/components/documents-table/documents-table.component';
@@ -14,6 +14,7 @@ import { DocumentsTableComponent } from '../../../../../../shared/components/doc
       contextLabel="this milestone">
     </app-documents-table>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [':host { display: block; padding-top: 1rem; }'],
 })
 export class MilestoneDocumentsTabComponent {

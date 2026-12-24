@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
@@ -18,7 +18,8 @@ import { CLAIM_SEVERITY, JodPipe, QUOTE_SEVERITY } from '../../shared/office-ui'
 @Component({
   selector: 'app-office-project-contract',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslateModule, ButtonModule, TagModule, TableModule, DialogModule, TextareaModule, JodPipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, ButtonModule, TagModule, TableModule, DialogModule, TextareaModule, JodPipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './project-contract.component.html',
 })
 export class OfficeProjectContractComponent {

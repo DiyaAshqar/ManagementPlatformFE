@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ComputedSummary } from '../../models/report-summary.model';
 import { SummaryScope } from '../../models/report-view.model';
@@ -12,7 +12,7 @@ import { SummaryScope } from '../../models/report-view.model';
   selector: 'app-report-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
   template: `
     @if (summaries.length > 0) {
       <section class="report-summary" [attr.aria-label]="'reporting.summary.title' | translate">

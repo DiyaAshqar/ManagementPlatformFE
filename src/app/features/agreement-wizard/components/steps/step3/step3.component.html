@@ -67,7 +67,7 @@
                                 <i class="pi pi-times mr-2"></i>
                             </button>
                             <button type="button" class="p-button p-button-success" (click)="addEntry()" pButton
-                                [disabled]="step3Form.get('projectAreaUnitDto')?.invalid"
+                                [disabled]="$safeNavigationMigration(step3Form.get('projectAreaUnitDto')?.invalid)"
                                 [label]="editingIndex() !== null ? ('wizard.step3.update' | translate) : ('wizard.step3.add' | translate)">
                                 <i class="pi pi-check mr-2"></i>
                             </button>

@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -30,7 +30,8 @@ export type RenderProjectStageReport = (
 
 @Component({
   selector: 'app-project-stage-report-page',
-  imports: [FormsModule, TranslateModule, ButtonModule, CardModule, MultiSelectModule, SelectModule],
+  imports: [FormsModule, TranslatePipe, ButtonModule, CardModule, MultiSelectModule, SelectModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './project-stage-report-page.component.html',
 })
 export class ProjectStageReportPageComponent {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -11,6 +11,7 @@ import { ReceiptsListComponent } from '../../components/receipts-list/receipts-l
   selector: 'app-office-receipts-page',
   standalone: true,
   imports: [TranslatePipe, ReceiptsListComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="of-page">
       <div class="of-header">

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -17,6 +17,7 @@ import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { EnumLabelPipe, injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { ClaimApiService, ClaimListQuery } from '../../services/claim-api.service';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
 import { CreateClaimDialogComponent } from '../create-claim-dialog/create-claim-dialog.component';
@@ -64,6 +65,7 @@ export function claimListQuery(filters: ClaimListFilters, fixedProjectId: number
     FormsModule, RouterLink, TranslatePipe, ButtonModule, DatePickerModule, SelectModule, SkeletonModule, TableModule,
     LoadErrorComponent, StatusBadgeComponent, CreateClaimDialogComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './claims-list.component.html',
 })
 export class ClaimsListComponent {
@@ -81,16 +83,16 @@ export class ClaimsListComponent {
   protected readonly statusOptions = injectEnumOptions('claimStatus');
 
   private readonly projectList = rxResource({
-    request: () => this.projectId(),
-    loader: ({ request }) => request ? of(null) : this.projects.list({ page: 1, size: 100 }),
+    params: () => this.projectId(),
+    stream: ({ params }) => params ? of(null) : this.projects.list({ page: 1, size: 100 }),
   });
-  protected readonly projectOptions = computed(() => (this.projectList.value()?.items ?? [])
+  protected readonly projectOptions = computed(() => (resourceValue(this.projectList)?.items ?? [])
     .filter((project) => project.id)
     .map((project) => ({ value: project.id!, label: project.title || project.projectNumber || `#${project.id}` })));
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
   private readonly clientNames = computed(() =>
     // Same as the claim's clientName on the details page: the representer, else the contact person.
-    new Map((this.clients.value() ?? []).map((client) => [client.id, client.representerName?.trim() || client.contactPerson?.trim() || `#${client.id}`])));
+    new Map((resourceValue(this.clients) ?? []).map((client) => [client.id, client.representerName?.trim() || client.contactPerson?.trim() || `#${client.id}`])));
 
   protected readonly filters = signal<ClaimListFilters>({ status: null, projectId: null, dueFrom: null, dueTo: null, page: 1, size: CLAIM_PAGE_SIZES[0] });
   protected readonly hasFilters = computed(() => {

@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+
+import { Component, Input, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { format } from 'date-fns';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { CreateTaskCommand, GetProjectTaskDto, StatusTask } from '../../../../../nswag/api-client';
@@ -14,12 +14,12 @@ import { TaskStatus as BoardTaskStatus, Column, SharedStageBoardComponent, WorkI
   selector: 'app-excavation-stage',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslateModule,
+    TranslatePipe,
     SharedStageBoardComponent
-  ],
+],
   providers: [DialogService],
   templateUrl: './excavation-stage.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./excavation-stage.component.scss']
 })
 export class ExcavationStageComponent implements OnInit {

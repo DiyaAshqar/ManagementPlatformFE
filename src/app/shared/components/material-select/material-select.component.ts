@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,7 +21,7 @@ import { MaterialCatalogService } from '../../services/material-catalog.service'
 @Component({
   selector: 'app-material-select',
   standalone: true,
-  imports: [CommonModule, FormsModule, SelectModule, ButtonModule],
+  imports: [FormsModule, SelectModule, ButtonModule],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

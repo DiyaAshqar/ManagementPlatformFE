@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
@@ -34,7 +34,6 @@ export interface AddTaskFormData {
   selector: 'app-add-task-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     InputTextModule,
@@ -43,9 +42,10 @@ export interface AddTaskFormData {
     ButtonModule,
     CalendarModule,
     DocumentsTableComponent,
-    NumberInputComponent,
-  ],
+    NumberInputComponent
+],
   templateUrl: './add-task-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-task-dialog.component.scss']
 })
 export class AddTaskDialogComponent implements OnInit {

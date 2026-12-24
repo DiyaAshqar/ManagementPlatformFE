@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -28,11 +28,12 @@ import { NumberInputComponent } from '../../../../../shared/components/number-in
     InputTextModule,
     TextareaModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     InputGroupModule,
     NumberInputComponent
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step1.component.html'
 })
 export class Step1Component implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ClaimsListComponent } from '../../components/claims-list/claims-list.component';
@@ -8,6 +8,7 @@ import { ClaimsListComponent } from '../../components/claims-list/claims-list.co
   selector: 'app-office-claims',
   standalone: true,
   imports: [TranslatePipe, ClaimsListComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="of-page">
       <div class="of-header">

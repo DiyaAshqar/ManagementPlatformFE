@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ import { EnumLabelPipe } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { PdfService } from '../../../../shared/services/pdf.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { QuotationApiService } from '../../services/quotation-api.service';
@@ -50,6 +51,7 @@ const CLIENT_RESPONSES: readonly QuotationStatus[] = [QuotationStatus.Approved, 
     DocumentsTableComponent, LoadErrorComponent, StatusBadgeComponent, BusinessDatePipe, EnumLabelPipe, MoneyPipe,
   ],
   templateUrl: './quote-details.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './quote-details.component.scss',
 })
 export class OfficeQuoteDetailsComponent {
@@ -76,10 +78,10 @@ export class OfficeQuoteDetailsComponent {
   protected readonly pendingStatus = signal<QuotationStatus | null>(null);
   protected note = '';
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
   protected readonly clientName = computed(() => {
     const id = this.quotation()?.clientId;
-    const client = (this.clients.value() ?? []).find((item) => item.id === id);
+    const client = (resourceValue(this.clients) ?? []).find((item) => item.id === id);
     return client?.contactPerson?.trim() || (id ? `#${id}` : '—');
   });
 

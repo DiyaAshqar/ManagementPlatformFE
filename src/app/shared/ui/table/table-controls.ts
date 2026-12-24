@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { AfterViewInit, Component, Directive, ElementRef, Renderer2, booleanAttribute, computed, contentChildren, inject, input } from '@angular/core';
+import { AfterViewInit, Component, Directive, ElementRef, Renderer2, booleanAttribute, computed, contentChildren, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiTemplate } from '../template.directive';
 import { UiTable } from './table.component';
@@ -34,6 +34,7 @@ export class UiSortableColumn {
 
 @Component({
   selector: 'p-sortIcon, p-sorticon',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <i class="pi ui-sort-icon p-sortable-column-icon" [class.pi-sort-alt]="order() === 0" [class.pi-sort-amount-up-alt]="order() === 1"
       [class.pi-sort-amount-down]="order() === -1" aria-hidden="true"></i>
@@ -127,6 +128,7 @@ export class UiRowEditAction {
 @Component({
   selector: 'p-cellEditor, p-celleditor',
   imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<ng-container *ngTemplateOutlet="selectedTemplate()" />',
 })
 export class UiCellEditor {
@@ -141,6 +143,7 @@ export class UiCellEditor {
 @Component({
   selector: 'p-tableCheckbox, p-tablecheckbox, p-tableHeaderCheckbox, p-tableheadercheckbox',
   imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <span class="ui-check">
       <input type="checkbox" [checked]="checked()" [indeterminate]="indeterminate()" [disabled]="!rows().length"

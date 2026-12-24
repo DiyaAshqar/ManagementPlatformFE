@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { forkJoin } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -23,9 +23,8 @@ import { NEW_ENTITY_ID, WirApiService } from '../../services/wir-api.service';
   selector: 'app-wir-checklist-management',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     DialogModule,
     IconFieldModule,
@@ -34,9 +33,10 @@ import { NEW_ENTITY_ID, WirApiService } from '../../services/wir-api.service';
     InputTextModule,
     TableModule,
     TooltipModule,
-    HasPermissionDirective,
-  ],
+    HasPermissionDirective
+],
   templateUrl: './wir-checklist-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./wir-checklist-management.component.scss'],
 })
 export class WirChecklistManagementComponent implements OnInit {

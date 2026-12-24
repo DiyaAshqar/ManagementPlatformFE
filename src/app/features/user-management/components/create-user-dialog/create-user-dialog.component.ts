@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ButtonModule } from 'primeng/button';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -15,15 +15,15 @@ import { AuthApiService } from '../../../../core/auth/services/auth-api.service'
   selector: 'app-create-user-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     InputTextModule,
     PasswordModule,
-    MessageModule,
-  ],
+    MessageModule
+],
   templateUrl: './create-user-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./create-user-dialog.component.scss'],
 })
 export class CreateUserDialogComponent {

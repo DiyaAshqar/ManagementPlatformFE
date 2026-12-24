@@ -1,8 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -21,18 +21,18 @@ import { GetConstructorDto } from '../../../../../nswag/api-client';
   selector: 'app-constructor-list',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     TableModule,
     InputTextModule,
     IconFieldModule,
     InputIconModule,
     SkeletonModule,
-    TooltipModule,
-  ],
+    TooltipModule
+],
   templateUrl: './constructor-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./constructor-list.component.scss']
 })
 export class ConstructorListComponent implements OnInit {

@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal, effect } from '@angular/core';
+
+import { Component, input, OnDestroy, OnInit, output, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
@@ -32,7 +32,6 @@ import {
   selector: 'app-contractor-duties-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     DialogModule,
     SelectModule,
@@ -40,15 +39,16 @@ import {
     InputTextModule,
     CheckboxModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     TableModule,
     TooltipModule,
     MaterialSelectComponent,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
   providers: [SupplierClient, ProjectMainContractorDutyClient],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './contractor-duties-dialog.component.html'
 })
 export class ContractorDutiesDialogComponent implements OnInit, OnDestroy {

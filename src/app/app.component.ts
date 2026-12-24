@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
+import { TranslateService } from '@ngx-translate/core';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ToastModule } from 'primeng/toast';
 import { LoadingService } from './shared/services/loading.service';
@@ -10,13 +10,12 @@ import { LanguageService } from './core/services/language.service';
 @Component({
   selector: 'app-root',
   imports: [
-    CommonModule,
     RouterOutlet,
-    TranslateModule,
     ProgressSpinnerModule,
     ToastModule
-  ],
+],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
@@ -34,7 +33,7 @@ export class AppComponent implements OnInit {
 
   private initializeApp(): void {
     // Initialize translations
-    this.translateService.setDefaultLang('en');
+    this.translateService.setFallbackLang('en');
     
     // Set initial language from service
     const currentLang = this.languageService.getCurrentLanguage();

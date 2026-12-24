@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, signal } from '@angular/core';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -37,7 +37,7 @@ export enum VisitStatus {
   standalone: true,
   imports: [
     CommonModule,
-    TranslateModule,
+    TranslatePipe,
     TableModule,
     ButtonModule,
     TooltipModule,
@@ -51,6 +51,7 @@ export enum VisitStatus {
   ],
   providers: [ProjectSurveyingVisitClient, LookupClient],
   templateUrl: './surveying-visits-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./surveying-visits-tab.component.scss']
 })
 export class SurveyingVisitsTabComponent implements OnInit {

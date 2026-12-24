@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, computed, signal } from '@angular/core';
+import { Component, Input, OnInit, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ConfirmationService } from 'primeng/api';
@@ -59,7 +59,7 @@ const emptyDetails = (): IExpenseDetailDto[] => [createEmptyDetail()];
   imports: [
     CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     CardModule,
     TableModule,
@@ -81,6 +81,7 @@ const emptyDetails = (): IExpenseDetailDto[] => [createEmptyDetail()];
   ],
   providers: [ConfirmationService, LookupClient],
   templateUrl: './project-expense-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-expense-management.component.scss'],
 })
 export class ProjectExpenseManagementComponent implements OnInit {

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnChanges, Output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, map, Observable, of, switchMap } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
@@ -43,7 +43,7 @@ const COMPANY_LOGO_PATH = '/assets/logo/LOGO Iconic 1.png';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     DialogModule,
     SelectModule,
     DatePickerModule,
@@ -219,8 +219,7 @@ export class ProjectReportDialogComponent implements OnChanges {
 
   /**
    * Fetches the raw translation JSON for a specific language (same convention
-   * as the app's `TranslateHttpLoader` — see `createTranslateLoader` in
-   * `app.config.ts`) without switching `TranslateService`'s active language.
+   * as `provideTranslateHttpLoader` in `app.config.ts`) without switching `TranslateService`'s active language.
    * The report language is independent of the current UI language, and
    * `TranslateService` in this ngx-translate version only exposes a specific
    * language's translations via `use()`, which would also switch the whole

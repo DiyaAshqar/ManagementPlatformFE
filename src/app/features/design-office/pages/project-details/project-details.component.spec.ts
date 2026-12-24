@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { ClientDto, GetProjectDto, ProjectUserDto, UserDto } from '../../../../../nswag/api-client';
@@ -39,8 +39,9 @@ describe('OfficeProjectDetailsComponent', () => {
 
   function open(id = '8'): void {
     TestBed.configureTestingModule({
-      imports: [OfficeProjectDetailsComponent, TranslateModule.forRoot()],
+      imports: [OfficeProjectDetailsComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id })) } },

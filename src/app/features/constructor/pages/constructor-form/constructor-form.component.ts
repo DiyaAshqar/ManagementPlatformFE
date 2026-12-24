@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -24,16 +24,16 @@ interface MainContractorType {
   selector: 'app-constructor-form',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     InputTextModule,
     DropdownModule,
     CardModule,
     SkeletonModule
-  ],
+],
   templateUrl: './constructor-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./constructor-form.component.scss']
 })
 export class ConstructorFormComponent implements OnInit {

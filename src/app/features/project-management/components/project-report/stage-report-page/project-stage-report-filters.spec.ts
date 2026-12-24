@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { ExpensesReportDtoResponse, MainContractorReportDtoResponse, ReportClient } from '../../../../../../nswag/api-client';
@@ -22,8 +22,9 @@ describe('Project stage report directory filters', () => {
   beforeEach(() => {
     reportClient = jasmine.createSpyObj<ReportClient>('ReportClient', ['getMainContractorReport', 'getSupplierStatement']);
     TestBed.configureTestingModule({
-      imports: [MainContractorsReportPageComponent, SupplierStatementReportPageComponent, TranslateModule.forRoot()],
+      imports: [MainContractorsReportPageComponent, SupplierStatementReportPageComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         { provide: HttpClient, useValue: { get: () => of({}) } },
         { provide: ProjectApiService, useValue: {

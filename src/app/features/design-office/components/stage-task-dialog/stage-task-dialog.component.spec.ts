@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import {
@@ -101,8 +101,8 @@ describe('StageTaskDialogComponent', () => {
     function open(input: TaskDialogInput, subtasks: ProjectScopeStepSubTaskDto[] = []): void {
       api.subtasksOf.and.returnValue(of(subtasks));
       TestBed.configureTestingModule({
-        imports: [StageTaskDialogComponent, TranslateModule.forRoot()],
-        providers: [provideNoopAnimations(), { provide: StageTaskApiService, useValue: api }, { provide: ConfirmService, useValue: confirm }],
+        imports: [StageTaskDialogComponent],
+        providers: [provideTranslateService(), provideNoopAnimations(), { provide: StageTaskApiService, useValue: api }, { provide: ConfirmService, useValue: confirm }],
       });
       fixture = TestBed.createComponent(StageTaskDialogComponent);
       fixture.componentRef.setInput('input', input);

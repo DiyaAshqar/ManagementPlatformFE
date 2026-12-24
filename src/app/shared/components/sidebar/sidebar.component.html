@@ -1,17 +1,21 @@
 <!-- Sidebar Navigation -->
-<nav 
-  class="sidebar" 
+<nav
+  class="sidebar"
   [class.mobile-open]="sidebarService.isMobileOpen()"
   [class.collapsed]="!sidebarService.isOpen()">
-  
+
   <!-- Logo Section -->
   <div class="sidebar-header">
-    <div class="flex align-items-center gap-3 cursor-pointer" *ngIf="sidebarService.isOpen()" (click)="goHome()">
-      <img [src]="logoPath" alt="Logo" class="sidebar-logo">
-    </div>
-    <div class="flex align-items-center justify-content-center cursor-pointer" *ngIf="!sidebarService.isOpen()" (click)="goHome()">
-      <img [src]="logoPath" alt="Logo" class="sidebar-logo-collapsed">
-    </div>
+    @if (sidebarService.isOpen()) {
+      <div class="flex align-items-center gap-3 cursor-pointer" (click)="goHome()">
+        <img [src]="logoPath" alt="Logo" class="sidebar-logo">
+      </div>
+    }
+    @if (!sidebarService.isOpen()) {
+      <div class="flex align-items-center justify-content-center cursor-pointer" (click)="goHome()">
+        <img [src]="logoPath" alt="Logo" class="sidebar-logo-collapsed">
+      </div>
+    }
   </div>
 
   <!-- Navigation Sections -->
@@ -65,20 +69,25 @@
       [pTooltip]="!sidebarService.isOpen() ? deploymentStatus : ''"
       tooltipPosition="right">
       <i class="pi pi-cloud-upload deployment-icon"></i>
-      <span class="deployment-label" *ngIf="sidebarService.isOpen()">{{ deploymentStatus }}</span>
+      @if (sidebarService.isOpen()) {
+        <span class="deployment-label">{{ deploymentStatus }}</span>
+      }
     </div>
     <div class="nav-items">
-      <a 
-        *ngFor="let item of footerItems"
-        class="nav-item"
-        [class.active]="isActiveRoute(item.route)"
-        (click)="navigateTo(item.route)"
-        [attr.aria-label]="item.label | translate"
-        [pTooltip]="!sidebarService.isOpen() ? (item.label | translate) : ''"
-        tooltipPosition="right">
-        <i [class]="item.icon + ' nav-icon'"></i>
-        <span class="nav-label" *ngIf="sidebarService.isOpen()">{{ item.label | translate }}</span>
-      </a>
+      @for (item of footerItems; track item) {
+        <a
+          class="nav-item"
+          [class.active]="isActiveRoute(item.route)"
+          (click)="navigateTo(item.route)"
+          [attr.aria-label]="item.label | translate"
+          [pTooltip]="!sidebarService.isOpen() ? (item.label | translate) : ''"
+          tooltipPosition="right">
+          <i [class]="item.icon + ' nav-icon'"></i>
+          @if (sidebarService.isOpen()) {
+            <span class="nav-label">{{ item.label | translate }}</span>
+          }
+        </a>
+      }
     </div>
   </div>
 </nav>
@@ -103,8 +112,9 @@
 </ng-template>
 
 <!-- Mobile Overlay -->
-<div 
-  *ngIf="sidebarService.isMobileOpen()"
-  class="sidebar-overlay lg:hidden"
-  (click)="closeMobileMenu()">
-</div>
+@if (sidebarService.isMobileOpen()) {
+  <div
+    class="sidebar-overlay lg:hidden"
+    (click)="closeMobileMenu()">
+  </div>
+}

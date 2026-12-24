@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { Subject, of, throwError } from 'rxjs';
 
@@ -17,8 +17,7 @@ describe('PdfService', () => {
     toast = jasmine.createSpy();
     spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) { downloads.push(this.download); });
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [{ provide: MessageService, useValue: { add: toast } }],
+      providers: [provideTranslateService(), { provide: MessageService, useValue: { add: toast } }],
     });
     service = TestBed.inject(PdfService);
   });

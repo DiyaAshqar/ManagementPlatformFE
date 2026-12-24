@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -35,6 +35,7 @@ interface StatusConfig {
         TagModule
     ],
     templateUrl: './stage-kanban.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./stage-kanban.component.scss']
 })
 export class StageKanbanComponent implements OnInit {

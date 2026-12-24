@@ -1,6 +1,6 @@
 import { Overlay, OverlayRef, ConnectedPosition } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Component, DestroyRef, Directive, ElementRef, effect, inject, input } from '@angular/core';
+import { Component, DestroyRef, Directive, ElementRef, effect, inject, input, ChangeDetectionStrategy } from '@angular/core';
 
 const positions: Record<string, ConnectedPosition> = {
   top: { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -7 },
@@ -13,6 +13,7 @@ let nextTooltipId = 0;
 @Component({
   selector: 'ui-tooltip-content',
   template: '{{ text() }}',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-tooltip', role: 'tooltip' },
 })
 class TooltipContent {

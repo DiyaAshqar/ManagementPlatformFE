@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { ClaimApiService } from '../../services/claim-api.service';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
 import { ReceiptApiService } from '../../services/receipt-api.service';
@@ -40,6 +41,7 @@ export function linkedClaimId(receipt: ReceiptDto): number | null {
     LoadErrorComponent, ReceiptFormDialogComponent, BusinessDatePipe, MoneyPipe,
   ],
   templateUrl: './receipts-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './receipts-list.component.scss',
 })
 export class ReceiptsListComponent {
@@ -61,28 +63,28 @@ export class ReceiptsListComponent {
   protected readonly clientFilter = signal<number | null>(null);
   protected readonly projectFilter = signal<number | null>(null);
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
-  protected readonly clientOptions = computed(() => (this.clients.value() ?? [])
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  protected readonly clientOptions = computed(() => (resourceValue(this.clients) ?? [])
     .filter((client) => client.id)
     .map((client) => ({ value: client.id!, label: client.representerName?.trim() || client.contactPerson?.trim() || `#${client.id}` })));
   private readonly projects = rxResource({
-    request: () => this.projectId(),
-    loader: ({ request }) => request ? of([]) : this.projectsApi.list({ page: 1, size: 100 }).pipe(map((page) => page.items)),
+    params: () => this.projectId(),
+    stream: ({ params }) => params ? of([]) : this.projectsApi.list({ page: 1, size: 100 }).pipe(map((page) => page.items)),
   });
   protected readonly projectOptions = computed(() => {
     const clientId = this.clientFilter();
-    return (this.projects.value() ?? [])
+    return (resourceValue(this.projects) ?? [])
       .filter((project) => project.id && (!clientId || project.clientId === clientId))
       .map((project) => ({ value: project.id!, label: [project.projectNumber, project.title].filter(Boolean).join(' · ') || `#${project.id}` }));
   });
 
   /** Claim numbers: the list only sends the claim id. */
   private readonly claims = rxResource({
-    request: () => this.projectId(),
-    loader: ({ request }) => this.claimsApi.list({ page: 1, size: 100, projectId: request ?? undefined }).pipe(
+    params: () => this.projectId(),
+    stream: ({ params }) => this.claimsApi.list({ page: 1, size: 100, projectId: params ?? undefined }).pipe(
       map((result) => result.page.items), catchError(() => of([]))),
   });
-  private readonly claimNumbers = computed(() => new Map((this.claims.value() ?? []).map((claim) => [claim.id, claim.number])));
+  private readonly claimNumbers = computed(() => new Map((resourceValue(this.claims) ?? []).map((claim) => [claim.id, claim.number])));
 
   protected readonly receipts = signal<ReceiptDto[]>([]);
   protected readonly total = computed(() => receivedTotal(this.receipts()));
@@ -135,7 +137,7 @@ export class ReceiptsListComponent {
 
   protected setClient(clientId: number | null): void {
     this.clientFilter.set(clientId);
-    const project = (this.projects.value() ?? []).find((item) => item.id === this.projectFilter());
+    const project = (resourceValue(this.projects) ?? []).find((item) => item.id === this.projectFilter());
     if (clientId && project && project.clientId !== clientId) this.projectFilter.set(null);
     this.load$.next();
   }

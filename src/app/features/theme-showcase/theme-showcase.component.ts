@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
@@ -15,7 +15,6 @@ import { BUSINESS_ENUMS, StatusEnumName } from '../../shared/models/business-enu
   selector: 'app-theme-showcase',
   standalone: true,
   imports: [
-    CommonModule,
     ButtonModule,
     CardModule,
     InputTextModule,
@@ -25,8 +24,9 @@ import { BUSINESS_ENUMS, StatusEnumName } from '../../shared/models/business-enu
     DividerModule,
     BadgeModule,
     StatusBadgeComponent
-  ],
+],
   templateUrl: './theme-showcase.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./theme-showcase.component.scss']
 })
 export class ThemeShowcaseComponent {

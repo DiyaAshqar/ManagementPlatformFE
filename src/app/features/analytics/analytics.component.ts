@@ -1,7 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { CardModule } from 'primeng/card';
@@ -22,16 +21,15 @@ interface AnalyticsMetric {
   selector: 'app-analytics',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
     CardModule,
     ButtonModule,
     DropdownModule,
     TableModule,
     TagModule
-  ],
+],
   templateUrl: './analytics.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./analytics.component.scss']
 })
 export class AnalyticsComponent implements OnInit {

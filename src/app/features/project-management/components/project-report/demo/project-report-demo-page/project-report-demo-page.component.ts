@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
@@ -75,8 +75,9 @@ const LANGUAGE_KEYS: Record<ProjectReportLanguage, string> = {
 @Component({
   selector: 'app-project-report-demo-page',
   standalone: true,
-  imports: [FormsModule, ButtonModule, CardModule, SelectModule, CheckboxModule, MultiSelectModule, HasPermissionDirective, AppNumberPipe, TranslateModule],
+  imports: [FormsModule, ButtonModule, CardModule, SelectModule, CheckboxModule, MultiSelectModule, HasPermissionDirective, AppNumberPipe, TranslatePipe],
   templateUrl: './project-report-demo-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-report-demo-page.component.scss',
 })
 export class ProjectReportDemoPageComponent {

@@ -7,7 +7,7 @@ import {
   Output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { PopoverModule } from 'primeng/popover';
@@ -26,7 +26,7 @@ import { ColumnToggle } from '../../models/report-view.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     CheckboxModule,
     PopoverModule,

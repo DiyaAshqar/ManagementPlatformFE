@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, OnDestroy, signal, inject } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { CommonModule } from '@angular/common';
+
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject, takeUntil, finalize, forkJoin } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -33,7 +33,6 @@ export interface UploadedFile {
   selector: 'app-documents-table',
   standalone: true,
   imports: [
-    CommonModule,
     TranslatePipe,
     ButtonModule,
     ConfirmDialogModule,
@@ -43,10 +42,11 @@ export interface UploadedFile {
     TableModule,
     TagModule,
     TooltipModule,
-    InputTextModule,
-  ],
+    InputTextModule
+],
   providers: [ConfirmationService],
   templateUrl: './documents-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./documents-table.component.scss'],
 })
 export class DocumentsTableComponent implements OnInit, OnDestroy {

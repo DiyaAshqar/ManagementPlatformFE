@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -22,6 +22,7 @@ import { injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { QuotationApiService } from '../../services/quotation-api.service';
 import { TemplateApiService } from '../../services/template-api.service';
@@ -64,6 +65,7 @@ const LIST_URL = '/office/quotes';
     MoneyPipe,
   ],
   templateUrl: './quote-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './quote-form.component.scss',
 })
 export class OfficeQuoteFormComponent {
@@ -82,9 +84,9 @@ export class OfficeQuoteFormComponent {
   protected readonly triggerOptions = injectEnumOptions('quotationPaymentTrigger');
   protected readonly pricingOptions = injectEnumOptions('quotationPricingMethod');
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
-  private readonly currencies = rxResource({ loader: () => this.lookups.get([LookupType.Currency]) });
-  protected readonly templates = rxResource({ loader: () => this.templatesApi.list() });
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  private readonly currencies = rxResource({ stream: () => this.lookups.get([LookupType.Currency]) });
+  protected readonly templates = rxResource({ stream: () => this.templatesApi.list() });
 
   /** The form model is edited in place by the inputs; the getters below read it on every change detection. */
   protected draft: QuotationDraft | null = null;
@@ -113,18 +115,18 @@ export class OfficeQuoteFormComponent {
   }
 
   protected get clientOptions(): { label: string; value: number }[] {
-    return (this.clients.value() ?? []).filter((client) => client.id != null)
+    return (resourceValue(this.clients) ?? []).filter((client) => client.id != null)
       .map((client) => ({ label: client.contactPerson?.trim() || `#${client.id}`, value: client.id! }));
   }
 
   protected get currencyOptions(): { label: string; value: string }[] {
-    const names = (this.currencies.value()?.[LookupType.Currency] ?? []).map((currency) => currency.name).filter((name): name is string => !!name);
+    const names = (resourceValue(this.currencies)?.[LookupType.Currency] ?? []).map((currency) => currency.name).filter((name): name is string => !!name);
     const current = this.draft?.financial.currencyCode;
     return [...new Set([DEFAULT_CURRENCY, ...names, ...(current ? [current] : [])])].map((code) => ({ label: code, value: code }));
   }
 
   protected get templateOptions(): { label: string; value: number }[] {
-    return (this.templates.value() ?? []).filter((template) => template.id != null)
+    return (resourceValue(this.templates) ?? []).filter((template) => template.id != null)
       .map((template) => ({ label: template.title || `#${template.id}`, value: template.id! }));
   }
 

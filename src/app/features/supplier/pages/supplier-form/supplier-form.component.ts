@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -18,15 +18,15 @@ import { CreateSupplierCommand } from '../../../../../nswag/api-client';
   selector: 'app-supplier-form',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     InputTextModule,
     CardModule,
     SkeletonModule
-  ],
+],
   templateUrl: './supplier-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./supplier-form.component.scss']
 })
 export class SupplierFormComponent implements OnInit {

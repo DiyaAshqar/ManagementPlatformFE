@@ -68,7 +68,7 @@
                         <p-button
                             [label]="editingIndex() !== null ? ('common.update' | translate) : ('common.add' | translate)"
                             icon="pi pi-check" (onClick)="addEntry()"
-                            [disabled]="step5Form.get('supplierServiceDto')?.invalid">
+                            [disabled]="$safeNavigationMigration(step5Form.get('supplierServiceDto')?.invalid)">
                         </p-button>
                     </div>
 

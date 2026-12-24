@@ -1,5 +1,5 @@
 import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';
-import { Component, OnChanges, OnInit, SimpleChanges, booleanAttribute, computed, contentChildren, input, model, output, signal } from '@angular/core';
+import { Component, OnChanges, OnInit, SimpleChanges, booleanAttribute, computed, contentChildren, input, model, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiSelect } from '../fields/select.component';
@@ -28,6 +28,7 @@ function readField(row: unknown, field: string): unknown {
   imports: [NgClass, NgStyle, NgTemplateOutlet, FormsModule, UiSelect, TranslatePipe],
   templateUrl: './table.component.html',
   host: { class: 'ui-table-host' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   exportAs: 'pTable',
 })
 export class UiTable implements OnChanges, OnInit {

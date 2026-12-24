@@ -1,10 +1,11 @@
+import { OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { DatePipe } from '@angular/common';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
 
@@ -16,16 +17,12 @@ import { ErrorInterceptor } from './core/interceptors/error.interceptor';
 import { LoadingInterceptor } from './core/interceptors/loading.interceptor';
 import { SuccessInterceptor } from './core/interceptors/success.interceptor';
 
-// Factory function for TranslateHttpLoader
-export function createTranslateLoader(http: HttpClient) {
-  return new TranslateHttpLoader(http, '/assets/i18n/', '.json');
-}
-
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(
+      withXhr(),
       withInterceptors([
         ErrorInterceptor,
         SuccessInterceptor,
@@ -34,6 +31,8 @@ export const appConfig: ApplicationConfig = {
       ])
     ),
     provideAnimationsAsync(),
+    // Keeps dialogs and dropdowns in the page's z-index order; in the browser top layer they would cover the toasts.
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: false } },
     ConfirmationService,
     MessageService,
     DialogService,
@@ -73,15 +72,10 @@ export const appConfig: ApplicationConfig = {
     {
       provide: API_BASE_URL, useFactory: () => environment.nSwagUrl
     },
-    importProvidersFrom(
-      TranslateModule.forRoot({
-        fallbackLang: 'en',
-        loader: {
-          provide: TranslateLoader,
-          useFactory: createTranslateLoader,
-          deps: [HttpClient]
-        }
-      })
-    )
+    provideTranslateService({
+      fallbackLang: 'en',
+      // A missing file fails the language load instead of switching to an empty language.
+      loader: provideTranslateHttpLoader({ prefix: '/assets/i18n/', suffix: '.json', failOnError: true })
+    })
   ]
 };

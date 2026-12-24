@@ -1,8 +1,8 @@
-import { CommonModule } from '@angular/common';
-import { Component, computed, OnInit, signal } from '@angular/core';
+
+import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
@@ -33,9 +33,8 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
   selector: 'app-project-detail',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     CardModule,
     TabsModule,
@@ -51,10 +50,10 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     StageKanbanComponent,
     TimeframeComponent,
     DocumentsStageComponent,
-    HasPermissionDirective,
-    // StagingBoardComponent
-  ],
+    HasPermissionDirective
+],
   templateUrl: './project-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./project-detail.component.scss']
 })
 export class ProjectDetailComponent implements OnInit {

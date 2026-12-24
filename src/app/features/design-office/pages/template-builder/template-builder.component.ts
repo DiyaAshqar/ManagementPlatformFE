@@ -1,5 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -42,6 +42,7 @@ const LIST_URL = '/office/stage-templates';
     SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, EnumLabelPipe, LoadErrorComponent,
   ],
   templateUrl: './template-builder.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './template-builder.component.scss',
 })
 export class OfficeTemplateBuilderComponent {

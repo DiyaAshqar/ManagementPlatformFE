@@ -8,7 +8,7 @@ import {
   Output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MenuItem } from 'primeng/api';
 import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
@@ -43,7 +43,7 @@ export interface ToolbarExportFlags {
   imports: [
     DatePipe,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     MenuModule,
     BadgeModule,

@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -24,16 +24,16 @@ import {
   selector: 'app-step2',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     SelectModule,
     ProgressSpinnerModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     NumberInputComponent
-  ],
+],
   templateUrl: './step2.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './step2.component.scss',
 })
 export class Step2Component implements OnInit, OnDestroy {

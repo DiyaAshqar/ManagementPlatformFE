@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 
@@ -15,6 +15,7 @@ import { ButtonModule } from 'primeng/button';
         [loading]="retrying()" (onClick)="retry.emit()" />
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .load-error {
       display: flex;

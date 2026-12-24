@@ -1,7 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -32,10 +32,9 @@ import {
   selector: 'app-material-management',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     TableModule,
     InputTextModule,
@@ -48,9 +47,10 @@ import {
     TagModule,
     CardModule,
     DividerModule
-  ],
+],
   providers: [ConfirmationService],
   templateUrl: './material-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./material-management.component.scss']
 })
 export class MaterialManagementComponent implements OnInit {

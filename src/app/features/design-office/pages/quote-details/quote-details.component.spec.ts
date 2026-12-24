@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ClientDto, GetProjectDto, QuotationDto, QuotationStatus } from '../../../../../nswag/api-client';
@@ -45,8 +45,9 @@ describe('OfficeQuoteDetailsComponent', () => {
     api.revisions.and.returnValue(of([q]));
     params = new BehaviorSubject(convertToParamMap({ id }));
     TestBed.configureTestingModule({
-      imports: [OfficeQuoteDetailsComponent, TranslateModule.forRoot()],
+      imports: [OfficeQuoteDetailsComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: params.asObservable() } },
@@ -173,8 +174,9 @@ describe('OfficeQuoteDetailsComponent', () => {
     api.revisions.and.returnValue(of([]));
     params = new BehaviorSubject(convertToParamMap({ id: '999' }));
     TestBed.configureTestingModule({
-      imports: [OfficeQuoteDetailsComponent, TranslateModule.forRoot()],
+      imports: [OfficeQuoteDetailsComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(), provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: params.asObservable() } },
         { provide: QuotationApiService, useValue: api },

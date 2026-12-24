@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { TemplateApiService } from '../../services/template-api.service';
   selector: 'app-office-template-list',
   standalone: true,
   imports: [RouterLink, TranslatePipe, ButtonModule, SkeletonModule, TableModule, LoadErrorComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './template-list.component.html',
 })
 export class OfficeTemplateListComponent {
@@ -23,7 +24,7 @@ export class OfficeTemplateListComponent {
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
 
-  protected readonly templates = rxResource({ loader: () => this.api.list() });
+  protected readonly templates = rxResource({ stream: () => this.api.list() });
   protected readonly skeletonRows = [1, 2, 3, 4];
 
   protected open(template: TemplateDto): void {

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { Component, input, OnDestroy, OnInit, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -36,7 +36,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     ProgressSpinnerModule,
     DatePickerModule,
     ButtonModule,
-    TranslateModule,
+    TranslatePipe,
     FloatLabelModule,
     TableModule,
     TooltipModule,
@@ -44,6 +44,7 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     NumberInputComponent,
     AppNumberPipe
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './step4.component.html'
 })
 export class Step4Component implements OnInit, OnDestroy {

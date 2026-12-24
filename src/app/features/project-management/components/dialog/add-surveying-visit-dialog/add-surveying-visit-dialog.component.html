@@ -27,7 +27,9 @@
             </p-datepicker>
             <label for="visitDate">{{ 'dialogs.surveyingVisit.visitDate' | translate }} <span class="required-asterisk">*</span></label>
           </p-floatlabel>
-          <small *ngIf="isFieldInvalid('visitDate')" class="p-error">{{ 'dialogs.surveyingVisit.visitDateRequired' | translate }}</small>
+          @if (isFieldInvalid('visitDate')) {
+            <small class="p-error">{{ 'dialogs.surveyingVisit.visitDateRequired' | translate }}</small>
+          }
         </div>
       </div>
 
@@ -41,138 +43,150 @@
               formControlName="surveyor"
               class="w-full"
               [class.ng-invalid]="isFieldInvalid('surveyor')" />
-            <label for="surveyor">{{ 'dialogs.surveyingVisit.surveyor' | translate }} <span class="required-asterisk">*</span></label>
-          </p-floatlabel>
-          <small *ngIf="isFieldInvalid('surveyor')" class="p-error">{{ 'dialogs.surveyingVisit.surveyorRequired' | translate }}</small>
+              <label for="surveyor">{{ 'dialogs.surveyingVisit.surveyor' | translate }} <span class="required-asterisk">*</span></label>
+            </p-floatlabel>
+            @if (isFieldInvalid('surveyor')) {
+              <small class="p-error">{{ 'dialogs.surveyingVisit.surveyorRequired' | translate }}</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <!-- Purpose -->
-      <div class="col-12">
-        <div class="field">
-          <p-floatlabel variant="in">
-            <textarea
-              pTextarea
-              id="purpose"
-              formControlName="purpose"
-              rows="2"
-              class="w-full"
-              [class.ng-invalid]="isFieldInvalid('purpose')">
-            </textarea>
-            <label for="purpose">{{ 'dialogs.surveyingVisit.purpose' | translate }} <span class="required-asterisk">*</span></label>
-          </p-floatlabel>
-          <small *ngIf="isFieldInvalid('purpose')" class="p-error">{{ 'dialogs.surveyingVisit.purposeRequired' | translate }}</small>
+        <!-- Purpose -->
+        <div class="col-12">
+          <div class="field">
+            <p-floatlabel variant="in">
+              <textarea
+                pTextarea
+                id="purpose"
+                formControlName="purpose"
+                rows="2"
+                class="w-full"
+                [class.ng-invalid]="isFieldInvalid('purpose')">
+              </textarea>
+              <label for="purpose">{{ 'dialogs.surveyingVisit.purpose' | translate }} <span class="required-asterisk">*</span></label>
+            </p-floatlabel>
+            @if (isFieldInvalid('purpose')) {
+              <small class="p-error">{{ 'dialogs.surveyingVisit.purposeRequired' | translate }}</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <!-- Unit -->
-      <div class="col-12 md:col-6">
-        <div class="field">
-          <p-floatlabel variant="in">
-            <p-select
-              inputId="unitId"
-              formControlName="unitId"
-              [options]="unitOptions"
-              optionLabel="label"
-              optionValue="value"
-              [showClear]="true"
-              class="w-full"
-              appendTo="body"
-              [class.ng-invalid]="isFieldInvalid('unitId')">
-            </p-select>
-            <label for="unitId">{{ 'dialogs.surveyingVisit.unit' | translate }} <span class="required-asterisk">*</span></label>
-          </p-floatlabel>
-          <small *ngIf="isFieldInvalid('unitId')" class="p-error">{{ 'dialogs.surveyingVisit.unitRequired' | translate }}</small>
+        <!-- Unit -->
+        <div class="col-12 md:col-6">
+          <div class="field">
+            <p-floatlabel variant="in">
+              <p-select
+                inputId="unitId"
+                formControlName="unitId"
+                [options]="unitOptions"
+                optionLabel="label"
+                optionValue="value"
+                [showClear]="true"
+                class="w-full"
+                appendTo="body"
+                [class.ng-invalid]="isFieldInvalid('unitId')">
+              </p-select>
+              <label for="unitId">{{ 'dialogs.surveyingVisit.unit' | translate }} <span class="required-asterisk">*</span></label>
+            </p-floatlabel>
+            @if (isFieldInvalid('unitId')) {
+              <small class="p-error">{{ 'dialogs.surveyingVisit.unitRequired' | translate }}</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <!-- Quantity -->
-      <div class="col-12 md:col-6">
-        <div class="field">
-          <p-floatlabel variant="in">
-            <app-number-input
-              inputId="quantity"
-              formControlName="quantity"
-              [min]="0"
-              [invalid]="isFieldInvalid('quantity')">
-            </app-number-input>
-            <label for="quantity">{{ 'dialogs.surveyingVisit.quantity' | translate }} <span class="required-asterisk">*</span></label>
-          </p-floatlabel>
-          <small *ngIf="isFieldInvalid('quantity')" class="p-error">{{ 'dialogs.surveyingVisit.quantityRequired' | translate }}</small>
+        <!-- Quantity -->
+        <div class="col-12 md:col-6">
+          <div class="field">
+            <p-floatlabel variant="in">
+              <app-number-input
+                inputId="quantity"
+                formControlName="quantity"
+                [min]="0"
+                [invalid]="isFieldInvalid('quantity')">
+              </app-number-input>
+              <label for="quantity">{{ 'dialogs.surveyingVisit.quantity' | translate }} <span class="required-asterisk">*</span></label>
+            </p-floatlabel>
+            @if (isFieldInvalid('quantity')) {
+              <small class="p-error">{{ 'dialogs.surveyingVisit.quantityRequired' | translate }}</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <!-- Unit Price -->
-      <div class="col-12">
-        <div class="field">
-          <p-floatlabel variant="in">
-            <app-number-input
-              inputId="price"
-              formControlName="price"
-              [min]="0"
-              [invalid]="isFieldInvalid('price')">
-            </app-number-input>
-            <label for="price">{{ 'dialogs.surveyingVisit.unitPrice' | translate }} <span class="required-asterisk">*</span></label>
-          </p-floatlabel>
-          <small *ngIf="isFieldInvalid('price')" class="p-error">{{ 'dialogs.surveyingVisit.unitPriceRequired' | translate }}</small>
+        <!-- Unit Price -->
+        <div class="col-12">
+          <div class="field">
+            <p-floatlabel variant="in">
+              <app-number-input
+                inputId="price"
+                formControlName="price"
+                [min]="0"
+                [invalid]="isFieldInvalid('price')">
+              </app-number-input>
+              <label for="price">{{ 'dialogs.surveyingVisit.unitPrice' | translate }} <span class="required-asterisk">*</span></label>
+            </p-floatlabel>
+            @if (isFieldInvalid('price')) {
+              <small class="p-error">{{ 'dialogs.surveyingVisit.unitPriceRequired' | translate }}</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <!-- Status -->
-      <div class="col-12 md:col-6">
-        <div class="field">
-          <p-floatlabel variant="in">
-            <p-select
-              inputId="status"
-              formControlName="status"
-              [options]="statusOptions"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full"
-              appendTo="body"
-              [class.ng-invalid]="isFieldInvalid('status')">
-            </p-select>
-            <label for="status">{{ 'dialogs.surveyingVisit.status' | translate }} <span class="required-asterisk">*</span></label>
-          </p-floatlabel>
-          <small *ngIf="isFieldInvalid('status')" class="p-error">{{ 'dialogs.surveyingVisit.statusRequired' | translate }}</small>
+        <!-- Status -->
+        <div class="col-12 md:col-6">
+          <div class="field">
+            <p-floatlabel variant="in">
+              <p-select
+                inputId="status"
+                formControlName="status"
+                [options]="statusOptions"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full"
+                appendTo="body"
+                [class.ng-invalid]="isFieldInvalid('status')">
+              </p-select>
+              <label for="status">{{ 'dialogs.surveyingVisit.status' | translate }} <span class="required-asterisk">*</span></label>
+            </p-floatlabel>
+            @if (isFieldInvalid('status')) {
+              <small class="p-error">{{ 'dialogs.surveyingVisit.statusRequired' | translate }}</small>
+            }
+          </div>
         </div>
-      </div>
 
-      <!-- Subtotal preview -->
-      <div class="col-12">
-        <div class="sv-subtotal-preview">
-          <span class="label">{{ 'dialogs.surveyingVisit.subtotal' | translate }}:</span>
-          <span class="value">{{ computedSubTotal | appNumber }}</span>
+        <!-- Subtotal preview -->
+        <div class="col-12">
+          <div class="sv-subtotal-preview">
+            <span class="label">{{ 'dialogs.surveyingVisit.subtotal' | translate }}:</span>
+            <span class="value">{{ computedSubTotal | appNumber }}</span>
+          </div>
         </div>
+
       </div>
+    </form>
 
-    </div>
-  </form>
+    @if (isEditMode && editItem?.id) {
+      <div style="margin-top: 1.5rem;">
+        <app-documents-table
+          [attachmentType]="AttachmentType.SurveyingVisit"
+          [relationshipId]="editItem!.id!"
+          contextLabel="Surveying Visit">
+        </app-documents-table>
+      </div>
+    }
 
-  @if (isEditMode && editItem?.id) {
-    <div style="margin-top: 1.5rem;">
-      <app-documents-table
-        [attachmentType]="AttachmentType.SurveyingVisit"
-        [relationshipId]="editItem!.id!"
-        contextLabel="Surveying Visit">
-      </app-documents-table>
-    </div>
-  }
-
-  <ng-template pTemplate="footer">
-    <p-button
-      [label]="'dialogs.surveyingVisit.cancel' | translate"
-      icon="pi pi-times"
-      (onClick)="onHide()"
-      severity="secondary"
-      [outlined]="true">
-    </p-button>
-    <p-button
-      [label]="(isEditMode ? 'dialogs.surveyingVisit.update' : 'dialogs.surveyingVisit.schedule') | translate"
-      icon="pi pi-check"
-      (onClick)="onSubmit()"
-      [loading]="isSubmitting()"
-      [disabled]="visitForm.invalid">
-    </p-button>
-  </ng-template>
-</p-dialog>
+    <ng-template pTemplate="footer">
+      <p-button
+        [label]="'dialogs.surveyingVisit.cancel' | translate"
+        icon="pi pi-times"
+        (onClick)="onHide()"
+        severity="secondary"
+        [outlined]="true">
+      </p-button>
+      <p-button
+        [label]="(isEditMode ? 'dialogs.surveyingVisit.update' : 'dialogs.surveyingVisit.schedule') | translate"
+        icon="pi pi-check"
+        (onClick)="onSubmit()"
+        [loading]="isSubmitting()"
+        [disabled]="visitForm.invalid">
+      </p-button>
+    </ng-template>
+  </p-dialog>

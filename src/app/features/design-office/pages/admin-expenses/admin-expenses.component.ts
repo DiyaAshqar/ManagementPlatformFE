@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
@@ -23,9 +23,10 @@ import { AdminExpense, AdminExpenseCategory, PaymentMethod } from '../../models/
   selector: 'app-office-admin-expenses',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, TranslateModule, ButtonModule, TableModule, SelectModule, InputTextModule, InputNumberModule,
+    CommonModule, FormsModule, TranslatePipe, ButtonModule, TableModule, SelectModule, InputTextModule, InputNumberModule,
     IconFieldModule, InputIconModule, CheckboxModule, TagModule, JodPipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-expenses.component.html',
 })
 export class OfficeAdminExpensesComponent {

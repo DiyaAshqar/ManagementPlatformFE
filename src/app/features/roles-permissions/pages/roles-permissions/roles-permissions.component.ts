@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -33,9 +33,8 @@ import { RolePermissionsApiService } from '../../services/role-permissions-api.s
   selector: 'app-roles-permissions',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     CheckboxModule,
     SelectModule,
@@ -44,9 +43,10 @@ import { RolePermissionsApiService } from '../../services/role-permissions-api.s
     TabsModule,
     TagModule,
     TooltipModule,
-    HasPermissionDirective,
-  ],
+    HasPermissionDirective
+],
   templateUrl: './roles-permissions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./roles-permissions.component.scss'],
 })
 export class RolesPermissionsComponent implements OnInit {

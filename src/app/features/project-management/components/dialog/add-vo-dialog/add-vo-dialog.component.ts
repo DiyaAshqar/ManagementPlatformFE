@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 // PrimeNG Imports
@@ -11,7 +11,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { MessageService } from 'primeng/api';
 import { CreateProjectVOCommand, IGetProjectVODto } from '../../../../../../nswag/api-client';
@@ -22,21 +22,21 @@ import { AppNumberPipe } from '../../../../../shared/pipes/app-number.pipe';
     selector: 'app-add-vo-dialog',
     standalone: true,
     imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        DialogModule,
-        ButtonModule,
-        InputTextModule,
-        TextareaModule,
-        SelectModule,
-        TranslateModule,
-        FloatLabelModule,
-        CheckboxModule,
-        DatePickerModule,
-        NumberInputComponent,
-        AppNumberPipe
-    ],
+    ReactiveFormsModule,
+    DialogModule,
+    ButtonModule,
+    InputTextModule,
+    TextareaModule,
+    SelectModule,
+    TranslatePipe,
+    FloatLabelModule,
+    CheckboxModule,
+    DatePickerModule,
+    NumberInputComponent,
+    AppNumberPipe
+],
     templateUrl: './add-vo-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./add-vo-dialog.component.scss']
 })
 export class AddVoDialogComponent implements OnInit, OnChanges {

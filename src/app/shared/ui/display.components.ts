@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, booleanAttribute, contentChildren, input, signal } from '@angular/core';
+import { Component, booleanAttribute, contentChildren, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiTemplate } from './template.directive';
 
@@ -20,6 +20,7 @@ import { UiTemplate } from './template.directive';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-card-host' },
 })
 export class UiCard {
@@ -33,6 +34,7 @@ export class UiCard {
 @Component({
   selector: 'p-tag, p-badge',
   imports: [NgClass],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <span class="ui-tag p-tag" [ngClass]="styleClass()" [class.ui-tag-rounded]="rounded()" [attr.data-severity]="severity()"
       [attr.data-size]="size()">
@@ -54,6 +56,7 @@ export class UiTag {
 @Component({
   selector: 'p-avatar',
   imports: [NgClass],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <span class="ui-avatar p-avatar" [ngClass]="styleClass()" [attr.data-size]="size()" [class.ui-avatar-circle]="shape() === 'circle'">
       @if (image()) {
@@ -78,6 +81,7 @@ export class UiAvatar {
 @Component({
   selector: 'p-avatarGroup, p-avatargroup',
   template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-avatar-group' },
 })
 export class UiAvatarGroup {}
@@ -85,6 +89,7 @@ export class UiAvatarGroup {}
 @Component({
   selector: 'p-chip',
   imports: [NgClass, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (visible()) {
       <span class="ui-chip p-chip" [ngClass]="styleClass()">
@@ -114,6 +119,7 @@ export class UiChip {
     <span class="ui-skeleton p-skeleton" [ngClass]="styleClass()" [style.width]="width()" [style.height]="height()"
       [style.border-radius]="shape() === 'circle' ? '50%' : borderRadius()" aria-hidden="true"></span>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-skeleton-host' },
 })
 export class UiSkeleton {
@@ -127,6 +133,7 @@ export class UiSkeleton {
 @Component({
   selector: 'p-progressBar, p-progressbar',
   imports: [NgClass],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-progress-bar p-progressbar" [ngClass]="styleClass()" role="progressbar" [attr.aria-valuenow]="value()">
       <div class="ui-progress-value p-progressbar-value" [style.width.%]="value() ?? 0">
@@ -144,6 +151,7 @@ export class UiProgressBar {
 @Component({
   selector: 'p-progressSpinner, p-progressspinner',
   imports: [NgClass, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-spinner" [ngClass]="styleClass()" role="status" [attr.aria-label]="'common.loading' | translate">
       <svg viewBox="0 0 40 40" [style.animation-duration]="animationDuration()" aria-hidden="true">
@@ -161,6 +169,7 @@ export class UiSpinner {
 @Component({
   selector: 'p-message',
   imports: [NgClass],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ui-message p-message" [ngClass]="styleClass()" [attr.data-severity]="severity()" role="status">
       <i class="pi" [class.pi-check-circle]="severity() === 'success'"
@@ -179,6 +188,7 @@ export class UiMessage {
 @Component({
   selector: 'p-divider',
   template: '<ng-content />',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'ui-divider', role: 'separator' },
 })
 export class UiDivider {}

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { catchError, finalize, switchMap, throwError } from 'rxjs';
 import { CreateProjectCommand, GetProjectDto, ProjectStatus, ProjectType } from '../../../../../nswag/api-client';
 import { injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { ApiResponseError, readErrorMessage, readFieldErrors } from '../../../../shared/utils/api-response.util';
 import { toLocalDay, toUtcDay } from '../../pages/quote-form/quotation-draft';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
@@ -88,6 +89,7 @@ export function projectCommand(form: ProjectForm, saved: GetProjectDto): CreateP
   imports: [
     FormsModule, TranslatePipe, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, InputTextModule, SelectModule, TextareaModule,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './edit-project-dialog.component.html',
 })
 export class EditProjectDialogComponent {
@@ -99,11 +101,11 @@ export class EditProjectDialogComponent {
   readonly saved = output<void>();
   readonly closed = output<void>();
 
-  private readonly clients = rxResource({ loader: () => this.lookups.clients() });
+  private readonly clients = rxResource({ stream: () => this.lookups.clients() });
 
   protected readonly statusOptions = injectEnumOptions('projectStatus');
   protected readonly clientOptions = computed(() => {
-    const options = (this.clients.value() ?? [])
+    const options = (resourceValue(this.clients) ?? [])
       .filter((client) => client.id != null)
       .map((client) => ({ value: client.id!, label: client.contactPerson?.trim() || `#${client.id}` }));
     // The project's own client stays selectable even when the list does not have it.

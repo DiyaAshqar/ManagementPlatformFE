@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 
 /**
@@ -11,7 +11,7 @@ import { ButtonModule } from 'primeng/button';
   selector: 'app-report-empty-state',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, TranslateModule, ButtonModule],
+  imports: [NgClass, TranslatePipe, ButtonModule],
   template: `
     <div class="report-empty" role="status" aria-live="polite">
       <i class="report-empty__icon" [ngClass]="isError ? 'pi pi-exclamation-triangle' : icon" aria-hidden="true"></i>

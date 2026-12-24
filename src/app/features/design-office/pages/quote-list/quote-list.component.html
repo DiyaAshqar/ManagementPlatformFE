@@ -77,7 +77,7 @@
             <td>{{ q.title || '—' }}</td>
             <td>{{ clientName(q.clientId) }}</td>
             <td class="of-num">{{ q.quotationDate | businessDate }}</td>
-            <td class="of-num of-strong">{{ q.financialDetails?.totalAmount | money: (q.financialDetails?.currencyCode === 'JOD' ? null : q.financialDetails?.currencyCode) }}</td>
+            <td class="of-num of-strong">{{ $safeNavigationMigration(q.financialDetails?.totalAmount) | money: (q.financialDetails?.currencyCode === 'JOD' ? null : $safeNavigationMigration(q.financialDetails?.currencyCode)) }}</td>
             <td><app-status-badge type="quotationStatus" [value]="q.status" /></td>
             <td class="of-num">{{ q.revisionNumber ?? '—' }}</td>
             <td class="quote-actions">

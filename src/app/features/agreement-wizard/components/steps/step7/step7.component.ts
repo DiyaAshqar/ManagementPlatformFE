@@ -1,8 +1,8 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, input, OnDestroy, OnInit, output, signal, ViewChild, inject } from '@angular/core';
+
+import { Component, ElementRef, input, OnDestroy, OnInit, output, signal, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { InputTextModule } from 'primeng/inputtext';
@@ -29,16 +29,16 @@ interface Attachment {
   selector: 'app-step7',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     ProgressSpinnerModule,
     InputTextModule,
     ProgressBarModule,
-    TooltipModule,
-  ],
+    TooltipModule
+],
   templateUrl: './step7.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./step7.component.scss']
 })
 export class Step7Component implements OnInit, OnDestroy {

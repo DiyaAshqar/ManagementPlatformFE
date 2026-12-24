@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ClaimAdjustmentType, ClaimDetailsDto, ClaimDto } from '../../../../../nswag/api-client';
@@ -75,8 +75,9 @@ describe('OfficeClaimDetailsComponent', () => {
   function open(claim$ = of(claim())): void {
     api.get.and.returnValue(claim$);
     TestBed.configureTestingModule({
-      imports: [OfficeClaimDetailsComponent, TranslateModule.forRoot()],
+      imports: [OfficeClaimDetailsComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { paramMap: new BehaviorSubject(convertToParamMap({ id: '3' })) } },

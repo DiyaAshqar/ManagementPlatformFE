@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 // PrimeNG
@@ -10,7 +10,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import {
   AttachmentType,
@@ -31,8 +31,7 @@ export enum VisitStatus {
   selector: 'app-add-surveying-visit-dialog',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslateModule,
+    TranslatePipe,
     ReactiveFormsModule,
     DialogModule,
     ButtonModule,
@@ -44,8 +43,9 @@ export enum VisitStatus {
     DocumentsTableComponent,
     NumberInputComponent,
     AppNumberPipe
-  ],
+],
   templateUrl: './add-surveying-visit-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-surveying-visit-dialog.component.scss']
 })
 export class AddSurveyingVisitDialogComponent implements OnInit, OnChanges {

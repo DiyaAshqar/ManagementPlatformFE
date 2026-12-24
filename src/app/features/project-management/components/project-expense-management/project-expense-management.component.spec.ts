@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 
@@ -34,8 +34,9 @@ describe('Project expense payment status', () => {
   beforeEach(() => {
     createOrUpdate = jasmine.createSpy('createOrUpdate').and.returnValue(of({ succeeded: false }));
     TestBed.configureTestingModule({
-      imports: [ProjectExpenseManagementComponent, TranslateModule.forRoot()],
+      imports: [ProjectExpenseManagementComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         MessageService,
         { provide: AuthService, useValue: { hasPermission: () => true, hasAnyPermission: () => true, permissions: signal([]) } },

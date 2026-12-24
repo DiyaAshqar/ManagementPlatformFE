@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, TemplateRef, booleanAttribute, computed, contentChild, inject, input, model } from '@angular/core';
+import { Component, ElementRef, TemplateRef, booleanAttribute, computed, contentChild, inject, input, model, ChangeDetectionStrategy } from '@angular/core';
 
 type NavigationValue = string | number;
 let nextNavigationId = 0;
 
 @Component({
   selector: 'p-tabs',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-tabs ui-tabs" [class]="styleClass()"><ng-content /></div>',
 })
 export class UiTabs {
@@ -20,6 +21,7 @@ export class UiTabs {
 
 @Component({
   selector: 'p-tablist',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-tablist p-tablist-tab-list ui-tablist" role="tablist" (keydown)="navigate($event)"><ng-content /></div>',
 })
 export class UiTabList {
@@ -42,6 +44,7 @@ export class UiTabList {
 
 @Component({
   selector: 'p-tab',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" class="p-tab ui-tab" role="tab" [id]="tabs.tabId(value())"
       [class.p-tab-active]="active()" [attr.aria-selected]="active()" [attr.aria-controls]="tabs.panelId(value())"
@@ -56,12 +59,14 @@ export class UiTab {
 
 @Component({
   selector: 'p-tabpanels',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-tabpanels ui-tabpanels"><ng-content /></div>',
 })
 export class UiTabPanels {}
 
 @Component({
   selector: 'p-tabpanel',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="p-tabpanel ui-tabpanel" role="tabpanel" [id]="tabs.panelId(value())" [attr.aria-labelledby]="tabs.tabId(value())"
       [hidden]="!tabs.active(value())"><ng-content /></div>
@@ -74,6 +79,7 @@ export class UiTabPanel {
 
 @Component({
   selector: 'p-accordion',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-accordion ui-accordion"><ng-content /></div>',
 })
 export class UiAccordion {
@@ -82,6 +88,7 @@ export class UiAccordion {
 
 @Component({
   selector: 'p-accordion-panel',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-accordionpanel ui-accordion-panel" [class.p-accordionpanel-active]="active()"><ng-content /></div>',
 })
 export class UiAccordionPanel {
@@ -94,6 +101,7 @@ export class UiAccordionPanel {
 
 @Component({
   selector: 'p-accordion-header',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button class="p-accordionheader ui-accordion-toggle" type="button" [id]="panel.id + '-title'"
       [attr.aria-expanded]="panel.active()" [attr.aria-controls]="panel.id" (click)="panel.toggle()">
@@ -108,6 +116,7 @@ export class UiAccordionHeader {
 
 @Component({
   selector: 'p-accordion-content',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="p-accordioncontent ui-accordion-content" [id]="panel.id" [attr.aria-labelledby]="panel.id + '-title'"
       [hidden]="!panel.active()"><ng-content /></section>
@@ -119,6 +128,7 @@ export class UiAccordionContent {
 
 @Component({
   selector: 'p-stepper',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-stepper ui-stepper"><ng-content /></div>',
 })
 export class UiStepper {
@@ -130,6 +140,7 @@ export class UiStepper {
 
 @Component({
   selector: 'p-step-list',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-steplist ui-step-list" role="list"><ng-content /></div>',
 })
 export class UiStepList {}
@@ -137,6 +148,7 @@ export class UiStepList {}
 @Component({
   selector: 'p-step',
   host: { '[class.ui-step-complete]': 'completed()' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="p-step ui-step" [class.p-step-active]="active()" role="listitem">
       <button class="p-step-header ui-step-header" type="button"
@@ -157,6 +169,7 @@ export class UiStep {
 
 @Component({
   selector: 'p-step-panels',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: '<div class="p-steppanels ui-step-panels"><ng-content /></div>',
 })
 export class UiStepPanels {}
@@ -164,6 +177,7 @@ export class UiStepPanels {}
 @Component({
   selector: 'p-step-panel',
   imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (stepper.value() === value()) {
       <div class="p-steppanel ui-step-panel">

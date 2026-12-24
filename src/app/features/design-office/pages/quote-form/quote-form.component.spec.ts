@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 
 import { ClientDto, CreateQuotationCommand, QuotationDto, TemplateDto } from '../../../../../nswag/api-client';
@@ -44,8 +44,9 @@ describe('OfficeQuoteFormComponent', () => {
 
   function open(id: string | null): void {
     TestBed.configureTestingModule({
-      imports: [OfficeQuoteFormComponent, TranslateModule.forRoot()],
+      imports: [OfficeQuoteFormComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id ? { id } : {}) } } },

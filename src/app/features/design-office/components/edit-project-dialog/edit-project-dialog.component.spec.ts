@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { ClientDto, GetProjectDto, ProjectStatus } from '../../../../../nswag/api-client';
@@ -77,8 +77,9 @@ describe('EditProjectDialogComponent', () => {
     api.get.and.returnValue(of(project));
     api.update.and.returnValue(of(9));
     TestBed.configureTestingModule({
-      imports: [EditProjectDialogComponent, TranslateModule.forRoot()],
+      imports: [EditProjectDialogComponent],
       providers: [
+        provideTranslateService(),
         provideNoopAnimations(),
         { provide: OfficeProjectApiService, useValue: api },
         { provide: LookupService, useValue: { clients: () => of([ClientDto.fromJS({ id: 1, contactPerson: 'Ahmad' })]) } },

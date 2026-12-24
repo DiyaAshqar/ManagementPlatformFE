@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
@@ -28,8 +28,9 @@ interface AssignedRole {
 @Component({
   selector: 'app-assign-role-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ButtonModule, SelectModule, MessageModule, TooltipModule],
+  imports: [FormsModule, TranslatePipe, ButtonModule, SelectModule, MessageModule, TooltipModule],
   templateUrl: './assign-role-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./assign-role-dialog.component.scss'],
 })
 export class AssignRoleDialogComponent implements OnInit {

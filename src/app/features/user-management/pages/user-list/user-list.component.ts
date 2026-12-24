@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { ButtonModule } from 'primeng/button';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -23,9 +23,8 @@ import { UsersApiService } from '../../services/users-api.service';
   selector: 'app-user-list',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     TableModule,
     InputTextModule,
@@ -33,9 +32,10 @@ import { UsersApiService } from '../../services/users-api.service';
     InputIconModule,
     SkeletonModule,
     TooltipModule,
-    TagModule,
-  ],
+    TagModule
+],
   templateUrl: './user-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./user-list.component.scss'],
 })
 export class UserListComponent implements OnInit {

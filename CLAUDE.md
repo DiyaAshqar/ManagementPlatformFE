@@ -4,10 +4,10 @@ Guidance for Claude Code (and humans) working in this repository.
 
 ## Project
 
-**Management Platform FE** is a construction project management platform built with Angular 19, standalone components, and signals. The app supports English and Arabic, including RTL layouts, via `@ngx-translate`.
+**Management Platform FE** is a construction project management platform built with Angular 22, standalone components, and signals. The app supports English and Arabic, including RTL layouts, via `@ngx-translate`.
 
 - Package name: `construction`
-- Node/Angular: Angular 19.1, TypeScript 5.7, RxJS 7.8
+- Node/Angular: Angular 22.3 (needs Node 22.22.3+, 24.15+ or 26+), TypeScript 6.0, RxJS 7.8
 - UI: app-owned Angular components under `src/app/shared/ui`, with PrimeFlex utilities and PrimeIcons
 - State: Angular **signals** (no NgRx)
 

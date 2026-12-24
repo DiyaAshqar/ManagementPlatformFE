@@ -49,7 +49,7 @@
             <p-select inputId="status" formControlName="status" [options]="statusOptions" optionValue="value"
               appendTo="body" styleClass="w-full">
               <ng-template let-option pTemplate="item">{{ option.label | translate }}</ng-template>
-              <ng-template let-option pTemplate="selectedItem">{{ option?.label | translate }}</ng-template>
+              <ng-template let-option pTemplate="selectedItem">{{ $safeNavigationMigration(option?.label) | translate }}</ng-template>
             </p-select>
           </div>
 

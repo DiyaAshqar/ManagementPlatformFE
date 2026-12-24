@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { format } from 'date-fns';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -23,9 +23,8 @@ import { SubtaskDialogComponent } from '../subtask-dialog/subtask-dialog.compone
   selector: 'app-work-item-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     InputTextModule,
     SelectModule,
     TextareaModule,
@@ -35,8 +34,9 @@ import { SubtaskDialogComponent } from '../subtask-dialog/subtask-dialog.compone
     TooltipModule,
     DatePickerModule,
     DocumentsTableComponent
-  ],
+],
   templateUrl: './work-item-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./work-item-dialog.component.scss']
 })
 export class WorkItemDialogComponent implements OnInit {

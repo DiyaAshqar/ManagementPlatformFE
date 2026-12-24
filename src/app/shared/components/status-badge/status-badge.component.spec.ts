@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { StatusBadgeComponent } from './status-badge.component';
 
@@ -8,7 +8,7 @@ describe('StatusBadgeComponent', () => {
   const badge = () => fixture.nativeElement.querySelector('.status-badge') as HTMLElement;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [StatusBadgeComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [StatusBadgeComponent], providers: [provideTranslateService()] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', { business: { enums: { claimStatus: { overdue: 'Overdue' } } } });
     translate.setTranslation('ar', { business: { enums: { claimStatus: { overdue: 'متأخرة' } } } });

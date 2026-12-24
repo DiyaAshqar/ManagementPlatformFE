@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -24,8 +24,7 @@ import { NumberInputComponent } from '../../../../../shared/components/number-in
   selector: 'app-add-contractor-dialog',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslateModule,
+    TranslatePipe,
     ReactiveFormsModule,
     DialogModule,
     ButtonModule,
@@ -33,9 +32,10 @@ import { NumberInputComponent } from '../../../../../shared/components/number-in
     FloatLabelModule,
     CalendarModule,
     NumberInputComponent
-  ],
+],
   providers: [ConstructorClient],
   templateUrl: './add-contractor-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./add-contractor-dialog.component.scss']
 })
 export class AddContractorDialogComponent implements OnInit, OnChanges, OnDestroy {

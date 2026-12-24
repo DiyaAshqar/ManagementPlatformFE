@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   AfterViewInit,
   Component,
@@ -11,10 +11,11 @@ import {
   inject,
   signal,
   ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG
 import { ButtonModule } from 'primeng/button';
@@ -67,9 +68,8 @@ interface DependencyLine {
   selector: 'app-timeframe',
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonModule,
     CardModule,
     DrawerModule,
@@ -84,9 +84,10 @@ interface DependencyLine {
     TooltipModule,
     DatePickerModule,
     ChipModule,
-    DividerModule,
-  ],
+    DividerModule
+],
   templateUrl: './timeframe.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './timeframe.component.scss',
 })
 export class TimeframeComponent implements OnInit, AfterViewInit {

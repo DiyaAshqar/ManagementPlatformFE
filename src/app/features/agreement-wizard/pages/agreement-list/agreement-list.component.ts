@@ -1,7 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 // PrimeNG Imports
 import { TableModule } from 'primeng/table';
@@ -22,16 +22,16 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     selector: 'app-agreement-list',
     standalone: true,
     imports: [
-        CommonModule,
-        TranslateModule,
-        TableModule,
-        ButtonModule,
-        CardModule,
-        InputTextModule,
-        TooltipModule,
-        HasPermissionDirective,
-    ],
+    TranslatePipe,
+    TableModule,
+    ButtonModule,
+    CardModule,
+    InputTextModule,
+    TooltipModule,
+    HasPermissionDirective
+],
     templateUrl: './agreement-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./agreement-list.component.scss']
 })
 export class AgreementListComponent {

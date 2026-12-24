@@ -1,6 +1,6 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+
+import { TranslatePipe } from '@ngx-translate/core';
 import { AccordionModule } from 'primeng/accordion';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TabsModule } from 'primeng/tabs';
@@ -24,8 +24,7 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
   selector: 'app-milestone-stage',
   standalone: true,
   imports: [
-    CommonModule,
-    TranslateModule,
+    TranslatePipe,
     AccordionModule,
     SkeletonModule,
     TabsModule,
@@ -41,8 +40,9 @@ import { HasPermissionDirective } from '../../../../core/auth/directives/has-per
     WirTabComponent,
     PreparingStageComponent,
     HasPermissionDirective
-  ],
+],
   templateUrl: './milestone-stage.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./milestone-stage.component.scss']
 })
 export class MilestoneStageComponent implements OnInit {

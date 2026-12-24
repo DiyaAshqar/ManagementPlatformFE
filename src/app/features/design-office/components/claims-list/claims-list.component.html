@@ -7,7 +7,7 @@
           @if (loading() && !loaded()) {
             <p-skeleton width="5rem" height="1.5rem" styleClass="mt-1" />
           } @else {
-            <div class="of-stat-value of-num" data-field="amount">{{ summary()?.[card.key]?.totalAmount | money }}</div>
+            <div class="of-stat-value of-num" data-field="amount">{{ $safeNavigationMigration(summary()?.[card.key]?.totalAmount) | money }}</div>
             <div class="of-stat-sub" data-field="count">{{ 'office.claims.claimCount' | translate: { count: summary()?.[card.key]?.count ?? 0 } }}</div>
           }
         </div>

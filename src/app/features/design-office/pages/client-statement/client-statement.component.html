@@ -9,7 +9,7 @@
     <div class="of-header-left">
       <div class="of-header-icon"><i class="pi pi-book"></i></div>
       <div>
-        <h1 class="of-title">{{ 'office.statement.titleOf' | translate: { name: client()?.name } }}</h1>
+        <h1 class="of-title">{{ 'office.statement.titleOf' | translate: { name: $safeNavigationMigration(client()?.name) } }}</h1>
         <p class="of-subtitle">{{ 'office.client.phone' | translate }}: {{ client()?.phone || '—' }} · {{ 'office.projects.title' | translate }}: {{ projectCodes() || '—' }}</p>
       </div>
     </div>
