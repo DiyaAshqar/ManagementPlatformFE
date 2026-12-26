@@ -23,6 +23,7 @@ export interface ProjectForm {
   title: string;
   description: string;
   clientId: number | null;
+  managerId: number | null;
   status: ProjectStatus;
   startDate: Date | null;
   endDate: Date | null;
@@ -36,6 +37,7 @@ export function projectForm(project: GetProjectDto): ProjectForm {
     title: project.title ?? '',
     description: project.description ?? '',
     clientId: project.clientId ?? null,
+    managerId: project.managerId ?? null,
     status: project.status ?? ProjectStatus.ToDO,
     startDate: toLocalDay(project.startDate),
     endDate: toLocalDay(project.endDate),
@@ -71,6 +73,8 @@ export function projectCommand(form: ProjectForm, saved: GetProjectDto): CreateP
     title: form.title.trim(),
     description: form.description.trim() || undefined,
     clientId: form.clientId ?? undefined,
+    // Null removes the manager; a missing value keeps the saved one.
+    managerId: form.managerId as number | undefined,
     status: form.status,
     startDate: dayOrSaved(form.startDate, saved.startDate),
     endDate: dayOrSaved(form.endDate, saved.endDate),
@@ -102,6 +106,7 @@ export class EditProjectDialogComponent {
   readonly closed = output<void>();
 
   private readonly clients = rxResource({ stream: () => this.lookups.clients() });
+  private readonly users = rxResource({ stream: () => this.lookups.users() });
 
   protected readonly statusOptions = injectEnumOptions('projectStatus');
   protected readonly clientOptions = computed(() => {
@@ -112,6 +117,16 @@ export class EditProjectDialogComponent {
     const id = this.project().clientId;
     return id && !options.some((option) => option.value === id)
       ? [{ value: id, label: this.project().client?.trim() || `#${id}` }, ...options]
+      : options;
+  });
+  protected readonly managerOptions = computed(() => {
+    const options = (resourceValue(this.users) ?? [])
+      .filter((user) => user.id != null && user.isActive !== false)
+      .map((user) => ({ value: user.id!, label: user.fullName?.trim() || user.email || `#${user.id}` }));
+    // The current manager stays selectable even when the user is no longer active.
+    const id = this.project().managerId;
+    return id && !options.some((option) => option.value === id)
+      ? [{ value: id, label: this.project().manager?.trim() || `#${id}` }, ...options]
       : options;
   });
 

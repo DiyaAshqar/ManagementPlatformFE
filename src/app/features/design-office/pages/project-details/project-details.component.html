@@ -40,6 +40,7 @@
       <div class="of-kv">
         <div><div class="k">{{ 'office.projectList.number' | translate }}</div><div class="v">{{ p.projectNumber || '—' }}</div></div>
         <div><div class="k">{{ 'office.common.client' | translate }}</div><div class="v" data-field="client">{{ clientName() }}</div></div>
+        <div><div class="k">{{ 'office.projectDetails.manager' | translate }}</div><div class="v" data-field="manager">{{ p.manager?.trim() || (p.managerId ? '#' + p.managerId : '—') }}</div></div>
         <div><div class="k">{{ 'office.projectDetails.type' | translate }}</div><div class="v">{{ p.projectType | enumLabel: 'projectType' }}</div></div>
         <div><div class="k">{{ 'office.projects.status' | translate }}</div><div class="v"><app-status-badge type="projectStatus" [value]="p.status" /></div></div>
         <div><div class="k">{{ 'office.projectList.startDate' | translate }}</div><div class="v">{{ p.startDate | businessDate }}</div></div>

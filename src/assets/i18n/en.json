@@ -2332,6 +2332,7 @@
       "backToList": "Back to projects",
       "loadError": "Could not load the project.",
       "type": "Project type",
+      "manager": "Project manager",
       "budget": "Budget",
       "quotation": "Source quotation",
       "overview": "Overview",

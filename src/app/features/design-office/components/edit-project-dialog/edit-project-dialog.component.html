@@ -20,6 +20,12 @@
         @for (m of fieldErrors('clientid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
       </div>
       <div class="of-field">
+        <label for="project-manager">{{ 'office.projectDetails.manager' | translate }}</label>
+        <p-select inputId="project-manager" [options]="managerOptions()" optionLabel="label" optionValue="value" [filter]="true"
+          [showClear]="true" appendTo="body" styleClass="w-full" [ngModel]="f.managerId" (ngModelChange)="patch({ managerId: $event ?? null })" />
+        @for (m of fieldErrors('managerid'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+      </div>
+      <div class="of-field">
         <label for="project-status">{{ 'office.projects.status' | translate }} *</label>
         <p-select inputId="project-status" [options]="statusOptions()" optionLabel="label" optionValue="value"
           appendTo="body" styleClass="w-full" [ngModel]="f.status" (ngModelChange)="patch({ status: $event })" />

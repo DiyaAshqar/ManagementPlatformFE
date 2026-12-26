@@ -31,7 +31,7 @@ describe('OfficeProjectDetailsComponent', () => {
 
   const project = GetProjectDto.fromJS({
     id: 8, projectNumber: '0062026', title: 'Villa project', clientId: 1, status: 'toDO', projectType: 'consultation',
-    startDate: '2026-12-19T00:00:00Z', endDate: '0001-01-01T00:00:00', budget: 11300, contractValue: 11300, receivedAmount: 0,
+    startDate: '2026-12-19T00:00:00Z', endDate: '0001-01-01T00:00:00', budget: 11300, contractValue: 11300, receivedAmount: 0, managerId: 3, manager: 'Mahmoud',
     quotationId: 4, quotation: { id: 4, referenceNumber: 'Q-4-R1' },
     projectScopes: [{ id: 3, name: 'Design', steps: [{ id: 10, name: 'Concept', displayOrder: 1, status: 'notStarted' }] }],
   });
@@ -77,6 +77,7 @@ describe('OfficeProjectDetailsComponent', () => {
     expect(text).toContain('Villa project');
     expect(text).toContain('0062026');
     expect(el().querySelector('[data-field="client"]')?.textContent).toContain('Ahmad');
+    expect(el().querySelector('[data-field="manager"]')?.textContent).toContain('Mahmoud');
     expect(text).toContain('Design · Concept');
     expect(text).not.toContain('0001');
     const link = el().querySelector('[data-field="quotation"]') as HTMLAnchorElement;

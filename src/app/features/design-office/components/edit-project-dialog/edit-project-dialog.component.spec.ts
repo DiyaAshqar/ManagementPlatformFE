@@ -3,7 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
-import { ClientDto, GetProjectDto, ProjectStatus } from '../../../../../nswag/api-client';
+import { ClientDto, GetProjectDto, ProjectStatus, UserDto } from '../../../../../nswag/api-client';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
@@ -16,11 +16,12 @@ interface DialogInternals {
   errors(): Record<string, string[]>;
   message(): string | null;
   clientOptions(): { value: number; label: string }[];
+  managerOptions(): { value: number; label: string }[];
 }
 
 const project = GetProjectDto.fromJS({
   id: 9, title: 'Villa', description: 'Old', clientId: 3, status: 'toDO', projectType: 'consultation',
-  startDate: '2026-12-21T08:05:56Z', endDate: '0001-01-01T00:00:00', budget: 10200, quotationId: 7, landInformationId: 7,
+  startDate: '2026-12-21T08:05:56Z', endDate: '0001-01-01T00:00:00', budget: 10200, managerId: 5, manager: 'Mahmoud', quotationId: 7, landInformationId: 7,
   projectScopes: [{ id: 6, name: 'Design', steps: [] }],
 });
 
@@ -55,6 +56,7 @@ describe('projectCommand', () => {
     expect(body.quotationId).toBe(7);
     expect(body.landInformationId).toBe(7);
     expect(body.projectType).toBe('consultation');
+    expect(body.managerId).toBe(5);
     expect('projectScopes' in body).toBeFalse();
     expect(body.endDate).toBeUndefined();
   });
@@ -82,7 +84,10 @@ describe('EditProjectDialogComponent', () => {
         provideTranslateService(),
         provideNoopAnimations(),
         { provide: OfficeProjectApiService, useValue: api },
-        { provide: LookupService, useValue: { clients: () => of([ClientDto.fromJS({ id: 1, contactPerson: 'Ahmad' })]) } },
+        { provide: LookupService, useValue: {
+          clients: () => of([ClientDto.fromJS({ id: 1, contactPerson: 'Ahmad' })]),
+          users: () => of([UserDto.fromJS({ id: 2, fullName: 'Sara', isActive: true }), UserDto.fromJS({ id: 4, fullName: 'Left', isActive: false })]),
+        } },
       ],
     });
     fixture = TestBed.createComponent(EditProjectDialogComponent);
@@ -105,6 +110,20 @@ describe('EditProjectDialogComponent', () => {
     expect(command.title).toBe('Villa 2');
     expect(command.status).toBe(ProjectStatus.InProgress);
     expect(saved).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the active users as managers and keeps the current one selectable', async () => {
+    await fixture.whenStable();
+    expect(dialog().managerOptions()).toEqual([{ value: 5, label: 'Mahmoud' }, { value: 2, label: 'Sara' }]);
+  });
+
+  it('saves a new manager, and none when it is cleared', () => {
+    dialog().patch({ managerId: 2 });
+    dialog().save();
+    expect(api.update.calls.mostRecent().args[0].managerId).toBe(2);
+    dialog().patch({ managerId: null });
+    dialog().save();
+    expect(api.update.calls.mostRecent().args[0].toJSON().managerId).toBeNull();
   });
 
   it('does not call the server with an invalid form', () => {

@@ -19102,6 +19102,7 @@ export class CreateProjectCommand implements ICreateProjectCommand {
     status?: ProjectStatus;
     description?: string | undefined;
     budget?: number;
+    managerId?: number | undefined;
     quotationId?: number | undefined;
     landInformationId?: number | undefined;
     clientId?: number | undefined;
@@ -19127,6 +19128,7 @@ export class CreateProjectCommand implements ICreateProjectCommand {
             this.status = _data["status"];
             this.description = _data["description"];
             this.budget = _data["budget"];
+            this.managerId = _data["managerId"];
             this.quotationId = _data["quotationId"];
             this.landInformationId = _data["landInformationId"];
             this.clientId = _data["clientId"];
@@ -19156,6 +19158,7 @@ export class CreateProjectCommand implements ICreateProjectCommand {
         data["status"] = this.status;
         data["description"] = this.description;
         data["budget"] = this.budget;
+        data["managerId"] = this.managerId;
         data["quotationId"] = this.quotationId;
         data["landInformationId"] = this.landInformationId;
         data["clientId"] = this.clientId;
@@ -19178,6 +19181,7 @@ export interface ICreateProjectCommand {
     status?: ProjectStatus;
     description?: string | undefined;
     budget?: number;
+    managerId?: number | undefined;
     quotationId?: number | undefined;
     landInformationId?: number | undefined;
     clientId?: number | undefined;
@@ -19826,6 +19830,7 @@ export class CreateQuotationCommand implements ICreateQuotationCommand {
     revisionNotes?: string | undefined;
     originalQuotationId?: number | undefined;
     clientId?: number;
+    managerId?: number | undefined;
     internalNotes?: string | undefined;
     landInformation?: QuotationLandInformationDto;
     financialDetails?: QuotationFinancialDetailsDto;
@@ -19857,6 +19862,7 @@ export class CreateQuotationCommand implements ICreateQuotationCommand {
             this.revisionNotes = _data["revisionNotes"];
             this.originalQuotationId = _data["originalQuotationId"];
             this.clientId = _data["clientId"];
+            this.managerId = _data["managerId"];
             this.internalNotes = _data["internalNotes"];
             this.landInformation = _data["landInformation"] ? QuotationLandInformationDto.fromJS(_data["landInformation"]) : undefined as any;
             this.financialDetails = _data["financialDetails"] ? QuotationFinancialDetailsDto.fromJS(_data["financialDetails"]) : undefined as any;
@@ -19904,6 +19910,7 @@ export class CreateQuotationCommand implements ICreateQuotationCommand {
         data["revisionNotes"] = this.revisionNotes;
         data["originalQuotationId"] = this.originalQuotationId;
         data["clientId"] = this.clientId;
+        data["managerId"] = this.managerId;
         data["internalNotes"] = this.internalNotes;
         data["landInformation"] = this.landInformation ? this.landInformation.toJSON() : undefined as any;
         data["financialDetails"] = this.financialDetails ? this.financialDetails.toJSON() : undefined as any;
@@ -19944,6 +19951,7 @@ export interface ICreateQuotationCommand {
     revisionNotes?: string | undefined;
     originalQuotationId?: number | undefined;
     clientId?: number;
+    managerId?: number | undefined;
     internalNotes?: string | undefined;
     landInformation?: QuotationLandInformationDto;
     financialDetails?: QuotationFinancialDetailsDto;
@@ -24902,6 +24910,8 @@ export class GetProjectDto implements IGetProjectDto {
     countExcavation?: number | undefined;
     projectStages?: ProjectStageDto[] | undefined;
     projectType?: ProjectType;
+    managerId?: number | undefined;
+    manager?: string | undefined;
     quotationId?: number | undefined;
     quotation?: QuotationDto;
     landInformationId?: number | undefined;
@@ -24945,6 +24955,8 @@ export class GetProjectDto implements IGetProjectDto {
                     this.projectStages!.push(ProjectStageDto.fromJS(item));
             }
             this.projectType = _data["projectType"];
+            this.managerId = _data["managerId"];
+            this.manager = _data["manager"];
             this.quotationId = _data["quotationId"];
             this.quotation = _data["quotation"] ? QuotationDto.fromJS(_data["quotation"]) : undefined as any;
             this.landInformationId = _data["landInformationId"];
@@ -24992,6 +25004,8 @@ export class GetProjectDto implements IGetProjectDto {
                 data["projectStages"].push(item ? item.toJSON() : undefined as any);
         }
         data["projectType"] = this.projectType;
+        data["managerId"] = this.managerId;
+        data["manager"] = this.manager;
         data["quotationId"] = this.quotationId;
         data["quotation"] = this.quotation ? this.quotation.toJSON() : undefined as any;
         data["landInformationId"] = this.landInformationId;
@@ -25028,6 +25042,8 @@ export interface IGetProjectDto {
     countExcavation?: number | undefined;
     projectStages?: ProjectStageDto[] | undefined;
     projectType?: ProjectType;
+    managerId?: number | undefined;
+    manager?: string | undefined;
     quotationId?: number | undefined;
     quotation?: QuotationDto;
     landInformationId?: number | undefined;
@@ -35956,6 +35972,7 @@ export class Quotation implements IQuotation {
     paymentTerms?: QuotationPaymentTerm[] | undefined;
     internalNotes?: string | undefined;
     project?: Project;
+    managerId?: number | undefined;
 
     constructor(data?: IQuotation) {
         if (data) {
@@ -36011,6 +36028,7 @@ export class Quotation implements IQuotation {
             }
             this.internalNotes = _data["internalNotes"];
             this.project = _data["project"] ? Project.fromJS(_data["project"]) : undefined as any;
+            this.managerId = _data["managerId"];
         }
     }
 
@@ -36066,6 +36084,7 @@ export class Quotation implements IQuotation {
         }
         data["internalNotes"] = this.internalNotes;
         data["project"] = this.project ? this.project.toJSON() : undefined as any;
+        data["managerId"] = this.managerId;
         return data;
     }
 }
@@ -36098,6 +36117,7 @@ export interface IQuotation {
     paymentTerms?: QuotationPaymentTerm[] | undefined;
     internalNotes?: string | undefined;
     project?: Project;
+    managerId?: number | undefined;
 }
 
 export class QuotationDto implements IQuotationDto {
@@ -36114,6 +36134,7 @@ export class QuotationDto implements IQuotationDto {
     revisionNotes?: string | undefined;
     originalQuotationId?: number | undefined;
     clientId?: number;
+    managerId?: number | undefined;
     internalNotes?: string | undefined;
     landInformation?: QuotationLandInformationDto;
     financialDetails?: QuotationFinancialDetailsDto;
@@ -36146,6 +36167,7 @@ export class QuotationDto implements IQuotationDto {
             this.revisionNotes = _data["revisionNotes"];
             this.originalQuotationId = _data["originalQuotationId"];
             this.clientId = _data["clientId"];
+            this.managerId = _data["managerId"];
             this.internalNotes = _data["internalNotes"];
             this.landInformation = _data["landInformation"] ? QuotationLandInformationDto.fromJS(_data["landInformation"]) : undefined as any;
             this.financialDetails = _data["financialDetails"] ? QuotationFinancialDetailsDto.fromJS(_data["financialDetails"]) : undefined as any;
@@ -36194,6 +36216,7 @@ export class QuotationDto implements IQuotationDto {
         data["revisionNotes"] = this.revisionNotes;
         data["originalQuotationId"] = this.originalQuotationId;
         data["clientId"] = this.clientId;
+        data["managerId"] = this.managerId;
         data["internalNotes"] = this.internalNotes;
         data["landInformation"] = this.landInformation ? this.landInformation.toJSON() : undefined as any;
         data["financialDetails"] = this.financialDetails ? this.financialDetails.toJSON() : undefined as any;
@@ -36235,6 +36258,7 @@ export interface IQuotationDto {
     revisionNotes?: string | undefined;
     originalQuotationId?: number | undefined;
     clientId?: number;
+    managerId?: number | undefined;
     internalNotes?: string | undefined;
     landInformation?: QuotationLandInformationDto;
     financialDetails?: QuotationFinancialDetailsDto;
@@ -42100,6 +42124,7 @@ export class UpdateQuotationCommand implements IUpdateQuotationCommand {
     revisionNotes?: string | undefined;
     originalQuotationId?: number | undefined;
     clientId?: number;
+    managerId?: number | undefined;
     internalNotes?: string | undefined;
     landInformation?: QuotationLandInformationDto;
     financialDetails?: QuotationFinancialDetailsDto;
@@ -42131,6 +42156,7 @@ export class UpdateQuotationCommand implements IUpdateQuotationCommand {
             this.revisionNotes = _data["revisionNotes"];
             this.originalQuotationId = _data["originalQuotationId"];
             this.clientId = _data["clientId"];
+            this.managerId = _data["managerId"];
             this.internalNotes = _data["internalNotes"];
             this.landInformation = _data["landInformation"] ? QuotationLandInformationDto.fromJS(_data["landInformation"]) : undefined as any;
             this.financialDetails = _data["financialDetails"] ? QuotationFinancialDetailsDto.fromJS(_data["financialDetails"]) : undefined as any;
@@ -42178,6 +42204,7 @@ export class UpdateQuotationCommand implements IUpdateQuotationCommand {
         data["revisionNotes"] = this.revisionNotes;
         data["originalQuotationId"] = this.originalQuotationId;
         data["clientId"] = this.clientId;
+        data["managerId"] = this.managerId;
         data["internalNotes"] = this.internalNotes;
         data["landInformation"] = this.landInformation ? this.landInformation.toJSON() : undefined as any;
         data["financialDetails"] = this.financialDetails ? this.financialDetails.toJSON() : undefined as any;
@@ -42218,6 +42245,7 @@ export interface IUpdateQuotationCommand {
     revisionNotes?: string | undefined;
     originalQuotationId?: number | undefined;
     clientId?: number;
+    managerId?: number | undefined;
     internalNotes?: string | undefined;
     landInformation?: QuotationLandInformationDto;
     financialDetails?: QuotationFinancialDetailsDto;
