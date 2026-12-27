@@ -210,17 +210,16 @@
               <div class="of-field"><label for="f-rate">{{ 'office.quotationForm.pricePerSquareMeter' | translate }}</label>
                 <p-inputnumber inputId="f-rate" [(ngModel)]="draft.financial.pricePerSquareMeter" [min]="0" [maxFractionDigits]="3" [disabled]="locked" inputStyleClass="w-full" /></div>
               <div class="of-field"><label for="f-area">{{ 'office.quotationForm.pricedArea' | translate }}</label>
-                <p-inputnumber inputId="f-area" [(ngModel)]="draft.financial.pricedArea" [min]="0" [maxFractionDigits]="2" [disabled]="locked" inputStyleClass="w-full" /></div>
+                <input pInputText id="f-area" class="of-num w-full" readonly aria-describedby="f-area-hint" [value]="draft.land.initialBuildingArea ?? '—'" />
+                <small id="f-area-hint" class="of-muted">{{ 'office.quotationForm.pricedAreaHint' | translate }}</small></div>
+              <div class="of-field"><label for="f-final">{{ 'office.quotationForm.useFinalAreas' | translate }}</label>
+                <p-toggleswitch inputId="f-final" [(ngModel)]="draft.financial.useFinalAreasAfterApproval" [disabled]="locked" /></div>
             } @else {
               <div class="of-field"><label for="f-fixed">{{ 'office.quotationForm.fixedExternalDesignFee' | translate }}</label>
                 <p-inputnumber inputId="f-fixed" [(ngModel)]="draft.financial.fixedExternalDesignFee" [min]="0" [maxFractionDigits]="3" [disabled]="locked" inputStyleClass="w-full" /></div>
             }
-            <div class="of-field"><label for="f-license">{{ 'office.quotationForm.externalLicensingFee' | translate }}</label>
-              <p-inputnumber inputId="f-license" [(ngModel)]="draft.financial.externalLicensingFee" [min]="0" [maxFractionDigits]="3" [disabled]="locked" inputStyleClass="w-full" /></div>
             <div class="of-field"><label for="f-interior">{{ 'office.quotationForm.interiorDesignFee' | translate }}</label>
               <p-inputnumber inputId="f-interior" [(ngModel)]="draft.financial.interiorDesignFee" [min]="0" [maxFractionDigits]="3" [disabled]="locked" inputStyleClass="w-full" /></div>
-            <div class="of-field"><label for="f-included">{{ 'office.quotationForm.interiorDesignIncluded' | translate }}</label>
-              <p-toggleswitch inputId="f-included" [(ngModel)]="draft.financial.interiorDesignIncluded" [disabled]="locked" /></div>
             <div class="of-field"><label for="f-discount">{{ 'office.quotationForm.discount' | translate }}</label>
               <p-inputnumber inputId="f-discount" [(ngModel)]="draft.financial.discountAmount" [min]="0" [maxFractionDigits]="3" [disabled]="locked" inputStyleClass="w-full" /></div>
             <div class="of-field"><label for="f-tax">{{ 'office.quotationForm.tax' | translate }}</label>

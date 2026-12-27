@@ -11,6 +11,7 @@ import {
   ClaimsClient,
   CreateClaimCommand,
   FileResponse,
+  UpdateClaimAdjustmentCommand,
   UpdateClaimDueDateCommand,
 } from '../../../../nswag/api-client';
 import { PagedResult, toPagedResult, unwrap } from '../../../shared/utils/api-response.util';
@@ -71,6 +72,14 @@ export class ClaimApiService {
 
   addAdjustment(claimId: number, command: AddClaimAdjustmentCommand): Observable<ClaimAdjustmentDto> {
     return this.client.addAdjustment(claimId, command).pipe(unwrap());
+  }
+
+  updateAdjustment(claimId: number, adjustmentId: number, command: UpdateClaimAdjustmentCommand): Observable<ClaimAdjustmentDto> {
+    return this.client.updateAdjustment(claimId, adjustmentId, command).pipe(unwrap());
+  }
+
+  deleteAdjustment(claimId: number, adjustmentId: number): Observable<ClaimAdjustmentDto> {
+    return this.client.deleteAdjustment(claimId, adjustmentId).pipe(unwrap());
   }
 
   /** The day is required: the generated client cannot send an empty due date. */

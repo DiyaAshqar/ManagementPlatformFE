@@ -119,9 +119,9 @@
               } @else {
                 <div><div class="k">{{ 'office.quotationForm.fixedExternalDesignFee' | translate }}</div><div class="v of-num">{{ fin.fixedExternalDesignFee | money: currency() }}</div></div>
               }
-              <div><div class="k">{{ 'office.quotationForm.externalLicensingFee' | translate }}</div><div class="v of-num">{{ fin.externalLicensingFee | money: currency() }}</div></div>
+              <div><div class="k">{{ 'office.quotationForm.externalDesignAndLicensing' | translate }}</div><div class="v of-num">{{ fin.externalDesignAndLicensingFee | money: currency() }}</div></div>
               <div><div class="k">{{ 'office.quotationForm.interiorDesignFee' | translate }}</div>
-                <div class="v of-num">{{ fin.interiorDesignIncluded ? (fin.interiorDesignFee | money: currency()) : ('office.quotationDetails.notIncluded' | translate) }}</div></div>
+                <div class="v of-num">{{ fin.interiorDesignFee ? (fin.interiorDesignFee | money: currency()) : ('office.quotationDetails.notIncluded' | translate) }}</div></div>
             </div>
             <div class="of-rows">
               <div class="row"><span>{{ 'office.quotationForm.subtotal' | translate }}</span><span class="of-num">{{ fin.subtotal | money: currency() }}</span></div>

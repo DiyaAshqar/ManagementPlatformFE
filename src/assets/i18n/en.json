@@ -2319,12 +2319,22 @@
       "loadError": "Could not load the scopes.",
       "deleteScopeTitle": "Delete scope",
       "deleteScopeMessage": "Delete scope \"{{name}}\"? Its {{count}} stage(s) will be removed too. This cannot be undone.",
+      "template": "Stage template",
+      "noTemplate": "No template, I will add the stages myself",
+      "templateHint": "Pick a template to copy its stages into the scope.",
+      "templatesError": "Could not load the templates.",
+      "templateSteps": "Stages to add",
+      "amount": "Amount",
+      "startDate": "Start date",
+      "responsible": "Responsible person",
       "errors": {
         "name": "Enter a name.",
         "dateFrom": "Choose the start date.",
         "dateTo": "Choose the end date.",
         "dateOrder": "The end date cannot be before the start date.",
-        "order": "Enter a whole number from 1."
+        "order": "Enter a whole number from 1.",
+        "stages": "Keep at least one stage.",
+        "amount": "The amount cannot be negative."
       }
     },
     "projectDetails": {
@@ -3194,9 +3204,7 @@
       "pricePerSquareMeter": "Price per m²",
       "pricedArea": "Priced area (m²)",
       "fixedExternalDesignFee": "Fixed external design fee",
-      "externalLicensingFee": "External licensing fee",
       "interiorDesignFee": "Interior design fee",
-      "interiorDesignIncluded": "Include interior design",
       "discount": "Discount",
       "tax": "Tax",
       "currency": "Currency",
@@ -3214,6 +3222,9 @@
       "leaveTitle": "Leave without saving?",
       "leaveMessage": "Your changes to this quotation will be lost.",
       "leave": "Leave",
+      "pricedAreaHint": "Taken from the initial building area in the land information.",
+      "useFinalAreas": "Use the final area after approval",
+      "externalDesignAndLicensing": "External design and licensing",
       "errors": {
         "required": "Required",
         "dateOrder": "Must be on or after the quotation date",
@@ -3283,6 +3294,9 @@
       "timeline": "Timeline",
       "discountHint": "The discount is taken off the claim amount.",
       "amountHint": "Added to the claim amount; use a negative number to reduce it.",
+      "editAdjustment": "Edit adjustment",
+      "deleteAdjustment": "Delete adjustment",
+      "deleteAdjustmentMessage": "Delete the adjustment \"{{type}}: {{note}}\"? The claim amount will change. This cannot be undone.",
       "events": {
         "claimCreated": "Claim created",
         "adjustmentCreated": "Adjustment added",
@@ -3295,7 +3309,9 @@
         "receiptCreated": "Receipt recorded",
         "claimPaid": "Paid in full",
         "claimCancelled": "Claim cancelled",
-        "receiptRecorded": "Payment received"
+        "receiptRecorded": "Payment received",
+        "adjustmentUpdated": "Adjustment changed",
+        "adjustmentDeleted": "Adjustment deleted"
       },
       "errors": {
         "type": "Choose the adjustment type.",

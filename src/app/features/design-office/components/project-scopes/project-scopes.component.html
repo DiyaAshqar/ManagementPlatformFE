@@ -16,6 +16,13 @@
           <div class="scope-title">
             <h4 class="of-strong m-0">{{ scope.name }}</h4>
             @if (scope.description) { <p class="of-small of-muted m-0">{{ scope.description }}</p> }
+            @if (scope.amount != null || scope.startDate) {
+              <p class="of-small of-muted m-0" data-field="scope-info">
+                @if (scope.amount != null) { <span>{{ 'office.projectScopes.amount' | translate }}: <span class="of-num">{{ scope.amount | money }}</span></span> }
+                @if (scope.amount != null && scope.startDate) { <span aria-hidden="true"> · </span> }
+                @if (scope.startDate) { <span>{{ 'office.projectScopes.startDate' | translate }}: <span class="of-num">{{ scope.startDate | businessDate }}</span></span> }
+              </p>
+            }
           </div>
           <div class="of-row-actions">
             <p-button icon="pi pi-plus" [text]="true" size="small" data-action="add-step"
@@ -28,10 +35,12 @@
         </div>
 
         @if (scope.steps?.length) {
-          <ol class="stepper">
-            @for (step of scope.steps; track step.id) {
-              <li [attr.data-step]="step.id" [attr.data-status]="step.status" [class.current]="step.id === currentStepId(scope)"
+          <ol class="stepper" cdkDropList cdkDropListLockAxis="y" [cdkDropListDisabled]="reordering().has(scope.id!)"
+            (cdkDropListDropped)="drop(scope, $event)">
+            @for (step of scope.steps; track step.id; let i = $index, first = $first, last = $last) {
+              <li cdkDrag [attr.data-step]="step.id" [attr.data-status]="step.status" [class.current]="step.id === currentStepId(scope)"
                 [class.done]="step.status === 'completed'">
+                <i class="pi pi-bars drag-handle" cdkDragHandle aria-hidden="true"></i>
                 <span class="dot" aria-hidden="true">
                   @if (step.status === 'completed') { <i class="pi pi-check"></i> } @else { {{ step.displayOrder }} }
                 </span>
@@ -44,6 +53,10 @@
                   [ngModel]="step.status" (ngModelChange)="changeStatus(step, $event)" [disabled]="savingStatus().has(step.id!)"
                   [ariaLabel]="'office.projectList.stepStatus' | translate" styleClass="w-full" />
                 <div class="of-row-actions">
+                  <p-button icon="pi pi-arrow-up" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="step-up"
+                    [ariaLabel]="'office.quotationForm.moveUp' | translate" [disabled]="first || reordering().has(scope.id!)" (onClick)="moveStep(scope, i, i - 1)" />
+                  <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="step-down"
+                    [ariaLabel]="'office.quotationForm.moveDown' | translate" [disabled]="last || reordering().has(scope.id!)" (onClick)="moveStep(scope, i, i + 1)" />
                   <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="edit-step"
                     [ariaLabel]="'common.edit' | translate" (onClick)="editStep(step)" />
                   <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" data-action="delete-step"
@@ -71,18 +84,64 @@
   [header]="(scopeForm()?.id ? 'office.projectScopes.editScope' : 'office.projectScopes.addScope') | translate">
   @if (scopeForm(); as form) {
     <div class="flex flex-column gap-3">
+      @if (!form.id) {
+        <div class="of-field">
+          <label for="scope-template">{{ 'office.projectScopes.template' | translate }}</label>
+          <p-select inputId="scope-template" [options]="templateOptions()" optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+            appendTo="body" styleClass="w-full" [loading]="templates.isLoading()" [placeholder]="'office.projectScopes.noTemplate' | translate"
+            [ngModel]="form.templateId" (ngModelChange)="pickTemplate($event ?? null)" />
+          @if (templates.error()) { <small class="field-error">{{ 'office.projectScopes.templatesError' | translate }}</small> }
+          @else { <small class="of-muted">{{ 'office.projectScopes.templateHint' | translate }}</small> }
+          @for (message of fieldErrors('templateid'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </div>
+      }
       <div class="of-field">
         <label for="scope-name">{{ 'office.projectScopes.name' | translate }} *</label>
         <input pInputText id="scope-name" [ngModel]="form.name" (ngModelChange)="patchScope({ name: $event })"
           [class.ng-invalid]="fieldErrors('name').length" [class.ng-dirty]="fieldErrors('name').length" />
         @for (message of fieldErrors('name'); track $index) { <small class="field-error">{{ message | translate }}</small> }
       </div>
+      @if (!form.id && form.templateId) {
+        <fieldset class="template-steps">
+          <legend>{{ 'office.projectScopes.templateSteps' | translate }}</legend>
+          @for (step of templateSteps(); track step.id) {
+            <label class="template-step">
+              <input type="checkbox" [checked]="!form.excluded.includes(step.id!)" (change)="toggleTemplateStep(step.id!, $any($event.target).checked)" />
+              <span class="flex-1">{{ step.name }}</span>
+              @if (step.claimPercentage) { <span class="of-small of-muted of-num">{{ step.claimPercentage }}%</span> }
+            </label>
+          } @empty {
+            <p class="of-small of-muted m-0">{{ 'office.projectScopes.noSteps' | translate }}</p>
+          }
+          @for (message of fieldErrors('excludedstepids'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </fieldset>
+        <div class="of-form-grid">
+          <div class="of-field">
+            <label for="scope-amount">{{ 'office.projectScopes.amount' | translate }}</label>
+            <p-inputnumber inputId="scope-amount" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+              [ngModel]="form.amount" (ngModelChange)="patchScope({ amount: $event })" />
+            @for (message of fieldErrors('amount'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+          <div class="of-field">
+            <label for="scope-start">{{ 'office.projectScopes.startDate' | translate }}</label>
+            <p-datepicker inputId="scope-start" dateFormat="dd/mm/yy" [showIcon]="true" [ngModel]="form.startDate" (ngModelChange)="patchScope({ startDate: $event })" />
+            @for (message of fieldErrors('startdate'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+          </div>
+        </div>
+        <div class="of-field">
+          <label for="scope-responsible">{{ 'office.projectScopes.responsible' | translate }}</label>
+          <p-select inputId="scope-responsible" [options]="userOptions()" optionLabel="label" optionValue="value" [filter]="true" [showClear]="true"
+            appendTo="body" styleClass="w-full" [ngModel]="form.responsibleUserId" (ngModelChange)="patchScope({ responsibleUserId: $event ?? null })" />
+          @for (message of fieldErrors('responsibleuserid'); track $index) { <small class="field-error">{{ message | translate }}</small> }
+        </div>
+      } @else {
       <div class="of-field">
         <label for="scope-description">{{ 'office.projectScopes.description' | translate }}</label>
         <textarea pTextarea id="scope-description" rows="3" [ngModel]="form.description"
           (ngModelChange)="patchScope({ description: $event })"></textarea>
         @for (message of fieldErrors('description'); track $index) { <small class="field-error">{{ message | translate }}</small> }
       </div>
+      }
     </div>
   }
   <ng-template pTemplate="footer">

@@ -2315,12 +2315,22 @@
       "loadError": "تعذر تحميل النطاقات.",
       "deleteScopeTitle": "حذف النطاق",
       "deleteScopeMessage": "حذف النطاق \"{{name}}\"؟ سيتم حذف مراحله ({{count}}) أيضاً. لا يمكن التراجع عن ذلك.",
+      "template": "قالب المراحل",
+      "noTemplate": "بدون قالب، سأضيف المراحل بنفسي",
+      "templateHint": "اختر قالباً لنسخ مراحله إلى النطاق.",
+      "templatesError": "تعذر تحميل القوالب.",
+      "templateSteps": "المراحل التي ستُضاف",
+      "amount": "المبلغ",
+      "startDate": "تاريخ البداية",
+      "responsible": "الشخص المسؤول",
       "errors": {
         "name": "أدخل الاسم.",
         "dateFrom": "اختر تاريخ البداية.",
         "dateTo": "اختر تاريخ النهاية.",
         "dateOrder": "لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.",
-        "order": "أدخل رقماً صحيحاً من 1 فأعلى."
+        "order": "أدخل رقماً صحيحاً من 1 فأعلى.",
+        "stages": "أبقِ مرحلة واحدة على الأقل.",
+        "amount": "لا يمكن أن يكون المبلغ سالباً."
       }
     },
     "projectDetails": {
@@ -3190,9 +3200,7 @@
       "pricePerSquareMeter": "سعر المتر المربع",
       "pricedArea": "المساحة المسعّرة (م²)",
       "fixedExternalDesignFee": "أتعاب التصميم الخارجي الثابتة",
-      "externalLicensingFee": "رسوم الترخيص الخارجي",
       "interiorDesignFee": "أتعاب التصميم الداخلي",
-      "interiorDesignIncluded": "يشمل التصميم الداخلي",
       "discount": "الخصم",
       "tax": "الضريبة",
       "currency": "العملة",
@@ -3210,6 +3218,9 @@
       "leaveTitle": "المغادرة بدون حفظ؟",
       "leaveMessage": "ستفقد التغييرات على عرض السعر هذا.",
       "leave": "مغادرة",
+      "pricedAreaHint": "مأخوذة من مساحة البناء الأولية في معلومات الأرض.",
+      "useFinalAreas": "اعتماد المساحة النهائية بعد الموافقة",
+      "externalDesignAndLicensing": "التصميم الخارجي والترخيص",
       "errors": {
         "required": "مطلوب",
         "dateOrder": "يجب أن يكون في تاريخ العرض أو بعده",
@@ -3279,6 +3290,9 @@
       "timeline": "السجل",
       "discountHint": "يُخصم الخصم من مبلغ المطالبة.",
       "amountHint": "يُضاف إلى مبلغ المطالبة؛ استخدم رقماً سالباً لإنقاصه.",
+      "editAdjustment": "تحرير التعديل",
+      "deleteAdjustment": "حذف التعديل",
+      "deleteAdjustmentMessage": "حذف التعديل \"{{type}}: {{note}}\"؟ سيتغير مبلغ المطالبة. لا يمكن التراجع عن ذلك.",
       "events": {
         "claimCreated": "تم إنشاء المطالبة",
         "adjustmentCreated": "تمت إضافة تعديل",
@@ -3291,7 +3305,9 @@
         "receiptCreated": "تم تسجيل مقبوض",
         "claimPaid": "دُفعت بالكامل",
         "claimCancelled": "أُلغيت المطالبة",
-        "receiptRecorded": "تم استلام دفعة"
+        "receiptRecorded": "تم استلام دفعة",
+        "adjustmentUpdated": "تم تغيير تعديل",
+        "adjustmentDeleted": "تم حذف تعديل"
       },
       "errors": {
         "type": "اختر نوع التعديل.",

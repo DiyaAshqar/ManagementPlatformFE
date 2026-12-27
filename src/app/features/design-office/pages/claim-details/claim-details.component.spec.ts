@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
-import { ClaimAdjustmentType, ClaimDetailsDto, ClaimDto } from '../../../../../nswag/api-client';
+import { ClaimAdjustmentDto, ClaimAdjustmentType, ClaimDetailsDto, ClaimDto } from '../../../../../nswag/api-client';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { PdfService } from '../../../../shared/services/pdf.service';
 import { ClaimApiService } from '../../services/claim-api.service';
@@ -13,6 +13,8 @@ import { AdjustmentForm, OfficeClaimDetailsComponent, adjustmentEffect, canCance
 interface DetailsInternals {
   openAdjustment(): void;
   patchAdjustment(patch: Partial<AdjustmentForm>): void;
+  editAdjustment(item: ClaimAdjustmentDto): void;
+  deleteAdjustment(item: ClaimAdjustmentDto): Promise<void>;
   saveAdjustment(): void;
   adjustment(): AdjustmentForm | null;
   errors(): Record<string, string[]>;
@@ -91,7 +93,7 @@ describe('OfficeClaimDetailsComponent', () => {
   }
 
   beforeEach(() => {
-    api = jasmine.createSpyObj<ClaimApiService>('ClaimApiService', ['get', 'addAdjustment', 'updateDueDate', 'pdf', 'send', 'cancel']);
+    api = jasmine.createSpyObj<ClaimApiService>('ClaimApiService', ['get', 'addAdjustment', 'updateAdjustment', 'deleteAdjustment', 'updateDueDate', 'pdf', 'send', 'cancel']);
     confirm = jasmine.createSpyObj<ConfirmService>('ConfirmService', ['irreversible']);
     pdf = jasmine.createSpyObj<PdfService>('PdfService', ['download', 'isBusy']);
     pdf.isBusy.and.returnValue(false);
@@ -132,6 +134,43 @@ describe('OfficeClaimDetailsComponent', () => {
     expect(page().adjustment()).toBeNull();
     fixture.detectChanges();
     expect(field('amount')).toContain('2,195');
+  });
+
+  it('edits a saved adjustment', () => {
+    open();
+    api.updateAdjustment.and.returnValue(of(new ClaimAdjustmentDto({ id: 1 })));
+    (el().querySelector('[data-adjustment="1"] [data-action="edit-adjustment"] button') as HTMLButtonElement).click();
+    expect(page().adjustment()).toEqual({ id: 1, type: ClaimAdjustmentType.Discount, amount: 100, note: 'TEST' });
+    page().patchAdjustment({ amount: 150 });
+    const calls = api.get.calls.count();
+    page().saveAdjustment();
+    const [claimId, id, command] = api.updateAdjustment.calls.mostRecent().args;
+    expect([claimId, id]).toEqual([3, 1]);
+    expect(command.toJSON()).toEqual({ type: 'discount', amount: 150, note: 'TEST' });
+    expect(api.addAdjustment).not.toHaveBeenCalled();
+    expect(page().adjustment()).toBeNull();
+    expect(api.get.calls.count()).toBe(calls + 1);
+  });
+
+  it('deletes an adjustment only after confirmation, then reads the claim again', async () => {
+    open();
+    const item = claim().adjustments![0];
+    api.deleteAdjustment.and.returnValue(of(item));
+    confirm.irreversible.and.resolveTo(false);
+    await page().deleteAdjustment(item);
+    expect(api.deleteAdjustment).not.toHaveBeenCalled();
+    confirm.irreversible.and.resolveTo(true);
+    const calls = api.get.calls.count();
+    await page().deleteAdjustment(item);
+    expect(api.deleteAdjustment).toHaveBeenCalledOnceWith(3, 1);
+    expect(api.get.calls.count()).toBe(calls + 1);
+  });
+
+  it('does not change the adjustments of a closed claim', () => {
+    open(of(ClaimDetailsDto.fromJS({ ...claim().toJSON(), status: 'paid' })));
+    expect(el().querySelectorAll('[data-adjustment]').length).toBe(2);
+    expect(el().querySelector('[data-action="edit-adjustment"]')).toBeNull();
+    expect(el().querySelector('[data-action="delete-adjustment"]')).toBeNull();
   });
 
   it('changes the due date', () => {

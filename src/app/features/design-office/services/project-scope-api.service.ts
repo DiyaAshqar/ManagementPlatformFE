@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import {
+  CreateProjectScopeFromTemplateCommand,
   ProjectScopeDto,
   ProjectScopeStepDto,
   ProjectScopeStepsClient,
@@ -29,6 +30,16 @@ export class ProjectScopeApiService {
   /** Create when the command has no id, update otherwise. */
   saveScope(command: SaveProjectScopeCommand): Observable<ProjectScopeDto> {
     return (command.id ? this.scopes.update(command.id, command) : this.scopes.create(command)).pipe(unwrap());
+  }
+
+  /** Copies the template's stages, except the excluded ones, into a new scope. */
+  createFromTemplate(command: CreateProjectScopeFromTemplateCommand): Observable<ProjectScopeDto> {
+    return this.scopes.createFromTemplate(command).pipe(unwrap());
+  }
+
+  /** `stepIds` must hold every stage of the scope, in the new order. */
+  reorderSteps(scopeId: number, stepIds: number[]): Observable<boolean> {
+    return this.scopes.reorderSteps(scopeId, stepIds).pipe(unwrap());
   }
 
   deleteScope(id: number): Observable<boolean> {

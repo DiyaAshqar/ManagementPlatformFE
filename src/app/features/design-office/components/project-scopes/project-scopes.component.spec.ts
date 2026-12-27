@@ -4,13 +4,18 @@ import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of, throwError } from 'rxjs';
 
-import { ProjectScopeDto, ProjectScopeStepDto, ProjectScopeStepStatus } from '../../../../../nswag/api-client';
+import { ProjectScopeDto, ProjectScopeStepDto, ProjectScopeStepStatus, TemplateDto } from '../../../../../nswag/api-client';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
 import { ProjectScopeApiService } from '../../services/project-scope-api.service';
-import { ProjectScopesComponent, StepForm, validateStep } from './project-scopes.component';
+import { TemplateApiService } from '../../services/template-api.service';
+import { ProjectScopesComponent, ScopeForm, StepForm, validateStep } from './project-scopes.component';
 
 interface ScopesInternals {
-  scopeForm: { set(value: unknown): void; (): unknown };
+  scopeForm(): ScopeForm | null;
+  pickTemplate(id: number | null): void;
+  toggleTemplateStep(id: number, included: boolean): void;
+  moveStep(scope: ProjectScopeDto, from: number, to: number): void;
   stepForm(): StepForm | null;
   errors(): Record<string, string[]>;
   formStatusOptions(): { value: string }[];
@@ -28,6 +33,8 @@ interface ScopesInternals {
 
 describe('ProjectScopesComponent', () => {
   let api: jasmine.SpyObj<ProjectScopeApiService>;
+  let templates: jasmine.SpyObj<TemplateApiService>;
+  let lookups: jasmine.SpyObj<LookupService>;
   let confirm: jasmine.SpyObj<ConfirmService>;
   let fixture: ComponentFixture<ProjectScopesComponent>;
   let emitted: ProjectScopeDto[][];
@@ -52,6 +59,8 @@ describe('ProjectScopesComponent', () => {
         provideNoopAnimations(),
         provideRouter([]),
         { provide: ProjectScopeApiService, useValue: api },
+        { provide: TemplateApiService, useValue: templates },
+        { provide: LookupService, useValue: lookups },
         { provide: ConfirmService, useValue: confirm },
       ],
     });
@@ -64,7 +73,13 @@ describe('ProjectScopesComponent', () => {
 
   beforeEach(() => {
     api = jasmine.createSpyObj<ProjectScopeApiService>('ProjectScopeApiService',
-      ['byProject', 'stepsOf', 'saveScope', 'deleteScope', 'saveStep', 'completeStep', 'deleteStep']);
+      ['byProject', 'stepsOf', 'saveScope', 'deleteScope', 'saveStep', 'completeStep', 'deleteStep', 'createFromTemplate', 'reorderSteps']);
+    templates = jasmine.createSpyObj<TemplateApiService>('TemplateApiService', ['list']);
+    templates.list.and.returnValue(of([TemplateDto.fromJS({
+      id: 26, title: 'Villa', templateSteps: [{ id: 51, name: 'Final', displayOrder: 2 }, { id: 50, name: 'Concept', displayOrder: 1 }],
+    })]));
+    lookups = jasmine.createSpyObj<LookupService>('LookupService', ['users']);
+    lookups.users.and.returnValue(of([]));
     confirm = jasmine.createSpyObj<ConfirmService>('ConfirmService', ['irreversible', 'delete']);
     confirm.irreversible.and.resolveTo(true);
     confirm.delete.and.resolveTo(true);
@@ -112,6 +127,66 @@ describe('ProjectScopesComponent', () => {
     page().saveScope();
     expect(page().errors()['name']).toEqual(['Too short.']);
     expect(page().scopeForm()).not.toBeNull();
+  });
+
+  it('adds a scope from a template without the stages that were unticked', async () => {
+    open([scope(1, [step(10, 1)])]);
+    expect(templates.list).not.toHaveBeenCalled();
+    page().newScope();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    page().pickTemplate(26);
+    expect(page().scopeForm()?.name).toBe('Villa');
+    page().toggleTemplateStep(51, false);
+    page().patchScope({ name: 'Villa A', amount: 500, startDate: new Date(2026, 11, 27) });
+    // The server sends the stages in any order.
+    api.createFromTemplate.and.returnValue(of(ProjectScopeDto.fromJS({
+      id: 3, name: 'Villa A', amount: 500, steps: [{ id: 31, name: 'B', displayOrder: 2 }, { id: 30, name: 'A', displayOrder: 1 }],
+    })));
+    page().saveScope();
+    fixture.detectChanges();
+    expect(api.createFromTemplate.calls.mostRecent().args[0].toJSON()).toEqual(jasmine.objectContaining({
+      projectId: 8, templateId: 26, name: 'Villa A', amount: 500, startDate: '2026-12-27', excludedStepIds: [51],
+    }));
+    expect(api.saveScope).not.toHaveBeenCalled();
+    expect(page().scopeForm()).toBeNull();
+    expect(stepIds(3)).toEqual([30, 31]);
+    expect(stepIds(1)).toEqual([10]);
+  });
+
+  it('needs at least one stage of the template', async () => {
+    open([]);
+    page().newScope();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    page().pickTemplate(26);
+    page().toggleTemplateStep(50, false);
+    page().toggleTemplateStep(51, false);
+    page().saveScope();
+    expect(api.createFromTemplate).not.toHaveBeenCalled();
+    expect(page().errors()['excludedstepids']).toEqual(['office.projectScopes.errors.stages']);
+    page().toggleTemplateStep(50, true);
+    expect(page().errors()['excludedstepids']).toBeUndefined();
+  });
+
+  it('moves a stage at once and puts it back if the server refuses', () => {
+    const steps = [step(10, 1), step(11, 2), step(12, 3)];
+    open([scope(1, steps)]);
+    const reply = new Subject<boolean>();
+    api.reorderSteps.and.returnValue(reply);
+    page().moveStep(scope(1, steps), 2, 0);
+    fixture.detectChanges();
+    expect(api.reorderSteps).toHaveBeenCalledOnceWith(1, [12, 10, 11]);
+    expect(stepIds(1)).toEqual([12, 10, 11]);
+    expect(emitted.at(-1)?.[0].steps?.map((item) => item.displayOrder)).toEqual([1, 2, 3]);
+    // One move at a time for a scope.
+    page().moveStep(scope(1, steps), 0, 1);
+    expect(api.reorderSteps).toHaveBeenCalledTimes(1);
+
+    api.stepsOf.and.returnValue(of(steps));
+    reply.error(new Error('refused'));
+    fixture.detectChanges();
+    expect(stepIds(1)).toEqual([10, 11, 12]);
   });
 
   it('warns that the stages go with a deleted scope', async () => {
@@ -246,7 +321,7 @@ describe('ProjectScopesComponent', () => {
     api.byProject.and.returnValue(throwError(() => new Error('down')));
     TestBed.configureTestingModule({
       imports: [ProjectScopesComponent],
-      providers: [provideTranslateService(), provideNoopAnimations(), provideRouter([]), { provide: ProjectScopeApiService, useValue: api }, { provide: ConfirmService, useValue: confirm }],
+      providers: [provideTranslateService(), provideNoopAnimations(), provideRouter([]), { provide: ProjectScopeApiService, useValue: api }, { provide: TemplateApiService, useValue: templates }, { provide: LookupService, useValue: lookups }, { provide: ConfirmService, useValue: confirm }],
     });
     fixture = TestBed.createComponent(ProjectScopesComponent);
     fixture.componentRef.setInput('projectId', 8);

@@ -31,9 +31,9 @@ function contract(): QuotationDraft {
   draft.title = 'Villa design';
   draft.clientId = 4;
   Object.assign(draft.financial, {
-    pricingMethod: QuotationPricingMethod.PricePerSquareMeter, pricePerSquareMeter: 4, pricedArea: 2200,
-    interiorDesignFee: 2500, interiorDesignIncluded: true,
+    pricingMethod: QuotationPricingMethod.PricePerSquareMeter, pricePerSquareMeter: 4, interiorDesignFee: 2500,
   });
+  draft.land.initialBuildingArea = 2200;
   const scope = emptyScope();
   scope.name = 'Design';
   scope.steps = [emptyStep('Concept'), emptyStep('Permit'), emptyStep('Execution')];
@@ -56,11 +56,11 @@ describe('quotation draft', () => {
     expect(validate(draft)).toBeNull();
   });
 
-  it('adds licensing and tax, takes off the discount, and leaves out interior design when not included', () => {
+  it('adds interior design and tax to a fixed fee and takes off the discount', () => {
     const draft = contract();
     Object.assign(draft.financial, {
-      pricingMethod: QuotationPricingMethod.FixedAmount, fixedExternalDesignFee: 1000, externalLicensingFee: 200,
-      interiorDesignIncluded: false, discountAmount: 50, taxAmount: 16.5,
+      pricingMethod: QuotationPricingMethod.FixedAmount, fixedExternalDesignFee: 1000, interiorDesignFee: 200,
+      discountAmount: 50, taxAmount: 16.5,
     });
     expect(quotationTotals(draft)).toEqual({ externalDesign: 1000, subtotal: 1200, total: 1166.5 });
   });
@@ -74,7 +74,12 @@ describe('quotation draft', () => {
     expect(body['paymentTerms'].map((payment: { paymentOrder: number }) => payment.paymentOrder)).toEqual([1, 2, 3, 4]);
     expect(body['quotationDate']).toBe('2026-12-19T00:00:00.000Z');
     expect(body['status']).toBe(QuotationStatus.Draft);
-    expect(body['financialDetails']).toEqual(jasmine.objectContaining({ subtotal: 11300, totalAmount: 11300, currencyCode: 'JOD' }));
+    // The server works out the area and the totals.
+    expect(body['financialDetails']).toEqual(jasmine.objectContaining({
+      pricePerSquareMeter: 4, interiorDesignFee: 2500, useFinalAreasAfterApproval: false, currencyCode: 'JOD',
+    }));
+    expect(Object.keys(body['financialDetails'])).not.toContain('totalAmount');
+    expect(body['landInformation'].initialBuildingArea).toBe(2200);
   });
 
   it('puts client terms before general terms and drops blank office duties', () => {
@@ -93,7 +98,7 @@ describe('quotation draft', () => {
       id: 7, referenceNumber: 'Q-7', title: 'T', status: 'draft', revisionNumber: 2, clientId: 4,
       quotationDate: '2026-12-19T00:00:00Z', validUntil: '2027-01-19T00:00:00Z',
       landInformation: { id: 3, plotNumber: '12', landArea: 900 },
-      financialDetails: { id: 5, pricingMethod: 'pricePerSquareMeter', pricePerSquareMeter: 4, pricedArea: 2200, interiorDesignFee: 2500, interiorDesignIncluded: true, totalAmount: 11300, currencyCode: 'JOD' },
+      financialDetails: { id: 5, pricingMethod: 'pricePerSquareMeter', pricePerSquareMeter: 4, pricedArea: 2200, interiorDesignFee: 2500, useFinalAreasAfterApproval: true, totalAmount: 11300, currencyCode: 'JOD' },
       scopes: [{ id: 9, name: 'Design', steps: [{ id: 21, name: 'B', displayOrder: 2 }, { id: 20, name: 'A', displayOrder: 1 }], officeDuties: [{ id: 4, text: 'D', displayOrder: 1 }] }],
       terms: [{ id: 1, type: 'generalTerm', text: 'G', displayOrder: 1 }],
       paymentTerms: [
@@ -111,6 +116,7 @@ describe('quotation draft', () => {
     expect(body['id']).toBe(7);
     expect(body['revisionNumber']).toBe(2);
     expect(body['quotationDate']).toBe('2026-12-19T00:00:00.000Z');
+    expect(body['financialDetails'].useFinalAreasAfterApproval).toBeTrue();
     expect(body['landInformation']).toEqual(jasmine.objectContaining({ id: 3, plotNumber: '12', landArea: 900 }));
     expect(body['scopes'][0].steps.map((step: { id: number }) => step.id)).toEqual([20, 21]);
     expect(body['paymentTerms'][1]).toEqual(jasmine.objectContaining({ id: 2, quotationScopeStepId: 21 }));

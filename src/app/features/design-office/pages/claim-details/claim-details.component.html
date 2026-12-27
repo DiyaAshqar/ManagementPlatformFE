@@ -101,6 +101,7 @@
                 <th class="text-end">{{ 'office.claims.amount' | translate }}</th>
                 <th>{{ 'office.claimDetails.note' | translate }}</th>
                 <th>{{ 'office.claimDetails.date' | translate }}</th>
+                @if (!closed()) { <th [attr.aria-label]="'common.actions' | translate"></th> }
               </tr>
             </thead>
             <tbody>
@@ -110,6 +111,16 @@
                   <td class="of-num text-end" [class.of-danger]="adjustmentEffect(item.type, item.amount) < 0">{{ adjustmentEffect(item.type, item.amount) | money }}</td>
                   <td>{{ item.note || '—' }}</td>
                   <td class="of-num">{{ item.createdDate | businessDate }}</td>
+                  @if (!closed()) {
+                    <td>
+                      <div class="of-row-actions justify-content-end">
+                        <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small" severity="secondary" data-action="edit-adjustment"
+                          [ariaLabel]="'common.edit' | translate" [disabled]="saving() || loading()" (onClick)="editAdjustment(item)" />
+                        <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" data-action="delete-adjustment"
+                          [ariaLabel]="'common.delete' | translate" [disabled]="saving() || loading()" (onClick)="deleteAdjustment(item)" />
+                      </div>
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -168,9 +179,9 @@
   <app-receipt-form-dialog [prefill]="prefill" (saved)="onPaymentSaved()" (closed)="payment.set(null)" />
 }
 
-<!-- Add adjustment -->
+<!-- Add or edit an adjustment -->
 <p-dialog [visible]="!!adjustment()" (visibleChange)="!$event && !saving() && adjustment.set(null)" [modal]="true" [draggable]="false"
-  [style]="{ width: '30rem', maxWidth: '95vw' }" [header]="'office.claimDetails.addAdjustment' | translate">
+  [style]="{ width: '30rem', maxWidth: '95vw' }" [header]="(adjustment()?.id ? 'office.claimDetails.editAdjustment' : 'office.claimDetails.addAdjustment') | translate">
   @if (adjustment(); as a) {
     <div class="flex flex-column gap-3" id="adjustment-form">
       @if (message(); as text) { <p class="of-note of-danger m-0" role="alert">{{ text }}</p> }

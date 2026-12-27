@@ -14,10 +14,12 @@ import { Observable, finalize } from 'rxjs';
 
 import {
   AddClaimAdjustmentCommand,
+  ClaimAdjustmentDto,
   ClaimAdjustmentType,
   ClaimDetailsDto,
   ClaimDto,
   ClaimStatus,
+  UpdateClaimAdjustmentCommand,
 } from '../../../../../nswag/api-client';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
 import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
@@ -32,6 +34,8 @@ import { ReceiptFormDialogComponent, ReceiptPrefill } from '../../components/rec
 import { ClaimApiService } from '../../services/claim-api.service';
 
 export interface AdjustmentForm {
+  /** Set when a saved adjustment is being edited. */
+  id?: number;
   type: ClaimAdjustmentType | null;
   amount: number | null;
   note: string;
@@ -165,7 +169,7 @@ export class OfficeClaimDetailsComponent {
   // ─── Send and cancel ─────────────────────────────────────────────────
 
   protected send(): void {
-    if (this.canSend()) this.changeStatus(this.api.send(this.claimId()));
+    if (this.canSend()) this.reloadAfter(this.api.send(this.claimId()));
   }
 
   protected async cancelClaim(): Promise<void> {
@@ -175,10 +179,10 @@ export class OfficeClaimDetailsComponent {
       message: this.translate.instant('office.claimDetails.cancelMessage', { number: this.claim()?.number }),
       acceptLabel: this.translate.instant('office.claimDetails.cancelConfirm'),
     });
-    if (confirmed) this.changeStatus(this.api.cancel(this.claimId()));
+    if (confirmed) this.reloadAfter(this.api.cancel(this.claimId()));
   }
 
-  private changeStatus(request: Observable<ClaimDto>): void {
+  private reloadAfter(request: Observable<ClaimDto | ClaimAdjustmentDto>): void {
     if (this.saving()) return;
     this.saving.set(true);
     // Read again after a refusal too: the claim may have changed since it was opened.
@@ -207,6 +211,23 @@ export class OfficeClaimDetailsComponent {
     this.adjustment.set({ type: null, amount: null, note: '' });
   }
 
+  protected editAdjustment(item: ClaimAdjustmentDto): void {
+    this.errors.set({});
+    this.message.set(null);
+    this.adjustment.set({ id: item.id, type: item.type ?? null, amount: item.amount ?? null, note: item.note ?? '' });
+  }
+
+  protected async deleteAdjustment(item: ClaimAdjustmentDto): Promise<void> {
+    if (!item.id || this.saving()) return;
+    const type = this.adjustmentTypes().find((option) => option.value === item.type)?.label ?? '';
+    const confirmed = await this.confirm.irreversible({
+      title: this.translate.instant('office.claimDetails.deleteAdjustment'),
+      message: this.translate.instant('office.claimDetails.deleteAdjustmentMessage', { type, note: item.note ?? '' }),
+      acceptLabel: this.translate.instant('common.delete'),
+    });
+    if (confirmed) this.reloadAfter(this.api.deleteAdjustment(this.claimId(), item.id));
+  }
+
   protected patchAdjustment(patch: Partial<AdjustmentForm>): void {
     const form = this.adjustment();
     if (!form) return;
@@ -223,8 +244,11 @@ export class OfficeClaimDetailsComponent {
     this.errors.set(errors);
     if (Object.keys(errors).length) return;
     this.saving.set(true);
-    const command = new AddClaimAdjustmentCommand({ type: form.type!, amount: form.amount!, note: form.note.trim() });
-    this.api.addAdjustment(this.claimId(), command).pipe(finalize(() => this.saving.set(false))).subscribe({
+    const values = { type: form.type!, amount: form.amount!, note: form.note.trim() };
+    const request = form.id
+      ? this.api.updateAdjustment(this.claimId(), form.id, new UpdateClaimAdjustmentCommand(values))
+      : this.api.addAdjustment(this.claimId(), new AddClaimAdjustmentCommand(values));
+    request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.adjustment.set(null);
         // The claim amount is worked out by the server: read it again.

@@ -1,12 +1,12 @@
 import {
   CreateQuotationCommand,
   QuotationDto,
-  QuotationFinancialDetailsDto,
+  QuotationFinancialDetailsRequestDto,
   QuotationLandInformationDto,
-  QuotationPaymentTermDto,
+  QuotationPaymentTermRequestDto,
   QuotationPaymentTrigger,
   QuotationPricingMethod,
-  QuotationScopeDto,
+  QuotationScopeRequestDto,
   QuotationScopeOfficeDutyDto,
   QuotationScopeStepDto,
   QuotationStatus,
@@ -61,11 +61,11 @@ export interface FinancialDraft {
   id: number;
   pricingMethod: QuotationPricingMethod;
   pricePerSquareMeter: number | null;
-  pricedArea: number | null;
+  /** The fixed fee, or the price per m², covers external design and licensing together. */
   fixedExternalDesignFee: number | null;
-  externalLicensingFee: number | null;
+  /** Price the final building area instead of the initial one once the drawings are approved. */
+  useFinalAreasAfterApproval: boolean;
   interiorDesignFee: number | null;
-  interiorDesignIncluded: boolean;
   discountAmount: number | null;
   taxAmount: number | null;
   currencyCode: string;
@@ -140,8 +140,8 @@ export function emptyQuotation(today = new Date()): QuotationDraft {
       landArea: null, initialBuildingArea: null, interiorDesignArea: null, finalBuildingArea: null,
     },
     financial: {
-      id: 0, pricingMethod: QuotationPricingMethod.PricePerSquareMeter, pricePerSquareMeter: null, pricedArea: null,
-      fixedExternalDesignFee: null, externalLicensingFee: null, interiorDesignFee: null, interiorDesignIncluded: false,
+      id: 0, pricingMethod: QuotationPricingMethod.PricePerSquareMeter, pricePerSquareMeter: null,
+      fixedExternalDesignFee: null, useFinalAreasAfterApproval: false, interiorDesignFee: null,
       discountAmount: null, taxAmount: null, currencyCode: DEFAULT_CURRENCY,
     },
     scopes: [],
@@ -192,11 +192,9 @@ export function toDraft(quotation: QuotationDto): QuotationDraft {
       id: money.id ?? 0,
       pricingMethod: money.pricingMethod ?? QuotationPricingMethod.PricePerSquareMeter,
       pricePerSquareMeter: num(money.pricePerSquareMeter),
-      pricedArea: num(money.pricedArea),
       fixedExternalDesignFee: num(money.fixedExternalDesignFee),
-      externalLicensingFee: num(money.externalLicensingFee),
+      useFinalAreasAfterApproval: money.useFinalAreasAfterApproval ?? false,
       interiorDesignFee: num(money.interiorDesignFee),
-      interiorDesignIncluded: money.interiorDesignIncluded ?? false,
       discountAmount: num(money.discountAmount),
       taxAmount: num(money.taxAmount),
       currencyCode: money.currencyCode || DEFAULT_CURRENCY,
@@ -238,12 +236,15 @@ export interface QuotationTotals {
   total: number;
 }
 
-/** External design (m² × price, or the fixed fee) + licensing + interior when included, then − discount + tax. */
-export function quotationTotals({ financial: f }: Pick<QuotationDraft, 'financial'>): QuotationTotals {
+/**
+ * The totals the server works out on save: external design and licensing (initial building area × price,
+ * or the fixed fee) + interior, then − discount + tax. They are shown while typing and are not sent.
+ */
+export function quotationTotals({ financial: f, land }: Pick<QuotationDraft, 'financial' | 'land'>): QuotationTotals {
   const externalDesign = f.pricingMethod === QuotationPricingMethod.PricePerSquareMeter
-    ? (f.pricePerSquareMeter ?? 0) * (f.pricedArea ?? 0)
+    ? (f.pricePerSquareMeter ?? 0) * (land.initialBuildingArea ?? 0)
     : f.fixedExternalDesignFee ?? 0;
-  const subtotal = externalDesign + (f.externalLicensingFee ?? 0) + (f.interiorDesignIncluded ? f.interiorDesignFee ?? 0 : 0);
+  const subtotal = externalDesign + (f.interiorDesignFee ?? 0);
   return {
     externalDesign: round3(externalDesign),
     subtotal: round3(subtotal),
@@ -265,7 +266,6 @@ export function linkableSteps(draft: Pick<QuotationDraft, 'scopes'>): { key: num
 
 export function toCommand(draft: QuotationDraft): CreateQuotationCommand {
   const source = draft.source;
-  const totals = quotationTotals(draft);
   const f = draft.financial;
   const stepIds = new Map(draft.scopes.flatMap((scope) => scope.steps.map((step) => [step.key, step.id] as const)));
   const terms = [
@@ -300,22 +300,18 @@ export function toCommand(draft: QuotationDraft): CreateQuotationCommand {
       interiorDesignArea: draft.land.interiorDesignArea ?? undefined,
       finalBuildingArea: draft.land.finalBuildingArea ?? undefined,
     }),
-    financialDetails: new QuotationFinancialDetailsDto({
+    financialDetails: new QuotationFinancialDetailsRequestDto({
       id: id(f.id),
       pricingMethod: f.pricingMethod,
       pricePerSquareMeter: f.pricingMethod === QuotationPricingMethod.PricePerSquareMeter ? f.pricePerSquareMeter ?? 0 : undefined,
-      pricedArea: f.pricingMethod === QuotationPricingMethod.PricePerSquareMeter ? f.pricedArea ?? 0 : undefined,
       fixedExternalDesignFee: f.pricingMethod === QuotationPricingMethod.FixedAmount ? f.fixedExternalDesignFee ?? 0 : undefined,
-      externalLicensingFee: f.externalLicensingFee ?? 0,
+      useFinalAreasAfterApproval: f.pricingMethod === QuotationPricingMethod.PricePerSquareMeter && f.useFinalAreasAfterApproval,
       interiorDesignFee: f.interiorDesignFee ?? 0,
-      interiorDesignIncluded: f.interiorDesignIncluded,
-      subtotal: totals.subtotal,
       discountAmount: f.discountAmount ?? 0,
       taxAmount: f.taxAmount ?? 0,
-      totalAmount: totals.total,
       currencyCode: f.currencyCode || DEFAULT_CURRENCY,
     }),
-    scopes: draft.scopes.map((scope) => new QuotationScopeDto({
+    scopes: draft.scopes.map((scope) => new QuotationScopeRequestDto({
       id: id(scope.id),
       name: scope.name.trim(),
       description: scope.description.trim() || undefined,
@@ -334,7 +330,7 @@ export function toCommand(draft: QuotationDraft): CreateQuotationCommand {
     paymentTerms: draft.payments.map((payment, index) => {
       const linked = payment.trigger === QuotationPaymentTrigger.StageCompletion ? payment.stepKey : null;
       const savedStepId = linked != null ? stepIds.get(linked) ?? 0 : 0;
-      return new QuotationPaymentTermDto({
+      return new QuotationPaymentTermRequestDto({
         id: id(payment.id),
         name: payment.name.trim(),
         percentage: payment.percentage ?? 0,
@@ -391,7 +387,7 @@ export function validate(draft: QuotationDraft): QuotationErrors | null {
   for (const term of draft.terms) if (blank(term.text)) errors.terms[term.key] = 'required';
 
   const f = draft.financial;
-  if ([f.pricePerSquareMeter, f.pricedArea, f.fixedExternalDesignFee, f.externalLicensingFee, f.interiorDesignFee, f.discountAmount, f.taxAmount]
+  if ([f.pricePerSquareMeter, f.fixedExternalDesignFee, f.interiorDesignFee, f.discountAmount, f.taxAmount]
     .some(negative)) errors.financial = 'range';
 
   const steps = new Set(linkableSteps(draft).map((step) => step.key));

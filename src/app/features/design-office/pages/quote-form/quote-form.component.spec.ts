@@ -128,7 +128,7 @@ describe('OfficeQuoteFormComponent', () => {
     open('7');
     const total = () => (fixture.nativeElement.querySelector('[data-total="total"]') as HTMLElement).textContent;
     expect(total()).toContain('1,000.000');
-    form().draft!.financial.externalLicensingFee = 250;
+    form().draft!.financial.interiorDesignFee = 250;
     fixture.detectChanges();
     expect(total()).toContain('1,250.000');
   });

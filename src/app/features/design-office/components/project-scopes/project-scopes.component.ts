@@ -1,3 +1,5 @@
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -13,24 +15,37 @@ import { TextareaModule } from 'primeng/textarea';
 import { Observable, finalize, switchMap } from 'rxjs';
 
 import {
+  CreateProjectScopeFromTemplateCommand,
   ProjectScopeDto,
   ProjectScopeStepDto,
   ProjectScopeStepStatus,
   SaveProjectScopeCommand,
   SaveProjectScopeStepCommand,
+  TemplateStepDto,
 } from '../../../../../nswag/api-client';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
 import { BusinessDatePipe } from '../../../../shared/pipes/business-date.pipe';
 import { injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
+import { LookupService } from '../../../../shared/services/lookup.service';
 import { readFieldErrors } from '../../../../shared/utils/api-response.util';
+import { resourceValue } from '../../../../shared/utils/resource.util';
 import { toLocalDay, toUtcDay } from '../../pages/quote-form/quotation-draft';
 import { ProjectScopeApiService } from '../../services/project-scope-api.service';
+import { TemplateApiService } from '../../services/template-api.service';
 
 export interface ScopeForm {
   id?: number;
   name: string;
   description: string;
+  /** New scopes only: copy the stages of this template. */
+  templateId: number | null;
+  /** Template stages left out of the new scope. */
+  excluded: number[];
+  responsibleUserId: number | null;
+  amount: number | null;
+  startDate: Date | null;
 }
 
 export interface StepForm {
@@ -42,6 +57,10 @@ export interface StepForm {
   status: ProjectScopeStepStatus;
   displayOrder: number | null;
 }
+
+const EMPTY_SCOPE: ScopeForm = {
+  name: '', description: '', templateId: null, excluded: [], responsibleUserId: null, amount: null, startDate: null,
+};
 
 /** Messages by field, from the form checks or from the server. */
 export type FieldErrors = Record<string, string[]>;
@@ -55,6 +74,19 @@ export function sortScopes(scopes: ProjectScopeDto[]): ProjectScopeDto[] {
 
 export function currentStepId(scope: ProjectScopeDto): number | undefined {
   return (scope.steps ?? []).find((step) => step.status !== ProjectScopeStepStatus.Completed)?.id;
+}
+
+/** `templateSteps`: the stages of the picked template. */
+export function validateScope(form: ScopeForm, templateSteps: readonly TemplateStepDto[] = []): FieldErrors {
+  const errors: FieldErrors = {};
+  if (!form.name.trim()) errors['name'] = ['office.projectScopes.errors.name'];
+  if (!form.id && form.templateId) {
+    if (templateSteps.length && templateSteps.every((step) => form.excluded.includes(step.id!))) {
+      errors['excludedstepids'] = ['office.projectScopes.errors.stages'];
+    }
+    if (form.amount != null && form.amount < 0) errors['amount'] = ['office.projectScopes.errors.amount'];
+  }
+  return errors;
 }
 
 export function validateStep(form: StepForm): FieldErrors {
@@ -76,8 +108,8 @@ export function validateStep(form: StepForm): FieldErrors {
   selector: 'app-project-scopes',
   standalone: true,
   imports: [
-    FormsModule, RouterLink, TranslatePipe, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, InputTextModule,
-    SelectModule, SkeletonModule, TextareaModule, LoadErrorComponent, BusinessDatePipe,
+    CdkDrag, CdkDragHandle, CdkDropList, FormsModule, RouterLink, TranslatePipe, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, InputTextModule,
+    SelectModule, SkeletonModule, TextareaModule, LoadErrorComponent, BusinessDatePipe, MoneyPipe,
   ],
   templateUrl: './project-scopes.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -85,6 +117,8 @@ export function validateStep(form: StepForm): FieldErrors {
 })
 export class ProjectScopesComponent {
   private readonly api = inject(ProjectScopeApiService);
+  private readonly templatesApi = inject(TemplateApiService);
+  private readonly lookups = inject(LookupService);
   private readonly confirm = inject(ConfirmService);
   private readonly translate = inject(TranslateService);
 
@@ -99,10 +133,36 @@ export class ProjectScopesComponent {
   /** Steps whose status is being saved. */
   protected readonly savingStatus = signal<ReadonlySet<number>>(new Set());
 
+  /** Scopes whose stages are being put in a new order. */
+  protected readonly reordering = signal<ReadonlySet<number>>(new Set());
+
   protected readonly scopeForm = signal<ScopeForm | null>(null);
   protected readonly stepForm = signal<StepForm | null>(null);
   protected readonly errors = signal<FieldErrors>({});
   protected readonly saving = signal(false);
+
+  // The template and user lists are read the first time a new scope is opened.
+  private readonly addingScope = signal(false);
+  protected readonly templates = rxResource({
+    params: () => this.addingScope() || undefined,
+    stream: () => this.templatesApi.list(),
+  });
+  private readonly users = rxResource({
+    params: () => this.addingScope() || undefined,
+    stream: () => this.lookups.users(),
+  });
+  protected readonly templateOptions = computed(() => (resourceValue(this.templates) ?? [])
+    .filter((template) => template.id != null)
+    .map((template) => ({ value: template.id!, label: template.title?.trim() || `#${template.id}` })));
+  protected readonly userOptions = computed(() => (resourceValue(this.users) ?? [])
+    .filter((user) => user.id != null && user.isActive !== false)
+    .map((user) => ({ value: user.id!, label: user.fullName?.trim() || user.email || `#${user.id}` })));
+  /** Stages of the picked template, in order. */
+  protected readonly templateSteps = computed(() => {
+    const id = this.scopeForm()?.templateId;
+    const template = id ? (resourceValue(this.templates) ?? []).find((item) => item.id === id) : undefined;
+    return [...(template?.templateSteps ?? [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+  });
 
   /** A new stage has no tasks yet, so it cannot start as completed. */
   protected readonly formStatusOptions = computed(() => this.stepForm()?.id
@@ -142,12 +202,14 @@ export class ProjectScopesComponent {
 
   protected newScope(): void {
     this.errors.set({});
-    this.scopeForm.set({ name: '', description: '' });
+    this.addingScope.set(true);
+    if (this.templates.error()) this.templates.reload();
+    this.scopeForm.set({ ...EMPTY_SCOPE });
   }
 
   protected editScope(scope: ProjectScopeDto): void {
     this.errors.set({});
-    this.scopeForm.set({ id: scope.id, name: scope.name ?? '', description: scope.description ?? '' });
+    this.scopeForm.set({ ...EMPTY_SCOPE, id: scope.id, name: scope.name ?? '', description: scope.description ?? '' });
   }
 
   protected closeScope(): void {
@@ -157,12 +219,14 @@ export class ProjectScopesComponent {
   protected saveScope(): void {
     const form = this.scopeForm();
     if (!form || this.saving()) return;
-    if (!form.name.trim()) {
-      this.errors.set({ name: ['office.projectScopes.errors.name'] });
+    const errors = validateScope(form, this.templateSteps());
+    this.errors.set(errors);
+    if (Object.keys(errors).length) return;
+    this.saving.set(true);
+    if (!form.id && form.templateId) {
+      this.createFromTemplate(form);
       return;
     }
-    this.errors.set({});
-    this.saving.set(true);
     const command = new SaveProjectScopeCommand({
       id: form.id, name: form.name.trim(), description: form.description.trim() || undefined, projectId: this.projectId(),
     });
@@ -182,6 +246,43 @@ export class ProjectScopesComponent {
       // The toast comes from the interceptor; field messages stay in the dialog.
       error: (error) => this.errors.set(readFieldErrors(error)),
     });
+  }
+
+  private createFromTemplate(form: ScopeForm): void {
+    const steps = this.templateSteps().map((step) => step.id!);
+    const command = new CreateProjectScopeFromTemplateCommand({
+      projectId: this.projectId(),
+      templateId: form.templateId!,
+      name: form.name.trim(),
+      responsibleUserId: form.responsibleUserId ?? undefined,
+      amount: form.amount ?? undefined,
+      // The client writes this one as the local calendar day.
+      startDate: form.startDate ?? undefined,
+      excludedStepIds: form.excluded.filter((id) => steps.includes(id)),
+    });
+    this.api.createFromTemplate(command).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: (saved) => {
+        this.scopeForm.set(null);
+        this.setScopes(sortScopes([...this.scopes(), saved]));
+      },
+      error: (error) => this.errors.set(readFieldErrors(error)),
+    });
+  }
+
+  /** The template's title is the first suggestion for the name. */
+  protected pickTemplate(templateId: number | null): void {
+    const form = this.scopeForm();
+    if (!form) return;
+    const label = (id: number | null) => this.templateOptions().find((option) => option.value === id)?.label ?? '';
+    const untouched = !form.name.trim() || form.name === label(form.templateId);
+    this.errors.set({});
+    this.scopeForm.set({ ...form, templateId, excluded: [], name: untouched ? label(templateId) : form.name });
+  }
+
+  protected toggleTemplateStep(id: number, included: boolean): void {
+    const form = this.scopeForm();
+    if (!form) return;
+    this.patchScope({ excluded: included ? form.excluded.filter((item) => item !== id) : [...form.excluded, id] });
   }
 
   protected async deleteScope(scope: ProjectScopeDto): Promise<void> {
@@ -234,7 +335,8 @@ export class ProjectScopesComponent {
     const form = this.scopeForm();
     if (!form) return;
     this.scopeForm.set({ ...form, ...patch });
-    if ('name' in patch) this.errors.set({});
+    const changed = Object.keys(patch).map((key) => key === 'excluded' ? 'excludedstepids' : key.toLowerCase());
+    this.errors.set(Object.fromEntries(Object.entries(this.errors()).filter(([field]) => !changed.includes(field))));
   }
 
   protected closeStep(): void {
@@ -287,6 +389,32 @@ export class ProjectScopesComponent {
     });
   }
 
+  protected drop(scope: ProjectScopeDto, event: CdkDragDrop<unknown>): void {
+    this.moveStep(scope, event.previousIndex, event.currentIndex);
+  }
+
+  /** Shows the new order at once and puts the old one back if the server refuses. */
+  protected moveStep(scope: ProjectScopeDto, from: number, to: number): void {
+    const previous = scope.steps ?? [];
+    const id = scope.id!;
+    if (from === to || to < 0 || to >= previous.length || this.reordering().has(id)) return;
+    const steps = [...previous];
+    moveItemInArray(steps, from, to);
+    this.setSteps(id, steps.map((step, index) => new ProjectScopeStepDto({ ...step, displayOrder: index + 1 })));
+    this.reordering.set(new Set([...this.reordering(), id]));
+    this.api.reorderSteps(id, steps.map((step) => step.id!)).pipe(finalize(() => {
+      const next = new Set(this.reordering());
+      next.delete(id);
+      this.reordering.set(next);
+    })).subscribe({
+      error: () => {
+        this.setSteps(id, previous);
+        // The list may have changed on the server since it was read.
+        this.reloadSteps(id);
+      },
+    });
+  }
+
   protected async deleteStep(step: ProjectScopeStepDto): Promise<void> {
     if (!(await this.confirm.delete(step.name || `#${step.id}`))) return;
     this.api.deleteStep(step.id!).subscribe({
@@ -321,11 +449,13 @@ export class ProjectScopesComponent {
   /** Only the scope that changed is read again. */
   private reloadSteps(scopeId: number): void {
     this.api.stepsOf(scopeId).subscribe({
-      next: (steps) => this.setScopes(this.scopes().map((scope) => scope.id === scopeId
-        ? new ProjectScopeDto({ ...scope, steps: [...steps].sort(byOrder) })
-        : scope)),
+      next: (steps) => this.setSteps(scopeId, [...steps].sort(byOrder)),
       error: () => undefined,
     });
+  }
+
+  private setSteps(scopeId: number, steps: ProjectScopeStepDto[]): void {
+    this.setScopes(this.scopes().map((scope) => scope.id === scopeId ? new ProjectScopeDto({ ...scope, steps }) : scope));
   }
 
   private replaceStep(step: ProjectScopeStepDto): void {
