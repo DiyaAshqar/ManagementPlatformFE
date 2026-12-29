@@ -102,6 +102,9 @@
   align-items: center;
   gap: 0.5rem;
   transition: box-shadow 0.25s, transform 0.25s;
+  container-type: inline-size;
+
+  > :first-child { min-width: 0; }
 
   &::before {
     content: '';
@@ -127,7 +130,9 @@
   }
 
   .of-stat-value {
-    font-size: 1.5rem;
+    // Long amounts shrink with the card, and wrap instead of being cut.
+    font-size: clamp(1rem, 9cqi, 1.5rem);
+    overflow-wrap: anywhere;
     font-weight: 700;
     color: var(--text-color);
     line-height: 1.2;

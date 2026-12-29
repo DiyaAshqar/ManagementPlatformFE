@@ -87,8 +87,10 @@
                 <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" size="small"
                   [ariaLabel]="'common.edit' | translate" [routerLink]="['/office/quotes', q.id]" />
               }
-              <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger"
-                [ariaLabel]="'common.delete' | translate" (onClick)="remove(q)" />
+              @if (canDelete(q)) {
+                <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger"
+                  [ariaLabel]="'common.delete' | translate" (onClick)="remove(q)" />
+              }
             </td>
           </tr>
         </ng-template>

@@ -269,9 +269,53 @@ describe('ProjectScopesComponent', () => {
     expect(current()).toEqual([10]);
   });
 
+  it('reads the stages again after a completion, as the server may start the next one', () => {
+    open([scope(1, [step(10, 1, 'inProgress'), step(11, 2)])]);
+    api.completeStep.and.returnValue(of(step(10, 1, 'completed')));
+    api.stepsOf.and.returnValue(of([step(10, 1, 'completed'), step(11, 2, 'inProgress')]));
+    page().changeStatus(step(10, 1, 'inProgress'), ProjectScopeStepStatus.Completed);
+    expect(api.stepsOf).toHaveBeenCalledOnceWith(1);
+    expect(emitted.at(-1)?.[0].steps?.[1].status).toBe(ProjectScopeStepStatus.InProgress);
+    expect(confirm.irreversible).not.toHaveBeenCalled();
+  });
+
+  it('asks before completing a stage while an earlier one is open', async () => {
+    open([scope(1, [step(10, 1), step(11, 2)])]);
+    api.completeStep.and.returnValue(of(step(11, 2, 'completed')));
+    api.stepsOf.and.returnValue(of([step(10, 1), step(11, 2, 'completed')]));
+    confirm.irreversible.and.resolveTo(false);
+    page().changeStatus(step(11, 2), ProjectScopeStepStatus.Completed);
+    await fixture.whenStable();
+    expect(api.completeStep).not.toHaveBeenCalled();
+    // The select goes back to the saved status.
+    expect(emitted.at(-1)?.[0].steps?.[1].status).toBe(ProjectScopeStepStatus.NotStarted);
+
+    page().editStep(step(11, 2));
+    page().patchStep({ status: ProjectScopeStepStatus.Completed });
+    page().saveStep();
+    await fixture.whenStable();
+    expect(api.saveStep).not.toHaveBeenCalled();
+    expect(page().stepForm()).not.toBeNull();
+
+    confirm.irreversible.and.resolveTo(true);
+    page().changeStatus(step(11, 2), ProjectScopeStepStatus.Completed);
+    await fixture.whenStable();
+    expect(api.completeStep).toHaveBeenCalledOnceWith(11);
+  });
+
+  it('shows the date order as soon as both dates are picked', () => {
+    open([scope(1, [])]);
+    page().newStep(scope(1, []));
+    page().patchStep({ dateFrom: new Date(2026, 11, 20), dateTo: new Date(2026, 11, 19) });
+    expect(page().errors()['dateto']).toEqual(['office.projectScopes.errors.dateOrder']);
+    page().patchStep({ dateFrom: new Date(2026, 11, 18) });
+    expect(page().errors()['dateto']).toBeUndefined();
+  });
+
   it('saves any other status with the stage itself', () => {
     open([scope(1, [step(10, 1, 'completed')])]);
     api.saveStep.and.returnValue(of(step(10, 1, 'inProgress')));
+    api.stepsOf.and.returnValue(of([step(10, 1, 'inProgress')]));
     page().changeStatus(step(10, 1, 'completed'), ProjectScopeStepStatus.InProgress);
     expect(api.saveStep.calls.mostRecent().args[0].toJSON()).toEqual(jasmine.objectContaining({ id: 10, status: 'inProgress' }));
     expect(api.completeStep).not.toHaveBeenCalled();

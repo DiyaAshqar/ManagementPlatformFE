@@ -69,6 +69,9 @@
               {{ 'office.stageTemplates.claimTotal' | translate: { total: total() } }}
             </span>
           </div>
+          @if (total() > 100) {
+            <small class="field-error" role="alert" data-error="claim-total">{{ 'office.stageTemplates.errors.claimTotal' | translate: { total: total() } }}</small>
+          }
         </div>
 
         <div class="of-card">
@@ -77,9 +80,15 @@
             @for (duty of template.duties; track duty.key; let i = $index) {
               <div class="item">
                 <span class="idx">{{ i + 1 }}</span>
-                <textarea pTextarea class="grow w-full" rows="1" [autoResize]="true" [disabled]="locked()"
-                  [attr.aria-label]="('office.stageTemplates.duties' | translate) + ' ' + (i + 1)"
-                  [ngModel]="duty.duty" (ngModelChange)="updateDuty(duty, $event)"></textarea>
+                <div class="grow">
+                  <textarea pTextarea class="w-full" rows="1" [autoResize]="true" [disabled]="locked()"
+                    [attr.aria-label]="('office.stageTemplates.duties' | translate) + ' ' + (i + 1)"
+                    [attr.aria-invalid]="!!errors()?.duties?.[duty.key]"
+                    [ngModel]="duty.duty" (ngModelChange)="updateDuty(duty, $event)"></textarea>
+                  @if (errors()?.duties?.[duty.key]) {
+                    <small class="field-error">{{ 'office.stageTemplates.errors.duty' | translate }}</small>
+                  }
+                </div>
                 @if (!locked()) {
                   <p-button icon="pi pi-trash" [text]="true" size="small" severity="danger" [ariaLabel]="'common.delete' | translate" (onClick)="removeDuty(duty)" />
                 }
@@ -131,6 +140,9 @@
                 <p-select id="step-return" [options]="returnOptions()" optionLabel="label" optionValue="value" styleClass="w-full" [showClear]="true"
                   [placeholder]="'office.stageTemplates.none' | translate" [disabled]="locked() || !step.id"
                   [ngModel]="step.returnToStepId" (ngModelChange)="updateStep({ returnToStepId: $event ?? null })" />
+                @if (errors()?.steps?.[step.key]?.returnTo) {
+                  <small class="field-error">{{ 'office.stageTemplates.errors.returnOrder' | translate }}</small>
+                }
                 @if (!step.id) { <span class="of-hint">{{ 'office.stageTemplates.returnToHint' | translate }}</span> }
               </div>
             </div>

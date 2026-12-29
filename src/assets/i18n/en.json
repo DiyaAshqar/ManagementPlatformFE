@@ -1504,7 +1504,13 @@
       "changePassword": "Change Password",
       "settings": "Settings",
       "logout": "Logout"
-    }
+    },
+    "toggleMenu": "Toggle menu",
+    "toggleSidebar": "Collapse or expand the side menu",
+    "notifications": "Notifications",
+    "toggleTheme": "Switch light / dark theme",
+    "toggleLanguage": "Change language",
+    "userMenu": "User menu"
   },
   "changePassword": {
     "title": "Change Password",
@@ -1860,9 +1866,10 @@
     "description": "Review and print contractor contracts and payments by project stage.",
     "selectContractor": "Select a contractor",
     "contractorsError": "Unable to load contractors.",
-    "noContractors": "No contractors are available.",
     "emptyPreview": "Select a project, at least one stage, and a contractor to generate the report.",
-    "stageTotal": "Total paid for this stage"
+    "stageTotal": "Total paid for this stage",
+    "pickStages": "Pick the stages first to see their contractors.",
+    "noStageContractors": "No contractors have a contract on the picked stages."
   },
   "supplierStatementReport": {
     "title": "Supplier Statement",
@@ -1895,7 +1902,7 @@
       "budgetRatio": "Actual spending as % of total budget",
       "grandTotal": "Grand Total",
       "engineeringFees": "Engineering office fees ({{rate}}%)",
-      "engineeringFeesDescription": "Based on contractor payments, variation orders, surveying visits and expenses.",
+      "engineeringFeesDescription": "Calculated on the total of the cost sections shown in this report.",
       "paymentClaimTotal": "Total claim amount",
       "summaryTitle": "Milestone Summary",
       "translationsError": "Unable to load the selected report language.",
@@ -1905,7 +1912,7 @@
       "stageDataDescription": "Project data grouped by section.",
       "locked": "Locked",
       "stageCosts": "Total stage costs",
-      "stageCostsDescription": "Contractor payments, variation orders, surveying visits and expenses.",
+      "stageCostsDescription": "Total of the cost sections shown in this report.",
       "contractorPayments": "Main contractor payments",
       "cards": {
         "boq": {
@@ -2335,7 +2342,11 @@
         "order": "Enter a whole number from 1.",
         "stages": "Keep at least one stage.",
         "amount": "The amount cannot be negative."
-      }
+      },
+      "skipTitle": "Earlier stages are not completed",
+      "skipMessage": "These stages come before \"{{name}}\" and are not completed: {{steps}}. Completing it makes its claim due. Continue?",
+      "skipConfirm": "Complete anyway",
+      "listSeparator": ", "
     },
     "projectDetails": {
       "notFound": "Project not found",
@@ -2410,7 +2421,10 @@
       "errors": {
         "required": "This field is required.",
         "tooLong": "Use {{max}} characters or fewer.",
-        "range": "Enter a value from 0 to 100."
+        "range": "Enter a value from 0 to 100.",
+        "claimTotal": "The claims of all stages add up to {{total}}%. They cannot be more than 100%.",
+        "returnOrder": "Choose a stage that comes before this one.",
+        "duty": "Write the duty or delete this row."
       }
     },
     "currency": "JOD",
@@ -2514,7 +2528,8 @@
         "startDate": "Choose the start date.",
         "dateOrder": "The end date cannot be before the start date.",
         "budget": "Enter a budget of 0 or more."
-      }
+      },
+      "budgetLocked": "The budget sets the contract value, and this project's value comes from its quotation, so it cannot be changed here."
     },
     "projectDetail": {
       "expenses": "Project expenses",
@@ -3230,7 +3245,8 @@
         "dateOrder": "Must be on or after the quotation date",
         "negative": "Amounts cannot be negative.",
         "percentRange": "Between 0 and 100",
-        "paymentTotal": "Payment percentages must add up to exactly 100% (now {{sum}}%)."
+        "paymentTotal": "Payment percentages must add up to exactly 100% (now {{sum}}%).",
+        "initialArea": "Required: the price per m² is calculated on this area."
       }
     },
     "quotationDetails": {
@@ -3265,7 +3281,9 @@
         "approved": "Quotation \"{{ref}}\" will be marked as approved. It can then be converted to a project.",
         "rejected": "Quotation \"{{ref}}\" will be marked as rejected.",
         "changesRequested": "Quotation \"{{ref}}\" will be marked as needing changes. You can then create a revision."
-      }
+      },
+      "converted": "Converted to a project",
+      "openProject": "Open the project"
     },
     "claimDetails": {
       "notFound": "This claim was not found.",

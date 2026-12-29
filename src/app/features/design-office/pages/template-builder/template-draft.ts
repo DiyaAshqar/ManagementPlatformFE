@@ -39,7 +39,11 @@ export type TextError = 'required' | 'tooLong';
 
 export interface DraftErrors {
   title?: TextError;
-  steps: Record<number, { name?: TextError; claimPercentage?: 'range' }>;
+  steps: Record<number, { name?: TextError; claimPercentage?: 'range'; returnTo?: 'returnOrder' }>;
+  /** Blank office duties, by row key. */
+  duties?: Record<number, 'required'>;
+  /** The claims of all steps add up to more than 100%. */
+  claimTotal?: boolean;
 }
 
 let lastKey = 0;
@@ -87,7 +91,7 @@ export function toDraft(template: TemplateDto): TemplateDraft {
   };
 }
 
-/** displayOrder follows the order on screen; blank duties are dropped because the backend rejects them. */
+/** displayOrder follows the order on screen; `validate` stops blank duties, which the backend rejects. */
 export function toCommand(draft: TemplateDraft): SaveTemplateCommand {
   return new SaveTemplateCommand({
     id: draft.id ?? undefined,
@@ -110,6 +114,12 @@ export function claimTotal(draft: TemplateDraft): number {
   return Math.round(sum * 100) / 100;
 }
 
+/** The saved steps before this one: a stage can only go back. */
+export function stepsBefore(draft: TemplateDraft, step: StepDraft): StepDraft[] {
+  const index = draft.steps.findIndex((item) => item.key === step.key);
+  return draft.steps.slice(0, Math.max(0, index)).filter((item) => item.id);
+}
+
 /** Returns null when the template can be sent. */
 export function validate(draft: TemplateDraft): DraftErrors | null {
   const errors: DraftErrors = { title: textError(draft.title), steps: {} };
@@ -117,9 +127,16 @@ export function validate(draft: TemplateDraft): DraftErrors | null {
     const name = textError(step.name);
     const claim = step.claimPercentage ?? 0;
     const claimPercentage = claim < 0 || claim > 100 ? 'range' : undefined;
-    if (name || claimPercentage) errors.steps[step.key] = { name, claimPercentage };
+    // Moving a step can leave its "return to" step after it.
+    const returnsForward = step.returnToStepId != null && !stepsBefore(draft, step).some((item) => item.id === step.returnToStepId);
+    if (name || claimPercentage || returnsForward) {
+      errors.steps[step.key] = { name, claimPercentage, ...(returnsForward ? { returnTo: 'returnOrder' as const } : {}) };
+    }
   }
-  return errors.title || Object.keys(errors.steps).length ? errors : null;
+  const blankDuties = draft.duties.filter((duty) => !duty.duty.trim());
+  if (blankDuties.length) errors.duties = Object.fromEntries(blankDuties.map((duty) => [duty.key, 'required' as const]));
+  if (claimTotal(draft) > 100) errors.claimTotal = true;
+  return errors.title || Object.keys(errors.steps).length || errors.duties || errors.claimTotal ? errors : null;
 }
 
 function textError(value: string): TextError | undefined {

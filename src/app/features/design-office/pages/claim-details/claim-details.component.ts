@@ -116,9 +116,11 @@ export class OfficeClaimDetailsComponent {
   protected readonly closed = computed(() => CLOSED.includes(this.claim()?.status as ClaimStatus));
   protected readonly canSend = computed(() => canSendClaim(this.claim()));
   protected readonly canCancel = computed(() => canCancelClaim(this.claim()));
+  /** Null for a cancelled claim: nothing is owed on it. */
   protected readonly remainingAmount = computed(() => {
     const claim = this.claim();
     if (!claim) return 0;
+    if (claim.status === ClaimStatus.Cancelled) return null;
     return claim.remainingAmount ?? Math.max(0, (claim.amount ?? 0) - (claim.paidAmount ?? 0));
   });
   protected readonly adjustmentsTotal = computed(() =>

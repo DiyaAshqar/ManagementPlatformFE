@@ -72,6 +72,12 @@ describe('OfficeQuoteListComponent', () => {
     }));
   });
 
+  it('does not offer to delete an approved or converted quotation', () => {
+    api.list.and.returnValue(of(page([quote(1, QuotationStatus.Draft), quote(2, QuotationStatus.Approved)])));
+    open();
+    expect(all('button[aria-label="common.delete"]').length).toBe(1);
+  });
+
   it('ignores values in the URL it does not know', () => {
     const filters = readQuoteListFilters(convertToParamMap({ status: 'nope', client: 'x', from: '1/2/2026', page: '-1', size: '7' }));
     expect(filters).toEqual({ status: null, clientId: null, from: null, to: null, search: '', page: 1, size: 10 });

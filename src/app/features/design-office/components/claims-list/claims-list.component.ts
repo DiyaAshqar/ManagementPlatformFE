@@ -41,8 +41,9 @@ export const SUMMARY_CARDS = [
   { key: 'scheduled', labelKey: 'office.claims.statScheduled', tone: 'slate', icon: 'pi pi-calendar' },
 ] as const;
 
-/** Remaining = amount - paid, as the list does not send it. */
-export function remaining(claim: ClaimDto): number {
+/** Remaining = amount - paid, as the list does not send it. Null for a cancelled claim: nothing is owed on it. */
+export function remaining(claim: ClaimDto): number | null {
+  if (claim.status === ClaimStatus.Cancelled) return null;
   return Math.max(0, (claim.amount ?? 0) - (claim.paidAmount ?? 0));
 }
 
@@ -143,7 +144,7 @@ export class ClaimsListComponent {
     return this.clientNames().get(claim.clientId) ?? (claim.clientId ? `#${claim.clientId}` : '—');
   }
 
-  protected remaining(claim: ClaimDto): number {
+  protected remaining(claim: ClaimDto): number | null {
     return remaining(claim);
   }
 

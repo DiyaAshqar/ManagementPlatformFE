@@ -1,7 +1,7 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { map, throwError } from 'rxjs';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { catchError, forkJoin, map, Observable, of, shareReplay, throwError } from 'rxjs';
 
-import { GetMainContractorReportQuery, ReportClient } from '../../../../../../nswag/api-client';
+import { GetMainContractorReportQuery, ProjectMainContractorClient, ReportClient } from '../../../../../../nswag/api-client';
 import { ConstructorService } from '../../../../constructor/services/constructor.service';
 import { ProjectStageReportPageComponent, RenderProjectStageReport } from '../stage-report-page/project-stage-report-page.component';
 import { ReportDirectorySelectComponent } from '../stage-report-page/report-directory-select.component';
@@ -11,6 +11,7 @@ import { buildMainContractorsReportHtml } from './main-contractors-report.builde
 @Component({
   selector: 'app-main-contractors-report-page',
   imports: [ProjectStageReportPageComponent, ReportDirectorySelectComponent],
+  providers: [ProjectMainContractorClient],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-project-stage-report-page
@@ -19,15 +20,16 @@ import { buildMainContractorsReportHtml } from './main-contractors-report.builde
       descriptionKey="mainContractorReport.description"
       emptyPreviewKey="mainContractorReport.emptyPreview"
       [additionalFilterValid]="selectedContractor() !== null"
-      [renderReport]="renderReport">
+      [renderReport]="renderReport"
+      (stagesChange)="stageIds.set($event)">
       <app-report-directory-select
         report-filter
         selectId="main-contractors-report-contractor"
         labelKey="dialogs.contractor.contractor"
         placeholderKey="mainContractorReport.selectContractor"
         loadErrorKey="mainContractorReport.contractorsError"
-        emptyKey="mainContractorReport.noContractors"
-        [loadOptions]="loadContractors"
+        [emptyKey]="stageIds().length ? 'mainContractorReport.noStageContractors' : 'mainContractorReport.pickStages'"
+        [loadOptions]="loadContractors()"
         (selectionChange)="selectedContractor.set($event); reportPage.clearReport()">
       </app-report-directory-select>
     </app-project-stage-report-page>
@@ -36,12 +38,45 @@ import { buildMainContractorsReportHtml } from './main-contractors-report.builde
 export class MainContractorsReportPageComponent {
   private readonly constructorService = inject(ConstructorService);
   private readonly reportClient = inject(ReportClient);
+  private readonly contractClient = inject(ProjectMainContractorClient);
 
   protected readonly selectedContractor = signal<ReportOption | null>(null);
-  protected readonly loadContractors = () => loadReportOptions(
-    (page, size) => this.constructorService.getAllConstructors(page, size),
-    contractor => reportDirectoryOption(contractor.id, contractor.name),
-  );
+  protected readonly stageIds = signal<number[]>([]);
+  private directory?: Observable<ReportOption[]>;
+
+  /** Only the contractors with a contract on a picked stage. */
+  protected readonly loadContractors = computed(() => {
+    const stageIds = this.stageIds();
+    return () => stageIds.length
+      ? forkJoin([this.contractorNames(), forkJoin(stageIds.map(id => this.contractorsOf(id)))]).pipe(
+        map(([names, stages]) => {
+          const ids = new Set(stages.flat().map(option => option.value));
+          return names.filter(option => ids.has(option.value));
+        }),
+      )
+      : of<ReportOption[]>([]);
+  });
+
+  /** The contracts carry only the contractor's id. The names are read once; a failed read is tried again. */
+  private contractorNames(): Observable<ReportOption[]> {
+    return this.directory ??= loadReportOptions(
+      (page, size) => this.constructorService.getAllConstructors(page, size),
+      contractor => reportDirectoryOption(contractor.id, contractor.name),
+    ).pipe(
+      catchError((error: unknown) => {
+        this.directory = undefined;
+        return throwError(() => error);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
+  }
+
+  private contractorsOf(stageId: number): Observable<ReportOption[]> {
+    return loadReportOptions(
+      (page, size) => this.contractClient.getByStageId(stageId, false, false, page, size, undefined),
+      contract => reportDirectoryOption(contract.constructorId, undefined),
+    );
+  }
 
   protected readonly renderReport: RenderProjectStageReport = ({ projectId, projectStageIds, language }, translations) => {
     const contractor = this.selectedContractor();

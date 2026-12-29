@@ -26,6 +26,7 @@ import {
   emptyDuty,
   emptyStep,
   emptyTemplate,
+  stepsBefore,
   toCommand,
   toDraft,
   validate,
@@ -68,11 +69,15 @@ export class OfficeTemplateBuilderComponent {
     return draft && this.submitted() ? validate(draft) : null;
   });
   protected readonly selected = computed(() => this.draft()?.steps.find((step) => step.key === this.selectedKey()) ?? null);
-  /** Only saved steps have an id to point at. */
+  /** The earlier steps; only saved ones have an id to point at. */
   protected readonly returnOptions = computed(() => {
+    const draft = this.draft();
     const selected = this.selected();
-    return (this.draft()?.steps ?? [])
-      .filter((step) => step.id && step.key !== selected?.key)
+    if (!draft || !selected) return [];
+    const options = stepsBefore(draft, selected);
+    // A saved choice that is no longer before this step stays visible, with its error, until it is changed.
+    const current = draft.steps.find((step) => step.id && step.id === selected.returnToStepId);
+    return (current && !options.includes(current) ? [...options, current] : options)
       .map((step) => ({ label: step.name, value: step.id }));
   });
   /** See `features.templateUpdate`: a saved template is read-only (except its order) until the backend is fixed. */

@@ -195,7 +195,9 @@
         <label for="adjustment-amount">{{ 'office.claims.amount' | translate }} *</label>
         <p-inputnumber inputId="adjustment-amount" [maxFractionDigits]="3" inputStyleClass="w-full"
           [min]="a.type === 'discount' ? 0 : undefined" [ngModel]="a.amount" (ngModelChange)="patchAdjustment({ amount: $event })" />
-        <small class="of-muted">{{ (a.type === 'discount' ? 'office.claimDetails.discountHint' : 'office.claimDetails.amountHint') | translate }}</small>
+        @if (a.type) {
+          <small class="of-muted" data-field="amount-hint">{{ (a.type === 'discount' ? 'office.claimDetails.discountHint' : 'office.claimDetails.amountHint') | translate }}</small>
+        }
         @for (m of fieldErrors('amount'); track $index) { <small class="field-error">{{ m | translate }}</small> }
       </div>
       <div class="of-field">

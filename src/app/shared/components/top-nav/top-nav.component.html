@@ -4,13 +4,13 @@
     <div class="sidebar-toggle-section flex align-items-center gap-1">
       <!-- Mobile Menu Toggle (< 992px) -->
       <button pButton type="button" icon="pi pi-bars" class="p-button-text p-button-rounded mobile-toggle lg:hidden"
-        (click)="toggleMobileSidebar()" [attr.aria-label]="'TOGGLE_MENU' | translate">
+        (click)="toggleMobileSidebar()" [attr.aria-label]="'topNav.toggleMenu' | translate">
       </button>
 
       <!-- Desktop Sidebar Toggle (>= 992px) -->
       <button pButton type="button" icon="pi pi-bars"
         class="p-button-text p-button-rounded desktop-toggle hidden lg:inline-flex" (click)="toggleSidebar()"
-      [attr.aria-label]="'TOGGLE_SIDEBAR' | translate"></button>
+      [attr.aria-label]="'topNav.toggleSidebar' | translate"></button>
 
     </div>
 
@@ -24,7 +24,7 @@
       <!-- Notifications -->
       <div class="notification-wrapper">
         <button pButton type="button" icon="pi pi-bell" class="p-button-text p-button-rounded"
-          (click)="showNotifications()" [attr.aria-label]="'NOTIFICATIONS' | translate">
+          (click)="showNotifications()" [attr.aria-label]="'topNav.notifications' | translate">
         </button>
         @if (notificationsCount > 0) {
           <span class="notification-badge">
@@ -35,18 +35,18 @@
 
       <!-- Theme Toggle -->
       <button pButton type="button" [icon]="themeService.isDarkTheme() ? 'pi pi-sun' : 'pi pi-moon'"
-        class="p-button-text p-button-rounded" (click)="toggleTheme()" [attr.aria-label]="'TOGGLE_THEME' | translate">
+        class="p-button-text p-button-rounded" (click)="toggleTheme()" [attr.aria-label]="'topNav.toggleTheme' | translate">
       </button>
 
       <!-- Language Toggle -->
       <button pButton type="button" class="p-button-text p-button-rounded language-toggle-btn" (click)="toggleLanguage()"
-        [attr.aria-label]="'TOGGLE_LANGUAGE' | translate">
+        [attr.aria-label]="'topNav.toggleLanguage' | translate">
         <span class="language-label">{{ languageService.currentLanguage() === 'ar' ? 'EN' : 'العربية' }}</span>
       </button>
 
       <!-- User Profile -->
       <button pButton type="button" class="p-button-rounded p-button-text profile-button"
-        (click)="profileMenu.toggle($event)" [attr.aria-label]="'USER_MENU' | translate"
+        (click)="profileMenu.toggle($event)" [attr.aria-label]="'topNav.userMenu' | translate"
         aria-haspopup="menu" [attr.aria-expanded]="profileMenu.open()">
         <p-avatar
           [image]="$safeNavigationMigration(authService.currentUser()?.avatarUrl)"

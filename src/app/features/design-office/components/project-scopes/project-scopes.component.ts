@@ -89,6 +89,13 @@ export function validateScope(form: ScopeForm, templateSteps: readonly TemplateS
   return errors;
 }
 
+/** Stages before this one that are not completed. */
+export function openStepsBefore(scope: ProjectScopeDto | undefined, stepId: number): ProjectScopeStepDto[] {
+  const steps = [...(scope?.steps ?? [])].sort(byOrder);
+  return steps.slice(0, Math.max(0, steps.findIndex((step) => step.id === stepId)))
+    .filter((step) => step.status !== ProjectScopeStepStatus.Completed);
+}
+
 export function validateStep(form: StepForm): FieldErrors {
   const errors: FieldErrors = {};
   if (!form.name.trim()) errors['name'] = ['office.projectScopes.errors.name'];
@@ -327,7 +334,16 @@ export class ProjectScopesComponent {
     if (!form) return;
     this.stepForm.set({ ...form, ...patch });
     const changed = Object.keys(patch).map((key) => key.toLowerCase());
+    const dates = changed.includes('datefrom') || changed.includes('dateto');
+    // The order of the dates is shown on the end date, as soon as both are picked.
+    if (dates) changed.push('dateto');
     const errors = Object.fromEntries(Object.entries(this.errors()).filter(([field]) => !changed.includes(field)));
+    const next = this.stepForm()!;
+    // While the year is being typed the date is valid but far in the past.
+    if (dates && next.dateFrom && next.dateTo && next.dateTo.getFullYear() >= 1000) {
+      const order = validateStep(next)['dateto'];
+      if (order) errors['dateto'] = order;
+    }
     this.errors.set(errors);
   }
 
@@ -349,6 +365,18 @@ export class ProjectScopesComponent {
     const errors = validateStep(form);
     this.errors.set(errors);
     if (Object.keys(errors).length) return;
+    const earlier = this.isCompleting(form) ? this.earlierOpen(form.scopeId, form.id!) : [];
+    if (!earlier.length) {
+      this.submitStep(form);
+      return;
+    }
+    this.confirmSkipping(form.name, earlier).then((confirmed) => {
+      if (confirmed && this.stepForm() === form) this.submitStep(form);
+    });
+  }
+
+  private submitStep(form: StepForm): void {
+    if (this.saving()) return;
     this.saving.set(true);
     this.sendStep(form).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
@@ -368,24 +396,62 @@ export class ProjectScopesComponent {
   /** Saves the new status at once and puts the old one back if the server refuses. */
   protected changeStatus(step: ProjectScopeStepDto, status: ProjectScopeStepStatus): void {
     if (!step.id || status === step.status) return;
-    const previous = step.status;
     this.replaceStep(new ProjectScopeStepDto({ ...step, status }));
     this.savingStatus.set(new Set([...this.savingStatus(), step.id]));
+    const earlier = status === ProjectScopeStepStatus.Completed ? this.earlierOpen(step.projectScopeId!, step.id) : [];
+    if (!earlier.length) {
+      this.sendStatus(step, status);
+      return;
+    }
+    this.confirmSkipping(step.name ?? '', earlier).then((confirmed) => {
+      if (confirmed) {
+        this.sendStatus(step, status);
+        return;
+      }
+      this.statusSaved(step.id!);
+      this.replaceStep(step);
+    });
+  }
+
+  private sendStatus(step: ProjectScopeStepDto, status: ProjectScopeStepStatus): void {
     const form: StepForm = {
-      id: step.id, scopeId: step.projectScopeId!, name: step.name ?? '', status, displayOrder: step.displayOrder ?? 1,
+      id: step.id!, scopeId: step.projectScopeId!, name: step.name ?? '', status, displayOrder: step.displayOrder ?? 1,
       dateFrom: toLocalDay(step.dateFrom), dateTo: toLocalDay(step.dateTo),
     };
-    const request = status === ProjectScopeStepStatus.Completed ? this.api.completeStep(step.id) : this.api.saveStep(this.stepCommand(form));
-    request.pipe(finalize(() => {
-      const next = new Set(this.savingStatus());
-      next.delete(step.id!);
-      this.savingStatus.set(next);
-    })).subscribe({
+    const request = status === ProjectScopeStepStatus.Completed ? this.api.completeStep(step.id!) : this.api.saveStep(this.stepCommand(form));
+    request.subscribe({
+      next: () => {
+        this.statusSaved(step.id!);
+        // The server may start the next stage. With another change still running, the last one reads the stages.
+        if (!this.savingStatus().size) this.reloadSteps(step.projectScopeId!);
+      },
       error: () => {
-        this.replaceStep(new ProjectScopeStepDto({ ...step, status: previous }));
+        this.statusSaved(step.id!);
+        this.replaceStep(step);
         // The change may have been saved even though the reply was lost.
         this.reloadSteps(step.projectScopeId!);
       },
+    });
+  }
+
+  private statusSaved(stepId: number): void {
+    const next = new Set(this.savingStatus());
+    next.delete(stepId);
+    this.savingStatus.set(next);
+  }
+
+  private earlierOpen(scopeId: number, stepId: number): ProjectScopeStepDto[] {
+    return openStepsBefore(this.scopes().find((scope) => scope.id === scopeId), stepId);
+  }
+
+  /** Completing a stage makes its claim due, so ask first when earlier stages are still open. */
+  private confirmSkipping(name: string, earlier: ProjectScopeStepDto[]): Promise<boolean> {
+    return this.confirm.irreversible({
+      title: this.translate.instant('office.projectScopes.skipTitle'),
+      message: this.translate.instant('office.projectScopes.skipMessage', {
+        name, steps: earlier.map((step) => step.name || `#${step.id}`).join(this.translate.instant('office.projectScopes.listSeparator')),
+      }),
+      acceptLabel: this.translate.instant('office.projectScopes.skipConfirm'),
     });
   }
 
@@ -425,11 +491,19 @@ export class ProjectScopesComponent {
     });
   }
 
+  private savedStep(id: number | undefined): ProjectScopeStepDto | undefined {
+    return this.scopes().flatMap((scope) => scope.steps ?? []).find((step) => step.id === id);
+  }
+
+  private isCompleting(form: StepForm): boolean {
+    return !!form.id && form.status === ProjectScopeStepStatus.Completed
+      && this.savedStep(form.id)?.status !== ProjectScopeStepStatus.Completed;
+  }
+
   /** Completing an open stage takes two requests: its details with the old status, then the completion. */
   private sendStep(form: StepForm): Observable<ProjectScopeStepDto> {
-    const saved = this.scopes().flatMap((scope) => scope.steps ?? []).find((step) => step.id === form.id);
-    const completing = !!form.id && form.status === ProjectScopeStepStatus.Completed && saved?.status !== ProjectScopeStepStatus.Completed;
-    if (!completing) return this.api.saveStep(this.stepCommand(form));
+    const saved = this.savedStep(form.id);
+    if (!this.isCompleting(form)) return this.api.saveStep(this.stepCommand(form));
     const details = this.stepCommand({ ...form, status: saved?.status ?? ProjectScopeStepStatus.NotStarted });
     return this.api.saveStep(details).pipe(switchMap(() => this.api.completeStep(form.id!)));
   }

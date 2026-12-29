@@ -101,8 +101,10 @@
             <div class="of-field"><label for="q-sub">{{ 'office.land.subdivision' | translate }}</label><input pInputText id="q-sub" [(ngModel)]="draft.land.subdivisionInformation" /></div>
             <div class="of-field"><label for="q-land-area">{{ 'office.land.landArea' | translate }}</label>
               <p-inputnumber inputId="q-land-area" [(ngModel)]="draft.land.landArea" [min]="0" [maxFractionDigits]="2" [disabled]="locked" inputStyleClass="w-full" /></div>
-            <div class="of-field"><label for="q-init-area">{{ 'office.quotationForm.initialBuildingArea' | translate }}</label>
-              <p-inputnumber inputId="q-init-area" [(ngModel)]="draft.land.initialBuildingArea" [min]="0" [maxFractionDigits]="2" [disabled]="locked" inputStyleClass="w-full" /></div>
+            <div class="of-field"><label for="q-init-area">{{ 'office.quotationForm.initialBuildingArea' | translate }}
+                @if (draft.financial.pricingMethod === Pricing.PricePerSquareMeter) { <span class="req">*</span> }</label>
+              <p-inputnumber inputId="q-init-area" [(ngModel)]="draft.land.initialBuildingArea" [min]="0" [maxFractionDigits]="2" [disabled]="locked" inputStyleClass="w-full" />
+              @if (errors?.initialBuildingArea) { <small class="field-error">{{ 'office.quotationForm.errors.initialArea' | translate }}</small> }</div>
             <div class="of-field"><label for="q-int-area">{{ 'office.land.interiorArea' | translate }}</label>
               <p-inputnumber inputId="q-int-area" [(ngModel)]="draft.land.interiorDesignArea" [min]="0" [maxFractionDigits]="2" [disabled]="locked" inputStyleClass="w-full" /></div>
             <div class="of-field"><label for="q-final-area">{{ 'office.quotationForm.finalBuildingArea' | translate }}</label>

@@ -1,5 +1,5 @@
 import { TemplateDto, TemplateStepType } from '../../../../../nswag/api-client';
-import { claimTotal, emptyStep, emptyTemplate, toCommand, toDraft, validate } from './template-draft';
+import { claimTotal, emptyStep, emptyTemplate, stepsBefore, toCommand, toDraft, validate } from './template-draft';
 
 describe('template draft', () => {
   const saved = TemplateDto.fromJS({
@@ -44,10 +44,28 @@ describe('template draft', () => {
 
     draft.title = 'x'.repeat(201);
     draft.steps = [{ ...step, name: 'x'.repeat(200), claimPercentage: 101 }];
-    expect(validate(draft)).toEqual({ title: 'tooLong', steps: { [step.key]: { name: undefined, claimPercentage: 'range' } } });
+    expect(validate(draft)).toEqual({ title: 'tooLong', steps: { [step.key]: { name: undefined, claimPercentage: 'range' } }, claimTotal: true });
 
     draft.title = 'ok';
     draft.steps = [];
     expect(validate(draft)).toBeNull();
+  });
+
+  it('stops claims above 100%, blank duties and a return to a later step', () => {
+    const draft = toDraft(saved);
+    expect(validate(draft)).toBeNull();
+    draft.steps[0].claimPercentage = 70;
+    expect(validate(draft)?.claimTotal).toBeTrue();
+
+    draft.steps[0].claimPercentage = 60;
+    draft.duties.push({ key: 99, id: 0, duty: '  ' });
+    expect(validate(draft)?.duties).toEqual({ 99: 'required' });
+
+    draft.duties.pop();
+    // IFC returns to CD, so it cannot come first.
+    draft.steps.reverse();
+    expect(validate(draft)?.steps[draft.steps[0].key].returnTo).toBe('returnOrder');
+    expect(stepsBefore(draft, draft.steps[0])).toEqual([]);
+    expect(stepsBefore(draft, draft.steps[1]).map((step) => step.name)).toEqual(['IFC']);
   });
 });

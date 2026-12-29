@@ -149,6 +149,13 @@ describe('OfficeQuoteDetailsComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/office/projects', 12]);
   });
 
+  it('links to the project of a converted quotation instead of converting again', () => {
+    open(quotation('approved', { projectId: 23 }));
+    expect(el().querySelector('[data-action="convert"]')).toBeNull();
+    expect(el().querySelector('[data-state="converted"]')).not.toBeNull();
+    expect(el().querySelector('[data-action="open-project"]')).not.toBeNull();
+  });
+
   it('does not convert when the confirm is declined', async () => {
     open(quotation('approved'));
     confirm.irreversible.and.resolveTo(false);

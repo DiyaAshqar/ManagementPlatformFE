@@ -109,6 +109,18 @@ describe('OfficeClaimDetailsComponent', () => {
     expect(events[0]).toContain('something New');
   });
 
+  it('shows no remaining amount on a cancelled claim', () => {
+    open(of(ClaimDetailsDto.fromJS({ ...claim().toJSON(), status: 'cancelled' })));
+    expect(el().textContent?.match(/2,155/g)?.length).toBe(1);
+  });
+
+  it('explains the amount only once the adjustment type is known', () => {
+    open();
+    page().openAdjustment();
+    fixture.detectChanges();
+    expect(document.querySelector('[data-field="amount-hint"]')).toBeNull();
+  });
+
   it('shows not found for an unknown claim', () => {
     open(throwError(() => ({ status: 404 })));
     expect(el().querySelector('[data-state="not-found"]')).not.toBeNull();

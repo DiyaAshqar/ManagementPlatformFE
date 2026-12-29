@@ -70,6 +70,7 @@ describe('OfficeQuoteFormComponent', () => {
     draft.referenceNumber = 'Q-1';
     draft.title = 'New villa';
     draft.clientId = 1;
+    draft.land.initialBuildingArea = 200;
     form().addPayment();
     Object.assign(draft.payments[0], { name: 'Signing', percentage: 100 });
     fixture.detectChanges();
@@ -107,6 +108,16 @@ describe('OfficeQuoteFormComponent', () => {
     fixture.detectChanges();
     expect(api.save).not.toHaveBeenCalled();
     expect(text()).toContain('office.quotationForm.errors.paymentTotal');
+  });
+
+  it('asks for the initial building area when the price is per square metre', () => {
+    open(null);
+    fillNew();
+    form().draft!.land.initialBuildingArea = null;
+    form().save();
+    fixture.detectChanges();
+    expect(api.save).not.toHaveBeenCalled();
+    expect((fixture.nativeElement.querySelector('#quotation-land') as HTMLElement).textContent).toContain('office.quotationForm.errors.initialArea');
   });
 
   it('fills a scope from a template and keeps its steps editable and linkable', () => {

@@ -24,6 +24,7 @@
           <h1 class="of-title quote-title">
             {{ q.title || q.referenceNumber }}
             <app-status-badge type="quotationStatus" [value]="q.status" />
+            @if (projectId()) { <span class="quote-revision quote-converted" data-state="converted"><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'office.quotationDetails.converted' | translate }}</span> }
             <span class="quote-revision">{{ 'office.quotes.revision' | translate }} {{ q.revisionNumber ?? 0 }}</span>
           </h1>
           <p class="of-subtitle">{{ q.referenceNumber }} · {{ clientName() }}</p>
@@ -191,7 +192,11 @@
               <p-button styleClass="w-full" data-action="convert" icon="pi pi-briefcase" severity="success" [label]="'office.quotationDetails.convert' | translate"
                 [loading]="busy() === 'convert'" [disabled]="!!busy()" (onClick)="convert()" />
             }
-            @if (!statusActions().length && !canRevise() && !canConvert()) {
+            @if (projectId(); as id) {
+              <p-button styleClass="w-full" data-action="open-project" icon="pi pi-briefcase" [outlined]="true"
+                [label]="'office.quotationDetails.openProject' | translate" [routerLink]="['/office/projects', id]" />
+            }
+            @if (!statusActions().length && !canRevise() && !canConvert() && !projectId()) {
               <p class="of-small of-muted m-0">{{ 'office.quotationDetails.noActions' | translate }}</p>
             }
           </div>

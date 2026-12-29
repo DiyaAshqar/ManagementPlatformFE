@@ -145,6 +145,17 @@ describe('quotation draft', () => {
     expect(errorSections(errors)).toEqual(['payments']);
   });
 
+  it('needs the initial building area only for a price per square metre', () => {
+    const draft = contract();
+    draft.land.initialBuildingArea = null;
+    const errors = validate(draft)!;
+    expect(errors.initialBuildingArea).toBe('required');
+    expect(errorSections(errors)).toEqual(['land']);
+
+    draft.financial.pricingMethod = QuotationPricingMethod.FixedAmount;
+    expect(validate(draft)).toBeNull();
+  });
+
   it('flags missing header fields, out-of-range percentages and stage payments without a step', () => {
     const draft = contract();
     draft.title = ' ';

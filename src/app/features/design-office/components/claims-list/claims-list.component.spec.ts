@@ -20,6 +20,7 @@ describe('claims list helpers', () => {
   it('works out the remaining amount, never below 0', () => {
     expect(remaining(ClaimDto.fromJS({ amount: 500, paidAmount: 120 }))).toBe(380);
     expect(remaining(ClaimDto.fromJS({ amount: 500, paidAmount: 600 }))).toBe(0);
+    expect(remaining(ClaimDto.fromJS({ amount: 500, paidAmount: 0, status: 'cancelled' }))).toBeNull();
   });
 
   it('uses the fixed project over the project filter', () => {

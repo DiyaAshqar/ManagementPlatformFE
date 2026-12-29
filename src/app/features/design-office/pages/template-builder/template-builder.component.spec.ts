@@ -118,6 +118,15 @@ describe('OfficeTemplateBuilderComponent', () => {
       .toEqual([[2, 'B', 1, undefined], [0, 'D', 2, undefined], [3, 'C', 3, undefined]]);
   });
 
+  it('shows which duty is blank instead of dropping it', () => {
+    environment.features.templateUpdate = true;
+    api.get.and.returnValue(of(TemplateDto.fromJS({ ...saved().toJSON(), templateOfficeDuties: [{ id: 7, duty: ' ' }] })));
+    open('5');
+    click('common.save');
+    expect(api.save).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('office.stageTemplates.errors.duty');
+  });
+
   it('offers a retry when the template cannot be loaded', () => {
     api.get.and.returnValue(throwError(() => new Error('404')));
     open('5');

@@ -574,14 +574,16 @@ function buildDynamicWirs(stage: ProjectStageDetailsDto, t: Translate, language:
     t('common.total'), String(items.length));
 }
 
-/** Grand total of the stage's cost tables: MCs (paid) + VOs + SVs + Expenses — each using the same figure as its table header. */
-function buildStageCostSummary(stage: ProjectStageDetailsDto, t: Translate): string {
-  const parts = [
-    { badge: 'PMC', color: 'var(--report-category-pmc)', label: t('projectReport.page.contractorPayments'), amount: total((stage.mainContractors ?? []).map((item) => item.totalPayments)) },
-    { badge: 'VO', color: 'var(--report-category-vo)', label: t('projectReport.page.cards.vo.title'), amount: total((stage.variationOrders ?? []).map((item) => item.subTotal)) },
-    { badge: 'SV', color: 'var(--report-category-sv)', label: t('projectReport.page.cards.sv.title'), amount: total((stage.surveyingVisits ?? []).map((item) => item.subTotal)) },
-    { badge: 'EXP', color: 'var(--report-category-exp)', label: t('projectReport.page.cards.exp.title'), amount: total((stage.expenses ?? []).map((item) => item.totalAmount)) },
+/** Grand total of the stage's shown cost tables: MCs (paid) + VOs + SVs + Expenses — each using the same figure as its table header. */
+function buildStageCostSummary(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, t: Translate): string {
+  const allParts: { key: StageDataTableKey; badge: string; color: string; label: string; amount: number }[] = [
+    { key: 'pmc', badge: 'PMC', color: 'var(--report-category-pmc)', label: t('projectReport.page.contractorPayments'), amount: total((stage.mainContractors ?? []).map((item) => item.totalPayments)) },
+    { key: 'vo', badge: 'VO', color: 'var(--report-category-vo)', label: t('projectReport.page.cards.vo.title'), amount: total((stage.variationOrders ?? []).map((item) => item.subTotal)) },
+    { key: 'sv', badge: 'SV', color: 'var(--report-category-sv)', label: t('projectReport.page.cards.sv.title'), amount: total((stage.surveyingVisits ?? []).map((item) => item.subTotal)) },
+    { key: 'exp', badge: 'EXP', color: 'var(--report-category-exp)', label: t('projectReport.page.cards.exp.title'), amount: total((stage.expenses ?? []).map((item) => item.totalAmount)) },
   ];
+  const parts = allParts.filter((part) => enabledKeys.has(part.key));
+  if (!parts.length) return '';
   const grandTotal = total(parts.map((part) => part.amount));
   const cells = parts
     .map((part) => `<div class="sdt-sum-item" style="border-top-color:${part.color}">
@@ -626,5 +628,5 @@ const DYNAMIC_BUILDERS: Record<StageDataTableKey, (stage: ProjectStageDetailsDto
 export function buildStageDataTablesHtml(stage: ProjectStageDetailsDto, enabledKeys: ReadonlySet<StageDataTableKey>, ownerPayments: readonly ProjectPaymentFlowDetailsDto[], t: Translate, language: ProjectReportLanguage, engineeringFees: EngineeringFeesSection | null = null): string {
   const stageName = stage.milestone?.name ?? t('projectReport.page.stageNumber', { id: stage.id ?? '—' });
   const blocks = STAGE_DATA_TABLE_OPTIONS.filter((option) => enabledKeys.has(option.key)).map((option) => DYNAMIC_BUILDERS[option.key](stage, t, language, ownerPayments)).join('');
-  return `<div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${engineeringFees ? buildEngineeringFees(engineeringFees, t) : ''}${buildStageCostSummary(stage, t)}</div>`;
+  return `<div class="sdt-wrap"><h1>${esc(t('projectReport.page.stageDataTitle', { stage: stageName }))}</h1><p class="sdt-wrap-subtitle">${esc(t('projectReport.page.stageDataDescription'))}</p>${blocks}${engineeringFees ? buildEngineeringFees(engineeringFees, t) : ''}${buildStageCostSummary(stage, enabledKeys, t)}</div>`;
 }

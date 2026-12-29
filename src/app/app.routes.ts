@@ -13,6 +13,7 @@ export const routes: Routes = [
   // Authentication routes (public - guest only)
   {
     path: 'auth',
+    title: 'auth.login',
     canActivate: [GuestGuard],
     loadComponent: () => import('./layouts/auth-layout/auth-layout.component')
       .then(m => m.AuthLayoutComponent),
@@ -38,6 +39,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+        title: 'sidebar.items.dashboard',
         loadComponent: () => import('./features/dashboard/dashboard.component')
           .then(m => m.DashboardComponent)
       },
@@ -63,6 +65,7 @@ export const routes: Routes = [
       },
       {
         path: 'project-report',
+        title: 'sidebar.items.projectReport',
         children: [
           {
             path: '',
@@ -71,12 +74,14 @@ export const routes: Routes = [
           },
           {
             path: 'main-contractors',
+            title: 'sidebar.items.mainContractorReport',
             canActivate: [permissionGuard([Permissions.ProjectReport.View])],
             loadComponent: () => import('./features/project-management/components/project-report/main-contractors/main-contractors-report-page.component')
               .then(m => m.MainContractorsReportPageComponent)
           },
           {
             path: 'supplier-statement',
+            title: 'sidebar.items.supplierStatementReport',
             canActivate: [permissionGuard([Permissions.ProjectReport.View])],
             loadComponent: () => import('./features/project-management/components/project-report/supplier-statement/supplier-statement-report-page.component')
               .then(m => m.SupplierStatementReportPageComponent)
@@ -85,11 +90,13 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
+        title: 'profile.title',
         loadComponent: () => import('./features/profile/profile.component')
           .then(m => m.ProfileComponent)
       },
       {
         path: 'agreement-wizard',
+        title: 'sidebar.items.agreementWizard',
         children: [
           {
             path: '',
@@ -125,6 +132,7 @@ export const routes: Routes = [
       },
       {
         path: 'projects',
+        title: 'sidebar.items.projectManagement',
         children: [
           {
             path: '',
@@ -142,6 +150,7 @@ export const routes: Routes = [
       },
       {
         path: 'constructor',
+        title: 'sidebar.items.constructors',
         children: [
           {
             path: '',
@@ -165,6 +174,7 @@ export const routes: Routes = [
       },
       {
         path: 'supplier',
+        title: 'sidebar.items.suppliers',
         children: [
           {
             path: '',
@@ -188,18 +198,21 @@ export const routes: Routes = [
       },
       {
         path: 'wir-checklist',
+        title: 'sidebar.items.wirChecklist',
         canActivate: [permissionGuard([Permissions.Wir.Manage])],
         loadComponent: () => import('./features/project-management/pages/wir-checklist-management/wir-checklist-management.component')
           .then(m => m.WirChecklistManagementComponent)
       },
       {
         path: 'materials',
+        title: 'sidebar.items.materials',
         canActivate: [permissionGuard([Permissions.Materials.View, Permissions.Materials.Manage])],
         loadComponent: () => import('./features/material/pages/material-management/material-management.component')
           .then(m => m.MaterialManagementComponent)
       },
       {
         path: 'users',
+        title: 'sidebar.items.users',
         canActivate: [permissionGuard([Permissions.Users.View, Permissions.Users.Manage])],
         loadComponent: () => import('./features/user-management/pages/user-list/user-list.component')
           .then(m => m.UserListComponent)
@@ -211,6 +224,7 @@ export const routes: Routes = [
       },
       {
         path: 'roles-permissions',
+        title: 'sidebar.items.rolesPermissions',
         canActivate: [permissionGuard([Permissions.RolesPermissions.View, Permissions.RolesPermissions.Manage])],
         loadComponent: () => import('./features/roles-permissions/pages/roles-permissions/roles-permissions.component')
           .then(m => m.RolesPermissionsComponent)

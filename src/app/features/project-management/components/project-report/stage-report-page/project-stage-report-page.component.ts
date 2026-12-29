@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -47,6 +47,8 @@ export class ProjectStageReportPageComponent {
   readonly emptyPreviewKey = input('projectReport.stageReport.emptyPreview');
   readonly additionalFilterValid = input(true);
   readonly renderReport = input.required<RenderProjectStageReport>();
+  /** The picked stages, so an extra filter can follow them. */
+  readonly stagesChange = output<number[]>();
 
   protected readonly languageOptions = [
     { label: 'العربية', value: 'ar' },
@@ -96,6 +98,7 @@ export class ProjectStageReportPageComponent {
     this.stagesRequest?.unsubscribe();
     this.selectedProjectId = projectId;
     this.selectedStageIds = [];
+    this.stagesChange.emit([]);
     this.stageOptions.set([]);
     this.stagesError.set(false);
     this.clearReport();
@@ -119,6 +122,7 @@ export class ProjectStageReportPageComponent {
 
   protected changeStages(stageIds: number[] | null): void {
     this.selectedStageIds = stageIds ?? [];
+    this.stagesChange.emit(this.selectedStageIds);
     this.clearReport();
   }
 

@@ -17,6 +17,7 @@ interface DialogInternals {
   message(): string | null;
   clientOptions(): { value: number; label: string }[];
   managerOptions(): { value: number; label: string }[];
+  budgetLocked(): boolean;
 }
 
 const project = GetProjectDto.fromJS({
@@ -101,6 +102,12 @@ describe('EditProjectDialogComponent', () => {
     await fixture.whenStable();
     expect(dialog().form().title).toBe('Villa');
     expect(dialog().clientOptions().map((option) => option.value)).toEqual([3, 1]);
+  });
+
+  it('edits the budget only when the project does not come from a quotation', () => {
+    expect(dialog().budgetLocked()).toBeTrue();
+    fixture.componentRef.setInput('project', GetProjectDto.fromJS({ ...project.toJSON(), quotationId: undefined }));
+    expect(dialog().budgetLocked()).toBeFalse();
   });
 
   it('saves the changes', () => {

@@ -134,7 +134,7 @@ describe('Project Report sections and engineering fees', () => {
     component = fixture.componentInstance;
   });
 
-  it('hides a deselected section from the summary on screen and in print without changing the totals', async () => {
+  it('hides a deselected section from the summary on screen and in print and takes it off the totals', async () => {
     await load([7, 8]);
     const screen: HTMLElement = fixture.nativeElement;
     expect(headings(screen, '.milestone-summary-card dt')).toContain('BOQ');
@@ -154,7 +154,17 @@ describe('Project Report sections and engineering fees', () => {
       expect(labels).toContain('projectReport.page.cards.vo.title');
       expect(labels).toContain('projectReport.page.grandTotal');
     }
-    expect(component.grandTotal!.total).toBe(before);
+    // Two stages with 500 paid to main contractors each; the BOQ is not part of the total.
+    expect(component.grandTotal!.total).toBe(before - 1000);
+  });
+
+  it('takes a deselected section off the fees and the total of the detailed print', async () => {
+    await load([7]);
+    component.toggleCard('pmc');
+    fixture.detectChanges();
+    const blocks = printDetailed().querySelectorAll('.sdt-block');
+    expect(headings(blocks[blocks.length - 2], 'td')).toEqual(['600.00', '10%', '60.00']);
+    expect(headings(blocks[blocks.length - 1], '.sdt-total-value')).toEqual(['600.00']);
   });
 
   it('places the engineering fees directly before SUM, using the same base as SUM and the summary', async () => {

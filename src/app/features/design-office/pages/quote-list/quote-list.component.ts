@@ -200,6 +200,11 @@ export class OfficeQuoteListComponent {
     return EDITABLE.includes(quotation.status);
   }
 
+  /** An approved quotation is a contract, and its project links back to it. */
+  protected canDelete(quotation: QuotationDto): boolean {
+    return quotation.status !== QuotationStatus.Approved && !quotation.projectId;
+  }
+
   protected onSearch(text: string): void {
     this.searchText.set(text);
     this.search$.next(text);

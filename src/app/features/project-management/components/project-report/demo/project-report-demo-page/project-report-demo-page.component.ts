@@ -473,8 +473,9 @@ export class ProjectReportDemoPageComponent {
       id: item.id ?? 0, name: item.milestone?.name ?? (item.id == null ? '—' : `#${item.id}`),
       boq, mc, purchaseOrders: item.pOsTotal ?? 0, variationOrders,
       surveyingVisits, savings: item.taskSavingsTotal ?? 0, expenses,
-      // Total = MC + VOs + SV + Expenses (savings are not added)
-      budget: boq, actual: expenses, total: mc + variationOrders + surveyingVisits + expenses, budgetPercentage: item.budgetPercentage ?? null,
+      // Total = MC + VOs + SV + Expenses (savings are not added); a hidden section leaves the total too (ICON-90).
+      budget: boq, actual: expenses, total: ([['pmc', mc], ['vo', variationOrders], ['sv', surveyingVisits], ['exp', expenses]] as const)
+        .reduce((sum, [key, amount]) => sum + (this.isCardSelected(key) ? amount : 0), 0), budgetPercentage: item.budgetPercentage ?? null,
     };
   }
 

@@ -366,6 +366,8 @@ export interface QuotationErrors {
   /** Payment percentages do not add up to 100. */
   paymentTotal?: boolean;
   financial?: FieldError;
+  /** A price per square metre needs the initial building area. */
+  initialBuildingArea?: FieldError;
 }
 
 const blank = (value: string) => !value.trim();
@@ -389,6 +391,7 @@ export function validate(draft: QuotationDraft): QuotationErrors | null {
   const f = draft.financial;
   if ([f.pricePerSquareMeter, f.fixedExternalDesignFee, f.interiorDesignFee, f.discountAmount, f.taxAmount]
     .some(negative)) errors.financial = 'range';
+  if (f.pricingMethod === QuotationPricingMethod.PricePerSquareMeter && !draft.land.initialBuildingArea) errors.initialBuildingArea = 'required';
 
   const steps = new Set(linkableSteps(draft).map((step) => step.key));
   for (const payment of draft.payments) {
@@ -413,7 +416,7 @@ export function errorSections(errors: QuotationErrors | null): QuotationSection[
   const has = (record: Record<number, unknown>) => Object.keys(record).length > 0;
   const sections: Record<QuotationSection, boolean> = {
     header: !!(errors.referenceNumber || errors.title || errors.quotationDate || errors.validUntil || errors.clientId),
-    land: false,
+    land: !!errors.initialBuildingArea,
     scopes: has(errors.scopes) || has(errors.steps),
     financial: !!errors.financial,
     terms: has(errors.terms),

@@ -130,6 +130,12 @@ export class EditProjectDialogComponent {
       : options;
   });
 
+  /**
+   * The server copies the budget into the contract value (ICON-84). For a project made from a quotation
+   * that value belongs to the quotation and its claims, so it is not edited here.
+   */
+  protected readonly budgetLocked = computed(() => !!this.project().quotationId);
+
   protected readonly form = signal<ProjectForm>(projectForm(new GetProjectDto()));
   protected readonly errors = signal<FieldErrors>({});
   protected readonly message = signal<string | null>(null);

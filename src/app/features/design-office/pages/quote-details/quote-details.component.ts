@@ -88,7 +88,9 @@ export class OfficeQuoteDetailsComponent {
   protected readonly statusActions = computed(() => STATUS_ACTIONS[this.quotation()?.status as QuotationStatus] ?? []);
   protected readonly canEdit = computed(() => EDITABLE_STATUSES.includes(this.quotation()?.status));
   protected readonly canRevise = computed(() => REVISABLE.includes(this.quotation()?.status));
-  protected readonly canConvert = computed(() => this.quotation()?.status === QuotationStatus.Approved);
+  /** The project made from this quotation. */
+  protected readonly projectId = computed(() => this.quotation()?.projectId || null);
+  protected readonly canConvert = computed(() => this.quotation()?.status === QuotationStatus.Approved && !this.projectId());
   protected readonly isClientResponse = computed(() => {
     const status = this.pendingStatus();
     return !!status && CLIENT_RESPONSES.includes(status);

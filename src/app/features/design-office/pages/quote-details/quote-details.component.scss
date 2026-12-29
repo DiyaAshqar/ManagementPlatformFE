@@ -11,6 +11,8 @@
   color: var(--text-color-secondary);
 }
 
+.quote-converted { color: var(--status-success); }
+
 .quote-sub-card {
   display: flex;
   flex-direction: column;

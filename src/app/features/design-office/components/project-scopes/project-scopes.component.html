@@ -166,13 +166,13 @@
       <div class="of-form-grid">
         <div class="of-field">
           <label for="step-from">{{ 'office.projectScopes.dateFrom' | translate }} *</label>
-          <p-datepicker inputId="step-from" dateFormat="dd/mm/yy" [showIcon]="true" [maxDate]="form.dateTo"
+          <p-datepicker inputId="step-from" dateFormat="dd/mm/yy" [showIcon]="true"
             [ngModel]="form.dateFrom" (ngModelChange)="patchStep({ dateFrom: $event })" />
           @for (message of fieldErrors('datefrom'); track $index) { <small class="field-error">{{ message | translate }}</small> }
         </div>
         <div class="of-field">
           <label for="step-to">{{ 'office.projectScopes.dateTo' | translate }} *</label>
-          <p-datepicker inputId="step-to" dateFormat="dd/mm/yy" [showIcon]="true" [minDate]="form.dateFrom"
+          <p-datepicker inputId="step-to" dateFormat="dd/mm/yy" [showIcon]="true"
             [ngModel]="form.dateTo" (ngModelChange)="patchStep({ dateTo: $event })" />
           @for (message of fieldErrors('dateto'); track $index) { <small class="field-error">{{ message | translate }}</small> }
         </div>

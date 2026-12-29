@@ -69,6 +69,7 @@
               @if (isEveryVisibleSelected()) { <i class="pi pi-check"></i> }
             </span>
           </span>
+          @if (!filter()) { <span aria-hidden="true">{{ 'sharedControls.selectAll' | translate }}</span> }
         }
         @if (filter()) {
           <input #filterInput class="ui-input ui-select-filter" type="search" role="searchbox"
