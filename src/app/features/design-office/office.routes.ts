@@ -1,5 +1,8 @@
 import { CanDeactivateFn, Routes } from '@angular/router';
 
+import { environment } from '../../../environments/environment';
+import { costRatesGuard } from './services/timesheet-access';
+
 /** Asks before leaving a quotation form with unsaved changes. */
 const quoteFormGuard: CanDeactivateFn<{ canLeave(): Promise<boolean> }> = (form) => form.canLeave();
 
@@ -97,6 +100,13 @@ export const OFFICE_ROUTES: Routes = [
     path: 'reports',
     title: 'sidebar.office.reports',
     loadComponent: () => import('./pages/reports/reports.component').then((m) => m.OfficeReportsComponent),
+  },
+  {
+    // Hidden until the backend (ICON-53) is ready: the page runs on mock data.
+    path: 'settings/cost-rates',
+    canMatch: [() => environment.features.timesheet],
+    canActivate: [costRatesGuard],
+    loadComponent: () => import('./pages/cost-rates/cost-rates.component').then((m) => m.OfficeCostRatesComponent),
   },
   {
     path: 'clients/:id/statement',

@@ -26,6 +26,10 @@ export const environment = {
     enableAnalytics: true,
     enableBeta: false,
     // On by request, so the backend update bug stays visible. Set to false to make saved templates read-only again.
-    templateUpdate: true
+    templateUpdate: true,
+    // Timesheet screens (ICON-64 to ICON-70) run on mock data: local only until the backend is ready.
+    timesheet: false,
+    // Monthly overhead rate, phase 2 (ICON-71).
+    overheadRate: false
   }
 };

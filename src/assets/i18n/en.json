@@ -2348,6 +2348,43 @@
       "skipConfirm": "Complete anyway",
       "listSeparator": ", "
     },
+    "costRates": {
+      "title": "Hourly cost settings",
+      "subtitle": "One labor cost per hour for all engineers, with the date it starts",
+      "current": "Current hourly cost",
+      "perHour": "per hour",
+      "since": "Effective from {{date}}",
+      "empty": "No hourly cost defined yet",
+      "noneYet": "No hourly cost applies today yet",
+      "loadError": "Could not load the hourly costs.",
+      "history": "History",
+      "rate": "Hourly cost",
+      "rateLabel": "Hourly cost (JOD)",
+      "effectiveFrom": "Effective from",
+      "effectiveTo": "Effective to",
+      "enteredOn": "Entered on",
+      "enteredBy": "Entered by",
+      "note": "Note",
+      "currentBadge": "Current",
+      "upcomingBadge": "Upcoming",
+      "untilNow": "Until now",
+      "noHistory": "No entries yet.",
+      "historyHint": "Entries cannot be edited or deleted. To correct a cost, add a new entry.",
+      "new": "New hourly cost",
+      "saved": "The hourly cost was saved.",
+      "errors": {
+        "rate": "Enter a cost greater than 0.",
+        "effectiveFrom": "Choose the date it starts.",
+        "duplicate": "There is already a cost that starts on this date."
+      },
+      "overhead": {
+        "title": "Monthly overhead rate",
+        "phase2": "Phase 2",
+        "expenses": "Administrative expenses (without salaries)",
+        "hours": "Approved billable hours",
+        "perHour": "Overhead per hour"
+      }
+    },
     "projectDetails": {
       "notFound": "Project not found",
       "backToList": "Back to projects",

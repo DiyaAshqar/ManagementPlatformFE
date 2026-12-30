@@ -1,0 +1,126 @@
+<div class="of-page">
+  <div class="of-header">
+    <div class="of-header-left">
+      <div class="of-header-icon"><i class="pi pi-clock" aria-hidden="true"></i></div>
+      <div>
+        <h1 class="of-title">{{ 'office.costRates.title' | translate }}</h1>
+        <p class="of-subtitle">{{ 'office.costRates.subtitle' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="of-layout">
+    <div class="of-col">
+      @if (failed()) {
+        <div class="of-card">
+          <app-load-error [message]="'office.costRates.loadError' | translate" [retrying]="loading()" (retry)="reload()" />
+        </div>
+      } @else {
+        <div class="of-card" id="current-rate">
+          <div class="of-card-head"><h3>{{ 'office.costRates.current' | translate }}</h3></div>
+          @if (!loaded()) {
+            <p-skeleton height="3.5rem" />
+          } @else if (current()) {
+            @if (current(); as rate) {
+              <div class="current-rate">
+                <span class="current-value of-num" data-field="current-rate">{{ rate.rate | money }}</span>
+                <span class="of-muted">{{ 'office.costRates.perHour' | translate }}</span>
+              </div>
+              <p class="of-small of-muted m-0" data-field="current-from">{{ 'office.costRates.since' | translate: { date: rate.effectiveFrom | businessDate } }}</p>
+            }
+          } @else {
+            <div class="of-empty" data-state="no-rate">
+              <i class="pi pi-clock" aria-hidden="true"></i>
+              <p>{{ (rates().length ? 'office.costRates.noneYet' : 'office.costRates.empty') | translate }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="of-card flush" id="rate-history">
+          <div class="of-card-head"><h3>{{ 'office.costRates.history' | translate }}</h3></div>
+          @if (!loaded()) {
+            <div class="history-skeleton">
+              @for (row of [1, 2, 3]; track row) { <p-skeleton height="2.25rem" styleClass="mb-2" /> }
+            </div>
+          } @else {
+            <p-table [value]="rates()" styleClass="of-table" [loading]="loading()">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="text-end">{{ 'office.costRates.rate' | translate }}</th>
+                  <th>{{ 'office.costRates.effectiveFrom' | translate }}</th>
+                  <th>{{ 'office.costRates.effectiveTo' | translate }}</th>
+                  <th>{{ 'office.costRates.enteredOn' | translate }}</th>
+                  <th>{{ 'office.costRates.enteredBy' | translate }}</th>
+                  <th>{{ 'office.costRates.note' | translate }}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-rate>
+                <tr [attr.data-rate]="rate.id">
+                  <td class="of-num of-strong text-end">{{ rate.rate | money }}</td>
+                  <td class="of-num">
+                    {{ rate.effectiveFrom | businessDate }}
+                    @if (rate.isCurrent) {
+                      <p-tag data-state="current" severity="success" [value]="'office.costRates.currentBadge' | translate" />
+                    } @else if (isUpcoming(rate)) {
+                      <p-tag data-state="upcoming" severity="info" [value]="'office.costRates.upcomingBadge' | translate" />
+                    }
+                  </td>
+                  <td class="of-num" data-field="to">{{ rate.isCurrent && !rate.effectiveTo ? ('office.costRates.untilNow' | translate) : (rate.effectiveTo | businessDate) }}</td>
+                  <td class="of-num">{{ rate.createdDate | businessDate }}</td>
+                  <td>{{ rate.createdByName || '—' }}</td>
+                  <td class="rate-note">{{ rate.note || '—' }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr><td colspan="6"><div class="of-empty" data-state="empty">{{ 'office.costRates.noHistory' | translate }}</div></td></tr>
+              </ng-template>
+            </p-table>
+          }
+          <p class="of-small of-muted history-hint">{{ 'office.costRates.historyHint' | translate }}</p>
+        </div>
+      }
+
+      @if (showOverhead) {
+        <div class="of-card" id="overhead">
+          <div class="of-card-head">
+            <h3>{{ 'office.costRates.overhead.title' | translate }} <p-tag severity="secondary" [value]="'office.costRates.overhead.phase2' | translate" /></h3>
+          </div>
+          <div class="of-kv">
+            <div><div class="k">{{ 'office.costRates.overhead.expenses' | translate }}</div><div class="v">—</div></div>
+            <div><div class="k">{{ 'office.costRates.overhead.hours' | translate }}</div><div class="v">—</div></div>
+            <div><div class="k">{{ 'office.costRates.overhead.perHour' | translate }}</div><div class="v">—</div></div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="of-col">
+      <form class="of-card rate-form" id="rate-form" novalidate (ngSubmit)="save()">
+        @let f = form();
+        <div class="of-card-head"><h3>{{ 'office.costRates.new' | translate }}</h3></div>
+        @if (message(); as text) {
+          <p class="of-note of-danger m-0" data-state="server-error" role="alert">{{ text }}</p>
+        }
+        <div class="of-field">
+          <label for="rate-value">{{ 'office.costRates.rateLabel' | translate }} *</label>
+          <p-inputnumber inputId="rate-value" name="rate" [min]="0" [maxFractionDigits]="3" inputStyleClass="w-full"
+            [ngModel]="f.rate" (ngModelChange)="patch({ rate: $event })" />
+          @for (m of fieldErrors('rate'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+        </div>
+        <div class="of-field">
+          <label for="rate-from">{{ 'office.costRates.effectiveFrom' | translate }} *</label>
+          <p-datepicker inputId="rate-from" name="effectiveFrom" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body"
+            [ngModel]="f.effectiveFrom" (ngModelChange)="patch({ effectiveFrom: $event })" />
+          @for (m of fieldErrors('effectivefrom'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+        </div>
+        <div class="of-field">
+          <label for="rate-note">{{ 'office.costRates.note' | translate }}</label>
+          <input pInputText id="rate-note" name="note" class="w-full" [attr.maxlength]="noteMax" [ngModel]="f.note" (ngModelChange)="patch({ note: $event })" />
+          @for (m of fieldErrors('note'); track $index) { <small class="field-error">{{ m | translate }}</small> }
+        </div>
+        <p-button type="submit" data-action="save-rate" [label]="'common.save' | translate" icon="pi pi-check" styleClass="w-full"
+          [loading]="saving()" [disabled]="saving()" />
+      </form>
+    </div>
+  </div>
+</div>
