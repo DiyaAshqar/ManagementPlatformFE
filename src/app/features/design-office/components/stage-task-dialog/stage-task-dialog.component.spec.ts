@@ -4,7 +4,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import {
-  ProjectScopeStepStatus,
+  ProjectScopeStepTaskStatus,
   ProjectScopeStepSubTaskDto,
   ProjectScopeStepTaskDto,
   ProjectStatusSubTask,
@@ -51,7 +51,7 @@ describe('StageTaskDialogComponent', () => {
 
   describe('form checks', () => {
     it('needs a title, task type, engineering type and dates', () => {
-      const blank = taskForm({ status: ProjectScopeStepStatus.NotStarted, title: '' });
+      const blank = taskForm({ status: ProjectScopeStepTaskStatus.Todo, title: '' });
       expect(Object.keys(validateTask(blank)).sort()).toEqual(['enddate', 'engineeringtype', 'startdate', 'tasktypeid', 'title']);
       expect(validateTask(valid())).toEqual({});
     });
@@ -72,7 +72,7 @@ describe('StageTaskDialogComponent', () => {
 
     it('starts a new task with the stage dates and the column status', () => {
       const form = taskForm({
-        status: ProjectScopeStepStatus.InProgress, title: 'Survey',
+        status: ProjectScopeStepTaskStatus.InProgress, title: 'Survey',
         stageDateFrom: new Date('2026-12-20T00:00:00Z'), stageDateTo: new Date('0001-01-01T00:00:00Z'),
       });
       expect(form).toEqual(jasmine.objectContaining({ title: 'Survey', status: 'inProgress', responsibility: 'internal', endDate: null }));
@@ -81,10 +81,10 @@ describe('StageTaskDialogComponent', () => {
 
     it('sends UTC days and stamps completedAt when saved as completed', () => {
       const now = new Date('2026-12-20T10:00:00Z');
-      const command = taskCommand(valid({ status: ProjectScopeStepStatus.Completed }), 3, now).toJSON();
+      const command = taskCommand(valid({ status: ProjectScopeStepTaskStatus.Done }), 3, now).toJSON();
       expect(command).toEqual(jasmine.objectContaining({
         id: 1, title: 'Survey', projectScopeStepId: 3, startDate: '2026-12-21T00:00:00.000Z', endDate: '2026-12-23T00:00:00.000Z',
-        status: 'completed', completedAt: now.toISOString(), taskTypeId: 8, engineeringType: 'civil', cost: 150,
+        status: 'done', completedAt: now.toISOString(), taskTypeId: 8, engineeringType: 'civil', cost: 150,
       }));
       expect(taskCommand(valid(), 3, now).completedAt).toBeUndefined();
     });
@@ -123,7 +123,7 @@ describe('StageTaskDialogComponent', () => {
     });
 
     it('does not send an incomplete task and shows server field messages', () => {
-      open({ status: ProjectScopeStepStatus.NotStarted, title: 'Survey' });
+      open({ status: ProjectScopeStepTaskStatus.Todo, title: 'Survey' });
       dialog().save();
       expect(api.saveTask).not.toHaveBeenCalled();
       expect(dialog().errors()['tasktypeid']).toBeDefined();
@@ -136,7 +136,7 @@ describe('StageTaskDialogComponent', () => {
     });
 
     it('creates a task and lets sub-tasks be added to it', () => {
-      open({ status: ProjectScopeStepStatus.NotStarted, title: 'Survey' });
+      open({ status: ProjectScopeStepTaskStatus.Todo, title: 'Survey' });
       expect(fixture.nativeElement.ownerDocument.querySelector('[data-state="save-first"]')).not.toBeNull();
       dialog().patch({ taskTypeId: 8, engineeringType: valid().engineeringType, startDate: new Date(2026, 11, 21), endDate: new Date(2026, 11, 22) });
       api.saveTask.and.returnValue(of(existing));

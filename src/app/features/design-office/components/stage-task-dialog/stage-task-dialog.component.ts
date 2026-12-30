@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, output, signal, untracked, ChangeDetectionStrategy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
@@ -9,12 +10,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TextareaModule } from 'primeng/textarea';
-import { finalize } from 'rxjs';
+import { finalize, map } from 'rxjs';
 
 import {
   EngineeringType,
   LookupDto,
-  ProjectScopeStepStatus,
+  ProjectScopeStepTaskStatus,
   ProjectScopeStepSubTaskDto,
   ProjectScopeStepTaskDto,
   ProjectStatusSubTask,
@@ -35,7 +36,7 @@ import { StageTaskApiService } from '../../services/stage-task-api.service';
 /** An existing task to edit, or a new one with the column and title picked on the board. */
 export type TaskDialogInput =
   | { task: ProjectScopeStepTaskDto }
-  | { task?: undefined; status: ProjectScopeStepStatus; title: string; stageDateFrom?: Date; stageDateTo?: Date };
+  | { task?: undefined; status: ProjectScopeStepTaskStatus; title: string; stageDateFrom?: Date; stageDateTo?: Date };
 
 export interface TaskForm {
   id?: number;
@@ -49,7 +50,7 @@ export interface TaskForm {
   responsibility: Responsibility | null;
   engineeringType: EngineeringType | null;
   taskTypeId: number | null;
-  status: ProjectScopeStepStatus;
+  status: ProjectScopeStepTaskStatus;
   cost: number | null;
   completedAt: Date | null;
 }
@@ -82,7 +83,7 @@ export function taskForm(input: TaskDialogInput): TaskForm {
     id: task.id, title: task.title ?? '', description: task.description ?? '', assignTo: task.assignTo ?? null,
     startDate: day(task.startDate), endDate: day(task.endDate), priority: task.priority ?? null, taskPoint: task.taskPoint ?? null,
     responsibility: task.responsibility ?? null, engineeringType: task.engineeringType ?? null, taskTypeId: task.taskTypeId || null,
-    status: task.status ?? ProjectScopeStepStatus.NotStarted, cost: task.cost ?? null, completedAt: day(task.completedAt),
+    status: task.status ?? ProjectScopeStepTaskStatus.Todo, cost: task.cost ?? null, completedAt: day(task.completedAt),
   };
 }
 
@@ -114,7 +115,7 @@ export function validateSubtask(form: SubtaskForm): FieldErrors {
 export function taskCommand(form: TaskForm, stageId: number, now = new Date()): SaveProjectScopeStepTaskCommand {
   const completedAt = form.completedAt
     ? toUtcDay(form.completedAt)
-    : form.status === ProjectScopeStepStatus.Completed ? now : undefined;
+    : form.status === ProjectScopeStepTaskStatus.Done ? now : undefined;
   return new SaveProjectScopeStepTaskCommand({
     id: form.id, title: form.title.trim(), description: form.description.trim() || undefined, assignTo: form.assignTo ?? undefined,
     startDate: toUtcDay(form.startDate)!, endDate: toUtcDay(form.endDate)!, priority: form.priority ?? undefined,
@@ -149,10 +150,15 @@ export class StageTaskDialogComponent {
   readonly deleted = output<number>();
   readonly closed = output<void>();
 
-  private readonly allStatuses = injectEnumOptions('projectScopeStepStatus');
-  /** Only the statuses that have a board column. */
-  protected readonly statusOptions = computed(() =>
-    this.allStatuses().filter((option) => BOARD_COLUMNS.some((column) => column.status === option.value)));
+  protected readonly statusOptions = toSignal(
+    this.translate.stream(BOARD_COLUMNS.map((column) => column.labelKey)).pipe(
+      map((labels: Record<string, string>) => BOARD_COLUMNS.map(({ status, labelKey }) => ({
+        value: status,
+        label: labels[labelKey],
+      }))),
+    ),
+    { initialValue: [] },
+  );
   protected readonly subStatusOptions = injectEnumOptions('projectStatusSubTask');
   protected readonly responsibilityOptions = injectEnumOptions('responsibility');
   protected readonly engineeringOptions = injectEnumOptions('engineeringType');
@@ -161,7 +167,7 @@ export class StageTaskDialogComponent {
   })));
   protected readonly userOptions = computed(() => this.users().map((user) => ({ value: user.id, label: user.fullName || user.email })));
 
-  protected readonly form = signal<TaskForm>(taskForm({ status: ProjectScopeStepStatus.NotStarted, title: '' }));
+  protected readonly form = signal<TaskForm>(taskForm({ status: ProjectScopeStepTaskStatus.Todo, title: '' }));
   protected readonly errors = signal<FieldErrors>({});
   protected readonly saving = signal(false);
   protected readonly deleting = signal(false);

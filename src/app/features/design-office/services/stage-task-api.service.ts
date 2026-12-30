@@ -2,10 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import {
+  MoveProjectScopeStepTaskCommand,
   ProjectScopeStepDto,
   ProjectScopeStepSubTaskDto,
   ProjectScopeStepSubTasksClient,
   ProjectScopeStepTaskDto,
+  ProjectScopeStepTaskStatus,
   ProjectScopeStepTasksClient,
   ProjectScopeStepsClient,
   SaveProjectScopeStepSubTaskCommand,
@@ -25,12 +27,16 @@ export class StageTaskApiService {
   }
 
   tasksOf(stageId: number): Observable<ProjectScopeStepTaskDto[]> {
-    return this.tasks.getByStepId(stageId).pipe(unwrap(), map((tasks) => tasks ?? []));
+    return this.tasks.getByStepId(stageId).pipe(unwrap(), map((columns) => columns.flatMap((column) => column.tasks ?? [])));
   }
 
-  /** Create when the command has no id, update otherwise (also used to move a card). */
+  /** Create when the command has no id, update otherwise. */
   saveTask(command: SaveProjectScopeStepTaskCommand): Observable<ProjectScopeStepTaskDto> {
     return (command.id ? this.tasks.update(command.id, command) : this.tasks.create(command)).pipe(unwrap());
+  }
+
+  moveTask(id: number, status: ProjectScopeStepTaskStatus): Observable<ProjectScopeStepTaskDto> {
+    return this.tasks.move(id, new MoveProjectScopeStepTaskCommand({ status })).pipe(unwrap());
   }
 
   deleteTask(id: number): Observable<boolean> {

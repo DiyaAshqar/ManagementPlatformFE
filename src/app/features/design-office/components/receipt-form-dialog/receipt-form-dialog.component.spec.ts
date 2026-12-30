@@ -37,8 +37,8 @@ describe('receipt form rules', () => {
 
   it('sends the picked days as UTC midnight and leaves out empty text', () => {
     const command = receiptCommand(filled);
-    expect(command.date!.toISOString()).toBe('2026-12-21T00:00:00.000Z');
-    expect(command.dueDate!.toISOString()).toBe('2027-01-15T00:00:00.000Z');
+    expect(command.toJSON()['date']).toBe('2026-12-21');
+    expect(command.toJSON()['dueDate']).toBe('2027-01-15');
     expect(command.paymentReference).toBe('CHQ-1');
     expect(command.notes).toBeUndefined();
     expect(receiptCommand({ ...filled, claimId: null, dueDate: null }).claimId).toBeUndefined();

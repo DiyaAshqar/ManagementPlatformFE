@@ -7790,9 +7790,68 @@ export class ProjectScopeStepTasksClient {
     }
 
     /**
+     * @param body (optional)
      * @return OK
      */
-    getByStepId(stepId: number): Observable<ProjectScopeStepTaskDtoListResponse> {
+    move(id: number, body: MoveProjectScopeStepTaskCommand | undefined): Observable<ProjectScopeStepTaskDtoResponse> {
+        let url_ = this.baseUrl + "/api/project-scope-step-tasks/{id}/move";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            })
+        };
+
+        return this.http.request("patch", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processMove(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processMove(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<ProjectScopeStepTaskDtoResponse>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<ProjectScopeStepTaskDtoResponse>;
+        }));
+    }
+
+    protected processMove(response: HttpResponseBase): Observable<ProjectScopeStepTaskDtoResponse> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProjectScopeStepTaskDtoResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getByStepId(stepId: number): Observable<ProjectScopeStepTaskColumnDtoListResponse> {
         let url_ = this.baseUrl + "/api/project-scope-step-tasks/by-step/{stepId}";
         if (stepId === undefined || stepId === null)
             throw new globalThis.Error("The parameter 'stepId' must be defined.");
@@ -7814,14 +7873,14 @@ export class ProjectScopeStepTasksClient {
                 try {
                     return this.processGetByStepId(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<ProjectScopeStepTaskDtoListResponse>;
+                    return _observableThrow(e) as any as Observable<ProjectScopeStepTaskColumnDtoListResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<ProjectScopeStepTaskDtoListResponse>;
+                return _observableThrow(response_) as any as Observable<ProjectScopeStepTaskColumnDtoListResponse>;
         }));
     }
 
-    protected processGetByStepId(response: HttpResponseBase): Observable<ProjectScopeStepTaskDtoListResponse> {
+    protected processGetByStepId(response: HttpResponseBase): Observable<ProjectScopeStepTaskColumnDtoListResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -7832,7 +7891,7 @@ export class ProjectScopeStepTasksClient {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             let result200: any = null;
             let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
-            result200 = ProjectScopeStepTaskDtoListResponse.fromJS(resultData200);
+            result200 = ProjectScopeStepTaskColumnDtoListResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
         } else if (status !== 200 && status !== 204) {
@@ -10330,6 +10389,13 @@ export class ReceiptClient {
             result200 = ReceiptDtoResponse.fromJS(resultData200);
             return _observableOf(result200);
             }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -10341,7 +10407,7 @@ export class ReceiptClient {
     /**
      * @return OK
      */
-    delete(id: number): Observable<void> {
+    delete(id: number): Observable<BooleanResponse> {
         let url_ = this.baseUrl + "/api/Receipt/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -10352,6 +10418,7 @@ export class ReceiptClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Accept": "application/json"
             })
         };
 
@@ -10362,14 +10429,14 @@ export class ReceiptClient {
                 try {
                     return this.processDelete(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
+                    return _observableThrow(e) as any as Observable<BooleanResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<void>;
+                return _observableThrow(response_) as any as Observable<BooleanResponse>;
         }));
     }
 
-    protected processDelete(response: HttpResponseBase): Observable<void> {
+    protected processDelete(response: HttpResponseBase): Observable<BooleanResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -10378,7 +10445,24 @@ export class ReceiptClient {
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = BooleanResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ValidationProblemDetails.fromJS(resultData400);
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = BooleanResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -10391,7 +10475,7 @@ export class ReceiptClient {
     /**
      * @return OK
      */
-    getById(id: number): Observable<void> {
+    getById(id: number): Observable<ReceiptDtoResponse> {
         let url_ = this.baseUrl + "/api/Receipt/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -10402,6 +10486,7 @@ export class ReceiptClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Accept": "application/json"
             })
         };
 
@@ -10412,14 +10497,14 @@ export class ReceiptClient {
                 try {
                     return this.processGetById(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
+                    return _observableThrow(e) as any as Observable<ReceiptDtoResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<void>;
+                return _observableThrow(response_) as any as Observable<ReceiptDtoResponse>;
         }));
     }
 
-    protected processGetById(response: HttpResponseBase): Observable<void> {
+    protected processGetById(response: HttpResponseBase): Observable<ReceiptDtoResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
@@ -10428,7 +10513,17 @@ export class ReceiptClient {
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
         if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ReceiptDtoResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 404) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ReceiptDtoResponse.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
             }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -20335,10 +20430,10 @@ export class CreateReceiptCommand implements ICreateReceiptCommand {
         data["projectId"] = this.projectId;
         data["claimId"] = this.claimId;
         data["amount"] = this.amount;
-        data["date"] = this.date ? this.date.toISOString() : undefined as any;
+        data["date"] = this.date ? formatDate(this.date) : undefined as any;
         data["paymentMethodId"] = this.paymentMethodId;
         data["paymentReference"] = this.paymentReference;
-        data["dueDate"] = this.dueDate ? this.dueDate.toISOString() : undefined as any;
+        data["dueDate"] = this.dueDate ? formatDate(this.dueDate) : undefined as any;
         data["notes"] = this.notes;
         return data;
     }
@@ -29962,6 +30057,46 @@ export interface IMonthlyPaymentDto {
     percentageFees?: number | undefined;
 }
 
+export class MoveProjectScopeStepTaskCommand implements IMoveProjectScopeStepTaskCommand {
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
+
+    constructor(data?: IMoveProjectScopeStepTaskCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.status = _data["status"];
+            this.waitingFor = _data["waitingFor"];
+        }
+    }
+
+    static fromJS(data: any): MoveProjectScopeStepTaskCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new MoveProjectScopeStepTaskCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["status"] = this.status;
+        data["waitingFor"] = this.waitingFor;
+        return data;
+    }
+}
+
+export interface IMoveProjectScopeStepTaskCommand {
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
+}
+
 export class PaymentFlow implements IPaymentFlow {
     id?: number;
     isDeleted?: boolean;
@@ -34272,7 +34407,9 @@ export class ProjectScopeStepTask implements IProjectScopeStepTask {
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
-    status?: ProjectScopeStepStatus;
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
+    boardOrder?: number;
     projectScopeStepId?: number;
     projectScopeStep?: ProjectScopeStep;
     taskTypeId?: number;
@@ -34308,6 +34445,8 @@ export class ProjectScopeStepTask implements IProjectScopeStepTask {
             this.taskPoint = _data["taskPoint"];
             this.responsibility = _data["responsibility"];
             this.status = _data["status"];
+            this.waitingFor = _data["waitingFor"];
+            this.boardOrder = _data["boardOrder"];
             this.projectScopeStepId = _data["projectScopeStepId"];
             this.projectScopeStep = _data["projectScopeStep"] ? ProjectScopeStep.fromJS(_data["projectScopeStep"]) : undefined as any;
             this.taskTypeId = _data["taskTypeId"];
@@ -34347,6 +34486,8 @@ export class ProjectScopeStepTask implements IProjectScopeStepTask {
         data["taskPoint"] = this.taskPoint;
         data["responsibility"] = this.responsibility;
         data["status"] = this.status;
+        data["waitingFor"] = this.waitingFor;
+        data["boardOrder"] = this.boardOrder;
         data["projectScopeStepId"] = this.projectScopeStepId;
         data["projectScopeStep"] = this.projectScopeStep ? this.projectScopeStep.toJSON() : undefined as any;
         data["taskTypeId"] = this.taskTypeId;
@@ -34378,7 +34519,9 @@ export interface IProjectScopeStepTask {
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
-    status?: ProjectScopeStepStatus;
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
+    boardOrder?: number;
     projectScopeStepId?: number;
     projectScopeStep?: ProjectScopeStep;
     taskTypeId?: number;
@@ -34387,6 +34530,126 @@ export interface IProjectScopeStepTask {
     cost?: number | undefined;
     completedAt?: Date | undefined;
     projectScopeStepSubTasks?: ProjectScopeStepSubTask[] | undefined;
+}
+
+export class ProjectScopeStepTaskColumnDto implements IProjectScopeStepTaskColumnDto {
+    status?: ProjectScopeStepTaskStatus;
+    tasks?: ProjectScopeStepTaskDto[] | undefined;
+    readonly taskCount?: number;
+    readonly totalCost?: number;
+
+    constructor(data?: IProjectScopeStepTaskColumnDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.status = _data["status"];
+            if (Array.isArray(_data["tasks"])) {
+                this.tasks = [] as any;
+                for (let item of _data["tasks"])
+                    this.tasks!.push(ProjectScopeStepTaskDto.fromJS(item));
+            }
+            (this as any).taskCount = _data["taskCount"];
+            (this as any).totalCost = _data["totalCost"];
+        }
+    }
+
+    static fromJS(data: any): ProjectScopeStepTaskColumnDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProjectScopeStepTaskColumnDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["status"] = this.status;
+        if (Array.isArray(this.tasks)) {
+            data["tasks"] = [];
+            for (let item of this.tasks)
+                data["tasks"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["taskCount"] = this.taskCount;
+        data["totalCost"] = this.totalCost;
+        return data;
+    }
+}
+
+export interface IProjectScopeStepTaskColumnDto {
+    status?: ProjectScopeStepTaskStatus;
+    tasks?: ProjectScopeStepTaskDto[] | undefined;
+    taskCount?: number;
+    totalCost?: number;
+}
+
+export class ProjectScopeStepTaskColumnDtoListResponse implements IProjectScopeStepTaskColumnDtoListResponse {
+    succeeded?: boolean;
+    message?: string | undefined;
+    errors?: string[] | undefined;
+    data?: ProjectScopeStepTaskColumnDto[] | undefined;
+
+    constructor(data?: IProjectScopeStepTaskColumnDtoListResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.succeeded = _data["succeeded"];
+            this.message = _data["message"];
+            if (Array.isArray(_data["errors"])) {
+                this.errors = [] as any;
+                for (let item of _data["errors"])
+                    this.errors!.push(item);
+            }
+            if (Array.isArray(_data["data"])) {
+                this.data = [] as any;
+                for (let item of _data["data"])
+                    this.data!.push(ProjectScopeStepTaskColumnDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): ProjectScopeStepTaskColumnDtoListResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProjectScopeStepTaskColumnDtoListResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["succeeded"] = this.succeeded;
+        data["message"] = this.message;
+        if (Array.isArray(this.errors)) {
+            data["errors"] = [];
+            for (let item of this.errors)
+                data["errors"].push(item);
+        }
+        if (Array.isArray(this.data)) {
+            data["data"] = [];
+            for (let item of this.data)
+                data["data"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IProjectScopeStepTaskColumnDtoListResponse {
+    succeeded?: boolean;
+    message?: string | undefined;
+    errors?: string[] | undefined;
+    data?: ProjectScopeStepTaskColumnDto[] | undefined;
 }
 
 export class ProjectScopeStepTaskDto implements IProjectScopeStepTaskDto {
@@ -34399,7 +34662,9 @@ export class ProjectScopeStepTaskDto implements IProjectScopeStepTaskDto {
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
-    status?: ProjectScopeStepStatus;
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
+    boardOrder?: number;
     projectScopeStepId?: number;
     taskTypeId?: number;
     engineeringType?: EngineeringType;
@@ -34427,6 +34692,8 @@ export class ProjectScopeStepTaskDto implements IProjectScopeStepTaskDto {
             this.taskPoint = _data["taskPoint"];
             this.responsibility = _data["responsibility"];
             this.status = _data["status"];
+            this.waitingFor = _data["waitingFor"];
+            this.boardOrder = _data["boardOrder"];
             this.projectScopeStepId = _data["projectScopeStepId"];
             this.taskTypeId = _data["taskTypeId"];
             this.engineeringType = _data["engineeringType"];
@@ -34454,6 +34721,8 @@ export class ProjectScopeStepTaskDto implements IProjectScopeStepTaskDto {
         data["taskPoint"] = this.taskPoint;
         data["responsibility"] = this.responsibility;
         data["status"] = this.status;
+        data["waitingFor"] = this.waitingFor;
+        data["boardOrder"] = this.boardOrder;
         data["projectScopeStepId"] = this.projectScopeStepId;
         data["taskTypeId"] = this.taskTypeId;
         data["engineeringType"] = this.engineeringType;
@@ -34473,7 +34742,9 @@ export interface IProjectScopeStepTaskDto {
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
-    status?: ProjectScopeStepStatus;
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
+    boardOrder?: number;
     projectScopeStepId?: number;
     taskTypeId?: number;
     engineeringType?: EngineeringType;
@@ -34625,70 +34896,6 @@ export interface IProjectScopeStepTaskDtoListPagedResponseResponse {
     data?: ProjectScopeStepTaskDtoListPagedResponse;
 }
 
-export class ProjectScopeStepTaskDtoListResponse implements IProjectScopeStepTaskDtoListResponse {
-    succeeded?: boolean;
-    message?: string | undefined;
-    errors?: string[] | undefined;
-    data?: ProjectScopeStepTaskDto[] | undefined;
-
-    constructor(data?: IProjectScopeStepTaskDtoListResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (this as any)[property] = (data as any)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.succeeded = _data["succeeded"];
-            this.message = _data["message"];
-            if (Array.isArray(_data["errors"])) {
-                this.errors = [] as any;
-                for (let item of _data["errors"])
-                    this.errors!.push(item);
-            }
-            if (Array.isArray(_data["data"])) {
-                this.data = [] as any;
-                for (let item of _data["data"])
-                    this.data!.push(ProjectScopeStepTaskDto.fromJS(item));
-            }
-        }
-    }
-
-    static fromJS(data: any): ProjectScopeStepTaskDtoListResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new ProjectScopeStepTaskDtoListResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["succeeded"] = this.succeeded;
-        data["message"] = this.message;
-        if (Array.isArray(this.errors)) {
-            data["errors"] = [];
-            for (let item of this.errors)
-                data["errors"].push(item);
-        }
-        if (Array.isArray(this.data)) {
-            data["data"] = [];
-            for (let item of this.data)
-                data["data"].push(item ? item.toJSON() : undefined as any);
-        }
-        return data;
-    }
-}
-
-export interface IProjectScopeStepTaskDtoListResponse {
-    succeeded?: boolean;
-    message?: string | undefined;
-    errors?: string[] | undefined;
-    data?: ProjectScopeStepTaskDto[] | undefined;
-}
-
 export class ProjectScopeStepTaskDtoResponse implements IProjectScopeStepTaskDtoResponse {
     succeeded?: boolean;
     message?: string | undefined;
@@ -34743,6 +34950,13 @@ export interface IProjectScopeStepTaskDtoResponse {
     message?: string | undefined;
     errors?: string[] | undefined;
     data?: ProjectScopeStepTaskDto;
+}
+
+export enum ProjectScopeStepTaskStatus {
+    Todo = "todo",
+    InProgress = "inProgress",
+    Done = "done",
+    WaitingExternal = "waitingExternal",
 }
 
 export class ProjectStage implements IProjectStage {
@@ -38262,6 +38476,7 @@ export class ReceiptDto implements IReceiptDto {
     projectId?: number;
     projectName?: string | undefined;
     claimId?: number | undefined;
+    claimNumber?: string | undefined;
     amount?: number;
     date?: Date;
     paymentMethodId?: number;
@@ -38287,6 +38502,7 @@ export class ReceiptDto implements IReceiptDto {
             this.projectId = _data["projectId"];
             this.projectName = _data["projectName"];
             this.claimId = _data["claimId"];
+            this.claimNumber = _data["claimNumber"];
             this.amount = _data["amount"];
             this.date = _data["date"] ? new Date(_data["date"].toString()) : undefined as any;
             this.paymentMethodId = _data["paymentMethodId"];
@@ -38312,12 +38528,13 @@ export class ReceiptDto implements IReceiptDto {
         data["projectId"] = this.projectId;
         data["projectName"] = this.projectName;
         data["claimId"] = this.claimId;
+        data["claimNumber"] = this.claimNumber;
         data["amount"] = this.amount;
-        data["date"] = this.date ? this.date.toISOString() : undefined as any;
+        data["date"] = this.date ? formatDate(this.date) : undefined as any;
         data["paymentMethodId"] = this.paymentMethodId;
         data["paymentMethodName"] = this.paymentMethodName;
         data["paymentReference"] = this.paymentReference;
-        data["dueDate"] = this.dueDate ? this.dueDate.toISOString() : undefined as any;
+        data["dueDate"] = this.dueDate ? formatDate(this.dueDate) : undefined as any;
         data["notes"] = this.notes;
         return data;
     }
@@ -38330,6 +38547,7 @@ export interface IReceiptDto {
     projectId?: number;
     projectName?: string | undefined;
     claimId?: number | undefined;
+    claimNumber?: string | undefined;
     amount?: number;
     date?: Date;
     paymentMethodId?: number;
@@ -39429,7 +39647,8 @@ export class SaveProjectScopeStepTaskCommand implements ISaveProjectScopeStepTas
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
-    status?: ProjectScopeStepStatus;
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
     projectScopeStepId?: number;
     taskTypeId?: number;
     engineeringType?: EngineeringType;
@@ -39457,6 +39676,7 @@ export class SaveProjectScopeStepTaskCommand implements ISaveProjectScopeStepTas
             this.taskPoint = _data["taskPoint"];
             this.responsibility = _data["responsibility"];
             this.status = _data["status"];
+            this.waitingFor = _data["waitingFor"];
             this.projectScopeStepId = _data["projectScopeStepId"];
             this.taskTypeId = _data["taskTypeId"];
             this.engineeringType = _data["engineeringType"];
@@ -39484,6 +39704,7 @@ export class SaveProjectScopeStepTaskCommand implements ISaveProjectScopeStepTas
         data["taskPoint"] = this.taskPoint;
         data["responsibility"] = this.responsibility;
         data["status"] = this.status;
+        data["waitingFor"] = this.waitingFor;
         data["projectScopeStepId"] = this.projectScopeStepId;
         data["taskTypeId"] = this.taskTypeId;
         data["engineeringType"] = this.engineeringType;
@@ -39503,7 +39724,8 @@ export interface ISaveProjectScopeStepTaskCommand {
     priority?: number | undefined;
     taskPoint?: number | undefined;
     responsibility?: Responsibility;
-    status?: ProjectScopeStepStatus;
+    status?: ProjectScopeStepTaskStatus;
+    waitingFor?: WaitingForParty;
     projectScopeStepId?: number;
     taskTypeId?: number;
     engineeringType?: EngineeringType;
@@ -43525,6 +43747,12 @@ export interface IValidationProblemDetails {
     errors?: { [key: string]: string[]; } | undefined;
 
     [key: string]: any;
+}
+
+export enum WaitingForParty {
+    Syndicate = "syndicate",
+    CivilDefense = "civilDefense",
+    Municipality = "municipality",
 }
 
 export enum WirChecklistItemStatus {

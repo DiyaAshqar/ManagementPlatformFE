@@ -16,7 +16,7 @@ import {
   GetProjectDto,
   LookupType,
   ProjectScopeStepDto,
-  ProjectScopeStepStatus,
+  ProjectScopeStepTaskStatus,
   ProjectScopeStepTaskDto,
 } from '../../../../../nswag/api-client';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
@@ -31,7 +31,7 @@ import { CreateClaimDialogComponent } from '../../components/create-claim-dialog
 import { StageTaskDialogComponent, TaskDialogInput } from '../../components/stage-task-dialog/stage-task-dialog.component';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
 import { StageTaskApiService } from '../../services/stage-task-api.service';
-import { BOARD_COLUMNS, BoardColumn, groupTasks, moveCommand, neighbourStatus, totalCost } from './stage-board';
+import { BOARD_COLUMNS, BoardColumn, groupTasks, neighbourStatus, totalCost } from './stage-board';
 
 /** Stage page (ICON-50): the stage header and a Kanban board of its tasks. */
 @Component({
@@ -134,30 +134,30 @@ export class OfficeStageBoardComponent {
     return this.taskTypes().find((type) => type.id === id)?.name ?? '';
   }
 
-  protected previous(task: ProjectScopeStepTaskDto): ProjectScopeStepStatus | undefined {
+  protected previous(task: ProjectScopeStepTaskDto): ProjectScopeStepTaskStatus | undefined {
     return neighbourStatus(task.status, -1, this.columns);
   }
 
-  protected next(task: ProjectScopeStepTaskDto): ProjectScopeStepStatus | undefined {
+  protected next(task: ProjectScopeStepTaskDto): ProjectScopeStepTaskStatus | undefined {
     return neighbourStatus(task.status, 1, this.columns);
   }
 
-  protected drop(event: CdkDragDrop<ProjectScopeStepStatus, ProjectScopeStepStatus, ProjectScopeStepTaskDto>): void {
+  protected drop(event: CdkDragDrop<ProjectScopeStepTaskStatus, ProjectScopeStepTaskStatus, ProjectScopeStepTaskDto>): void {
     if (event.previousContainer !== event.container) this.move(event.item.data, event.container.data);
   }
 
   /** Shows the card in its new column at once and puts it back if the server refuses (the error toast comes from the interceptor). */
-  protected move(task: ProjectScopeStepTaskDto, status: ProjectScopeStepStatus | undefined): void {
+  protected move(task: ProjectScopeStepTaskDto, status: ProjectScopeStepTaskStatus | undefined): void {
     if (!task.id || !status || status === task.status || this.moving().has(task.id)) return;
-    const command = moveCommand(task, status);
-    this.replace(new ProjectScopeStepTaskDto({ ...task, status, completedAt: command.completedAt }));
+    const completedAt = status === ProjectScopeStepTaskStatus.Done ? task.completedAt ?? new Date() : undefined;
+    this.replace(new ProjectScopeStepTaskDto({ ...task, status, completedAt }));
     this.moving.set(new Set([...this.moving(), task.id]));
     const done = () => {
       const next = new Set(this.moving());
       next.delete(task.id!);
       this.moving.set(next);
     };
-    this.api.saveTask(command).subscribe({
+    this.api.moveTask(task.id, status).subscribe({
       next: (saved) => { this.replace(saved); done(); },
       error: () => { this.replace(task); done(); },
     });
@@ -168,14 +168,14 @@ export class OfficeStageBoardComponent {
   }
 
   /** Quick add: the title typed in a column opens the full dialog in that column (the API needs a task type and an engineering type). */
-  protected quickAdd(status: ProjectScopeStepStatus): void {
+  protected quickAdd(status: ProjectScopeStepTaskStatus): void {
     const title = (this.quickTitles()[status] ?? '').trim();
     if (!title) return;
     this.setQuickTitle(status, '');
     this.openNew(status, title);
   }
 
-  protected openNew(status: ProjectScopeStepStatus = this.columns[0].status, title = ''): void {
+  protected openNew(status: ProjectScopeStepTaskStatus = this.columns[0].status, title = ''): void {
     const stage = this.stage();
     this.editing.set({ status, title, stageDateFrom: stage?.dateFrom, stageDateTo: stage?.dateTo });
   }

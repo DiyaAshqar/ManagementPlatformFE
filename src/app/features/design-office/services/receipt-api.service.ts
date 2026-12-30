@@ -28,6 +28,6 @@ export class ReceiptApiService {
   }
 
   delete(id: number): Observable<void> {
-    return this.client.delete(id);
+    return this.client.delete(id).pipe(unwrap(), map(() => undefined));
   }
 }

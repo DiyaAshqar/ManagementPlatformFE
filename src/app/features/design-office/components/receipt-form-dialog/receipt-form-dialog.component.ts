@@ -16,7 +16,6 @@ import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { resourceValue } from '../../../../shared/utils/resource.util';
 import { readErrorMessage, readFieldErrors } from '../../../../shared/utils/api-response.util';
-import { toUtcDay } from '../../pages/quote-form/quotation-draft';
 import { ClaimApiService } from '../../services/claim-api.service';
 import { OfficeProjectApiService } from '../../services/office-project-api.service';
 import { ReceiptApiService } from '../../services/receipt-api.service';
@@ -67,10 +66,10 @@ export function receiptCommand(form: ReceiptForm): CreateReceiptCommand {
     projectId: form.projectId!,
     claimId: form.claimId ?? undefined,
     amount: form.amount!,
-    date: toUtcDay(form.date)!,
+    date: form.date ?? undefined,
     paymentMethodId: form.paymentMethodId!,
     paymentReference: form.paymentReference.trim() || undefined,
-    dueDate: toUtcDay(form.dueDate),
+    dueDate: form.dueDate ?? undefined,
     notes: form.notes.trim() || undefined,
   });
 }
