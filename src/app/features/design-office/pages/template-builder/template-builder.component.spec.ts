@@ -85,6 +85,23 @@ describe('OfficeTemplateBuilderComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('office.stageTemplates.saveError');
   });
 
+  it('shows a field-level API validation error and clears it when the draft changes', async () => {
+    open(null);
+    await fixture.whenStable();
+    type('#template-title', 'New');
+    type('#step-name', 'CD');
+    const message = 'The combined claim percentage must not exceed 100%.';
+    api.save.and.returnValue(throwError(() => ({
+      response: JSON.stringify({ errors: { TemplateSteps: [message] } }),
+    })));
+
+    click('common.save');
+    expect(fixture.nativeElement.textContent).toContain(message);
+    expect(names()).toEqual(['1. CD']);
+    type('#step-name', 'Updated');
+    expect(fixture.nativeElement.textContent).not.toContain(message);
+  });
+
   it('only allows reordering a saved template while updates are switched off', () => {
     environment.features.templateUpdate = false;
     api.reorderSteps.and.returnValue(of(true));

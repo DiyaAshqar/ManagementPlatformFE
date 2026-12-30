@@ -16,6 +16,7 @@ import { finalize } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
 import { EnumLabelPipe, injectEnumOptions } from '../../../../shared/pipes/enum-label.pipe';
+import { readFieldErrors } from '../../../../shared/utils/api-response.util';
 import { TemplateApiService } from '../../services/template-api.service';
 import {
   DutyDraft,
@@ -58,6 +59,7 @@ export class OfficeTemplateBuilderComponent {
   protected readonly loadFailed = signal(false);
   protected readonly saving = signal(false);
   protected readonly saveFailed = signal(false);
+  protected readonly saveFieldErrors = signal<string[]>([]);
   protected readonly reordering = signal(false);
   private readonly selectedKey = signal<number | null>(null);
   private readonly submitted = signal(false);
@@ -168,6 +170,7 @@ export class OfficeTemplateBuilderComponent {
     if (!draft || this.saving() || this.locked()) return;
     this.submitted.set(true);
     this.saveFailed.set(false);
+    this.saveFieldErrors.set([]);
     const errors = validate(draft);
     if (errors) {
       const invalid = draft.steps.find((step) => errors.steps[step.key]);
@@ -182,7 +185,11 @@ export class OfficeTemplateBuilderComponent {
         else this.router.navigate([LIST_URL, saved.id], { replaceUrl: true });
       },
       // The form keeps what was typed, so nothing is lost.
-      error: () => this.saveFailed.set(true),
+      error: (error) => {
+        const messages = [...new Set(Object.values(readFieldErrors(error)).flat())];
+        this.saveFieldErrors.set(messages);
+        this.saveFailed.set(!messages.length);
+      },
     });
   }
 
@@ -193,6 +200,7 @@ export class OfficeTemplateBuilderComponent {
   }
 
   private patch(changes: Partial<TemplateDraft>): void {
+    this.saveFieldErrors.set([]);
     this.draft.update((draft) => draft && { ...draft, ...changes });
   }
 

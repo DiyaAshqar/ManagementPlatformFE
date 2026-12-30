@@ -51,13 +51,15 @@ describe('validateProject', () => {
 
 describe('projectCommand', () => {
   it('sends back the links the form does not show and leaves the scopes out', () => {
-    const body = projectCommand({ ...projectForm(project), title: ' New ' }, project).toJSON();
+    const body = projectCommand({ ...projectForm(project), title: ' New ', budget: 12000 }, project).toJSON();
     expect(body.id).toBe(9);
     expect(body.title).toBe('New');
     expect(body.quotationId).toBe(7);
     expect(body.landInformationId).toBe(7);
     expect(body.projectType).toBe('consultation');
     expect(body.managerId).toBe(5);
+    expect(body.budget).toBe(12000);
+    expect('contractValue' in body).toBeFalse();
     expect('projectScopes' in body).toBeFalse();
     expect(body.endDate).toBeUndefined();
   });

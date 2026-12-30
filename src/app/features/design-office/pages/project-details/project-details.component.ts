@@ -7,7 +7,7 @@ import { ButtonModule } from 'primeng/button';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TabsModule } from 'primeng/tabs';
-import { finalize } from 'rxjs';
+import { EMPTY, Subject, catchError, finalize, map, switchMap } from 'rxjs';
 
 import { GetProjectDto, ProjectScopeDto, ProjectUserDto } from '../../../../../nswag/api-client';
 import { LoadErrorComponent } from '../../../../shared/components/load-error/load-error.component';
@@ -45,6 +45,7 @@ export class OfficeProjectDetailsComponent {
   private readonly confirm = inject(ConfirmService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly statusRefresh = new Subject<number>();
   private routeId = 0;
 
   protected readonly project = signal<GetProjectDto | null>(null);
@@ -87,6 +88,19 @@ export class OfficeProjectDetailsComponent {
   });
 
   constructor() {
+    this.statusRefresh.pipe(
+      switchMap((id) => this.api.get(id).pipe(
+        map(({ status }) => ({ id, status })),
+        catchError(() => EMPTY),
+      )),
+      takeUntilDestroyed(),
+    ).subscribe(({ id, status }) => {
+      const project = this.project();
+      if (status && project?.id === id && project.status !== status) {
+        this.project.set(new GetProjectDto({ ...project, status }));
+      }
+    });
+
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.routeId = Number(params.get('id'));
       this.project.set(null);
@@ -125,6 +139,10 @@ export class OfficeProjectDetailsComponent {
   protected onEdited(): void {
     this.editing.set(false);
     this.load();
+  }
+
+  protected refreshProjectStatus(): void {
+    this.statusRefresh.next(this.routeId);
   }
 
   /** The scopes tab changed the scopes: the header follows the current step. */

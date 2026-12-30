@@ -132,6 +132,7 @@ export class ProjectScopesComponent {
   readonly projectId = input.required<number>();
   /** The scopes after every change, so the page header can follow the current step. */
   readonly scopesChange = output<ProjectScopeDto[]>();
+  readonly stageSaved = output<void>();
 
   protected readonly statusOptions = injectEnumOptions('projectScopeStepStatus');
   protected readonly scopes = signal<ProjectScopeDto[]>([]);
@@ -381,6 +382,7 @@ export class ProjectScopesComponent {
     this.sendStep(form).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.stepForm.set(null);
+        this.stageSaved.emit();
         this.reloadSteps(form.scopeId);
       },
       error: (error) => {
@@ -422,6 +424,7 @@ export class ProjectScopesComponent {
     request.subscribe({
       next: () => {
         this.statusSaved(step.id!);
+        this.stageSaved.emit();
         // The server may start the next stage. With another change still running, the last one reads the stages.
         if (!this.savingStatus().size) this.reloadSteps(step.projectScopeId!);
       },

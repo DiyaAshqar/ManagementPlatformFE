@@ -20,6 +20,9 @@
     @if (draft(); as template) {
     @if (locked()) { <p-message severity="warn" [text]="'office.stageTemplates.locked' | translate" /> }
     @if (saveFailed()) { <p-message severity="error" [text]="'office.stageTemplates.saveError' | translate" /> }
+    @for (message of saveFieldErrors(); track message) {
+      <p-message severity="error" [text]="message" />
+    }
 
     <div class="grid">
       <div class="col-12 lg:col-7">

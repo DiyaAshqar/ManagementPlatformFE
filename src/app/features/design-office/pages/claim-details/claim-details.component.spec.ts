@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ClaimAdjustmentDto, ClaimAdjustmentType, ClaimDetailsDto, ClaimDto } from '../../../../../nswag/api-client';
@@ -112,6 +112,22 @@ describe('OfficeClaimDetailsComponent', () => {
   it('shows no remaining amount on a cancelled claim', () => {
     open(of(ClaimDetailsDto.fromJS({ ...claim().toJSON(), status: 'cancelled' })));
     expect(el().textContent?.match(/2,155/g)?.length).toBe(1);
+  });
+
+  it('shows stage-triggered claim due and due-date edits as separate timeline events', () => {
+    open(of(ClaimDetailsDto.fromJS({ ...claim().toJSON(), timeline: [
+      { event: 'claimDue', date: '2026-12-19T10:00:00Z' },
+      { event: 'claimDueDateChanged', date: '2026-12-20T10:00:00Z' },
+    ] })));
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+      office: { claimDetails: { events: { claimDue: 'Became due', claimDueDateChanged: 'Due date changed' } } },
+    });
+    translate.use('en').subscribe();
+    fixture.detectChanges();
+
+    expect(el().querySelector('.claim-timeline')?.textContent).toContain('Became due');
+    expect(el().querySelector('.claim-timeline')?.textContent).toContain('Due date changed');
   });
 
   it('explains the amount only once the adjustment type is known', () => {

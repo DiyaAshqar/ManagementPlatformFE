@@ -5,7 +5,8 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { provideTranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
-import { ClientDto, GetProjectDto, ProjectUserDto, UserDto } from '../../../../../nswag/api-client';
+import { ClientDto, GetProjectDto, ProjectStatus, ProjectUserDto, UserDto } from '../../../../../nswag/api-client';
+import { StatusBadgeComponent } from '../../../../shared/components/status-badge/status-badge.component';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { LookupService } from '../../../../shared/services/lookup.service';
 import { ApiResponseError } from '../../../../shared/utils/api-response.util';
@@ -18,6 +19,7 @@ interface DetailsInternals {
   addMembers(): void;
   removeMember(member: ProjectUserDto): void;
   remove(): Promise<void>;
+  refreshProjectStatus(): void;
 }
 
 describe('OfficeProjectDetailsComponent', () => {
@@ -153,6 +155,19 @@ describe('OfficeProjectDetailsComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.directive(EditProjectDialogComponent))).toBeNull();
     expect(el().querySelector('h1')?.textContent).toContain('Renamed');
+  });
+
+  it('shows the server project status after a stage save without reloading the team', () => {
+    open();
+    api.get.and.returnValue(of(new GetProjectDto({ ...project, status: ProjectStatus.InProgress })));
+
+    page().refreshProjectStatus();
+    fixture.detectChanges();
+
+    const badge = fixture.debugElement.query(By.directive(StatusBadgeComponent)).componentInstance as StatusBadgeComponent;
+    expect(badge.value()).toBe(ProjectStatus.InProgress);
+    expect(api.get.calls.allArgs()).toEqual([[8], [8]]);
+    expect(api.users).toHaveBeenCalledOnceWith(8);
   });
 
   it('says the project was not found', () => {

@@ -128,7 +128,7 @@ export class ReceiptFormDialogComponent {
 
   private readonly methods = rxResource({ stream: () => this.lookups.get([LookupType.PaymentMethod]) });
   protected readonly methodOptions = computed<Option[]>(() => (resourceValue(this.methods)?.[LookupType.PaymentMethod] ?? [])
-    .filter((method) => method.id)
+    .filter((method) => method.id && method.name?.trim().toLowerCase() !== 'monthly fees')
     .map((method) => ({ value: method.id!, label: method.name ?? `#${method.id}` })));
 
   private readonly claims = rxResource({

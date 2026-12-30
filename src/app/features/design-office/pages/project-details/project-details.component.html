@@ -138,7 +138,7 @@
 
         <p-tabpanel value="scopes">
           @if (tab === 'scopes' || scopesOpened) {
-            <app-project-scopes [projectId]="p.id!" (scopesChange)="onScopes($event)" />
+            <app-project-scopes [projectId]="p.id!" (scopesChange)="onScopes($event)" (stageSaved)="refreshProjectStatus()" />
           }
         </p-tabpanel>
 

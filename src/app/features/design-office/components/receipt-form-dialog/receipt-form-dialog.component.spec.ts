@@ -19,6 +19,7 @@ interface DialogInternals {
   errors(): Record<string, string[]>;
   message(): string | null;
   claimOptions(): { value: number; label: string }[];
+  methodOptions(): { value: number; label: string }[];
   overpaid(): boolean;
 }
 
@@ -76,7 +77,10 @@ describe('ReceiptFormDialogComponent', () => {
           provide: LookupService,
           useValue: {
             clients: () => of([ClientDto.fromJS({ id: 1, representerName: 'Ethan' }), ClientDto.fromJS({ id: 2, representerName: 'Yahya' })]),
-            get: () => of({ [LookupType.PaymentMethod]: [LookupDto.fromJS({ id: 3, name: 'Cheque' })] }),
+            get: () => of({ [LookupType.PaymentMethod]: [
+              LookupDto.fromJS({ id: 1, name: 'Monthly Fees' }),
+              LookupDto.fromJS({ id: 3, name: 'Cheque' }),
+            ] }),
           },
         },
       ],
@@ -97,6 +101,11 @@ describe('ReceiptFormDialogComponent', () => {
   it('takes the client from a given project', async () => {
     await open({ projectId: 9 });
     expect(dialog().form().clientId).toBe(2);
+  });
+
+  it('omits Monthly Fees from the receipt payment methods', async () => {
+    await open({});
+    expect(dialog().methodOptions()).toEqual([{ value: 3, label: 'Cheque' }]);
   });
 
   it('warns, without blocking, when the amount is more than the claim needs', async () => {
